@@ -19,6 +19,8 @@ COMMODITIES = {
     "coffee": {
         "name": "Arabica coffee (ICE KC)",
         "yahoo_ticker": "KC=F",
+        "yahoo_contract": "KC{code}{yy}.NYB",                 # listed contracts, e.g. KCH27.NYB
+        "cftc_code": "083731",                              # CFTC COT market code
         "ticker": "KC=F",  # alias used by other modules
         "quote_unit": "USc/lb",
         "to_usd_per_bag": BAG_KG * LB_PER_KG / 100,          # 1.32277
@@ -28,6 +30,8 @@ COMMODITIES = {
     "soy": {
         "name": "Soybeans (CBOT ZS)",
         "yahoo_ticker": "ZS=F",
+        "yahoo_contract": "ZS{code}{yy}.CBT",                 # listed contracts, e.g. ZSF27.CBT
+        "cftc_code": "005602",                              # CFTC COT market code
         "ticker": "ZS=F",  # alias used by other modules
         "quote_unit": "USc/bu",
         "to_usd_per_bag": BAG_KG / SOY_BUSHEL_KG / 100,     # 0.0220462
@@ -35,6 +39,9 @@ COMMODITIES = {
         "contract_unit": "bu",
     },
 }
+
+MONTH_CODES = {1: "F", 2: "G", 3: "H", 4: "J", 5: "K", 6: "M",
+               7: "N", 8: "Q", 9: "U", 10: "V", 11: "X", 12: "Z"}
 
 FX = {
     "name": "PTAX USD/BRL (BCB SGS series 1, selling rate)",

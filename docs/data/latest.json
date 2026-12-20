@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20 19:12 UTC",
+ "generated_utc": "2026-12-20 19:21 UTC",
  "as_of": {
   "futures": {
    "coffee": "2026-12-18",
@@ -14,19 +14,20 @@
  "steps": {
   "futures_ptax": "ok",
   "part1": "ok",
+  "rolls": "ok",
   "basis_hedge": "ok",
-  "volume": "skipped (src/volume.py not present yet)",
+  "volume": "ok",
   "forward": "ok"
  },
  "historical": {
   "variance_reduction": {
    "coffee": {
-    "hedge_futures": 0.7139,
-    "hedge_fut_fx": 0.7806
+    "hedge_futures": 0.644,
+    "hedge_fut_fx": 0.7165
    },
    "soy": {
-    "hedge_futures": -0.0403,
-    "hedge_fut_fx": 0.3369
+    "hedge_futures": -0.008,
+    "hedge_fut_fx": 0.3258
    }
   },
   "fx_share_of_brl_rise": {
@@ -81,33 +82,33 @@
     }
    ],
    "fan_12m": {
-    "p5": 1184.38,
-    "p25": 1644.67,
-    "p50": 2083.39,
-    "p75": 2628.34,
-    "p95": 3713.2
+    "p5": 1177.76,
+    "p25": 1644.83,
+    "p50": 2066.26,
+    "p75": 2626.62,
+    "p95": 3703.16
    },
    "risk90": {
     "unhedged": {
-     "std_brl": 2758550.0,
-     "p5_brl": -3990719.0,
-     "p95_brl": 5045562.0,
-     "cvar5_brl": -4654870.0,
+     "std_brl": 2810373.0,
+     "p5_brl": -4124174.0,
+     "p95_brl": 5178188.0,
+     "cvar5_brl": -4736070.0,
      "variance_reduction": 0.0
     },
     "hedge_futures": {
-     "std_brl": 1881189.0,
-     "p5_brl": -2986145.0,
-     "p95_brl": 3133682.0,
-     "cvar5_brl": -3551481.0,
-     "variance_reduction": 0.5349
+     "std_brl": 2322023.0,
+     "p5_brl": -4023485.0,
+     "p95_brl": 3753730.0,
+     "cvar5_brl": -5172835.0,
+     "variance_reduction": 0.3173
     },
     "hedge_fut_fx": {
-     "std_brl": 1351008.0,
-     "p5_brl": -2473027.0,
-     "p95_brl": 1934910.0,
-     "cvar5_brl": -3318367.0,
-     "variance_reduction": 0.7601
+     "std_brl": 1761884.0,
+     "p5_brl": -3226996.0,
+     "p95_brl": 2542571.0,
+     "cvar5_brl": -4666686.0,
+     "variance_reduction": 0.607
     }
    },
    "spot_brl_bag": 1690.16,
@@ -116,9 +117,9 @@
    "contracts": 35,
    "spot_date": "2026-12-18",
    "fut_date": "2026-12-18",
-   "vol_brl_now_ann": 0.3558,
-   "vol_brl_longrun_ann": 0.3411,
-   "n_scenarios": 2943
+   "vol_brl_now_ann": 0.3537,
+   "vol_brl_longrun_ann": 0.3389,
+   "n_scenarios": 2947
   },
   "soy": {
    "curve": [
@@ -225,44 +226,44 @@
      "delivery": "2029-01",
      "usc": 1201.5,
      "brl_bag": 150.47,
-     "volume": 0
+     "volume": 2
     },
     {
      "contract": "ZSK29",
      "delivery": "2029-05",
      "usc": 1208.0,
      "brl_bag": 151.29,
-     "volume": 0
+     "volume": 2
     }
    ],
    "fan_12m": {
-    "p5": 109.42,
-    "p25": 135.44,
-    "p50": 157.38,
-    "p75": 183.83,
-    "p95": 229.73
+    "p5": 108.23,
+    "p25": 134.54,
+    "p50": 157.49,
+    "p75": 184.57,
+    "p95": 233.14
    },
    "risk90": {
     "unhedged": {
-     "std_brl": 202787.0,
-     "p5_brl": -291631.0,
-     "p95_brl": 383111.0,
-     "cvar5_brl": -372701.0,
+     "std_brl": 213438.0,
+     "p5_brl": -294713.0,
+     "p95_brl": 407806.0,
+     "cvar5_brl": -375692.0,
      "variance_reduction": 0.0
     },
     "hedge_futures": {
-     "std_brl": 226937.0,
-     "p5_brl": -307728.0,
-     "p95_brl": 389776.0,
-     "cvar5_brl": -396834.0,
-     "variance_reduction": -0.2524
+     "std_brl": 231793.0,
+     "p5_brl": -312076.0,
+     "p95_brl": 398358.0,
+     "cvar5_brl": -397715.0,
+     "variance_reduction": -0.1794
     },
     "hedge_fut_fx": {
-     "std_brl": 149484.0,
-     "p5_brl": -263668.0,
-     "p95_brl": 248638.0,
-     "cvar5_brl": -329762.0,
-     "variance_reduction": 0.4566
+     "std_brl": 151392.0,
+     "p5_brl": -267204.0,
+     "p95_brl": 251491.0,
+     "cvar5_brl": -325381.0,
+     "variance_reduction": 0.4969
     }
    },
    "spot_brl_bag": 165.59,
@@ -271,9 +272,9 @@
    "contracts": 4,
    "spot_date": "2026-12-18",
    "fut_date": "2026-12-18",
-   "vol_brl_now_ann": 0.2292,
-   "vol_brl_longrun_ann": 0.2122,
-   "n_scenarios": 2929
+   "vol_brl_now_ann": 0.2305,
+   "vol_brl_longrun_ann": 0.2124,
+   "n_scenarios": 2945
   }
  }
 }

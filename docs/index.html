@@ -163,17 +163,17 @@
   <div class="tiles">
     <div class="tile">
       <p class="label"><span data-l="en">Coffee: variance removed by ICE + dollar hedge</span><span data-l="pt">Café: variância eliminada pelo hedge ICE + dólar</span></p>
-      <div class="value" data-k="historical.variance_reduction.coffee.hedge_fut_fx" data-f="pct">78%</div>
+      <div class="value" data-k="historical.variance_reduction.coffee.hedge_fut_fx" data-f="pct">72%</div>
       <div class="sub"><span data-l="en">35 ICE contracts, 1:1</span><span data-l="pt">35 contratos ICE, 1:1</span></div>
     </div>
     <div class="tile">
       <p class="label"><span data-l="en">Soy: variance removed by CBOT + dollar hedge</span><span data-l="pt">Soja: variância eliminada pelo hedge CBOT + dólar</span></p>
-      <div class="value" data-k="historical.variance_reduction.soy.hedge_fut_fx" data-f="pct">34%</div>
+      <div class="value" data-k="historical.variance_reduction.soy.hedge_fut_fx" data-f="pct">33%</div>
       <div class="sub"><span data-l="en">4 CBOT contracts, 1:1</span><span data-l="pt">4 contratos CBOT, 1:1</span></div>
     </div>
     <div class="tile">
       <p class="label"><span data-l="en">Soy: variance removed by CBOT alone</span><span data-l="pt">Soja: variância eliminada só com CBOT</span></p>
-      <div class="value" data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−4%</div>
+      <div class="value" data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−1%</div>
       <div class="sub"><span data-l="en">No reduction without the dollar leg</span><span data-l="pt">Nenhuma redução sem a perna de dólar</span></div>
     </div>
     <div class="tile">
@@ -191,15 +191,15 @@
     <div>
       <h3><span data-l="en">Coffee</span><span data-l="pt">Café</span></h3>
       <ul class="bars">
-        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:71%"></div></div><span class="num">71%</span></li>
-        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:78%"></div></div><span class="num">78%</span></li>
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:64%"></div></div><span class="num">64%</span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:72%"></div></div><span class="num">72%</span></li>
       </ul>
     </div>
     <div>
       <h3><span data-l="en">Soy</span><span data-l="pt">Soja</span></h3>
       <ul class="bars">
-        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">−4%</span></li>
-        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:34%"></div></div><span class="num">34%</span></li>
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">−1%</span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:33%"></div></div><span class="num">33%</span></li>
       </ul>
     </div>
   </div>
@@ -213,16 +213,16 @@
       <tr><td><span data-l="en">Physical vs exchange</span><span data-l="pt">Físico vs bolsa</span></td><td><span data-l="en">CEPEA arabica (São Paulo) vs ICE KC</span><span data-l="pt">Arábica CEPEA (São Paulo) vs ICE KC</span></td><td>CEPEA Paranaguá vs CBOT ZS</td></tr>
       <tr><td><span data-l="en">Contracts for 10,000 sacas</span><span data-l="pt">Contratos para 10 mil sacas</span></td><td><span data-l="en">35 (37,500 lb each)</span><span data-l="pt">35 (37.500 lb cada)</span></td><td><span data-l="en">4 (5,000 bu each)</span><span data-l="pt">4 (5.000 bu cada)</span></td></tr>
       <tr><td><span data-l="en">Std of 90-day result, unhedged</span><span data-l="pt">Desvio do resultado em 90 dias, sem hedge</span></td><td><span data-l="en">R$ 2.09 mn</span><span data-l="pt">R$ 2,09 mi</span></td><td><span data-l="en">R$ 0.12 mn</span><span data-l="pt">R$ 0,12 mi</span></td></tr>
-      <tr><td><span data-l="en">Variance cut, futures only</span><span data-l="pt">Redução, só futuros</span></td><td>71%</td><td>−4%</td></tr>
-      <tr><td><span data-l="en">Variance cut, futures + dollar</span><span data-l="pt">Redução, futuros + dólar</span></td><td>78%</td><td>34%</td></tr>
-      <tr><td><span data-l="en">Optimal ratio h* (in-sample)</span><span data-l="pt">Hedge ratio ótimo h* (na amostra)</span></td><td><span data-l="en">0.76</span><span data-l="pt">0,76</span></td><td><span data-l="en">0.68</span><span data-l="pt">0,68</span></td></tr>
-      <tr><td><span data-l="en">Out of sample 2021+: h* vs 1:1</span><span data-l="pt">Fora da amostra 2021+: h* vs 1:1</span></td><td>79% vs 79%</td><td>15% vs 21%</td></tr>
+      <tr><td><span data-l="en">Variance cut, futures only</span><span data-l="pt">Redução, só futuros</span></td><td>64%</td><td>−1%</td></tr>
+      <tr><td><span data-l="en">Variance cut, futures + dollar</span><span data-l="pt">Redução, futuros + dólar</span></td><td>72%</td><td>33%</td></tr>
+      <tr><td><span data-l="en">Optimal ratio h* (in-sample)</span><span data-l="pt">Hedge ratio ótimo h* (na amostra)</span></td><td><span data-l="en">0.73</span><span data-l="pt">0,73</span></td><td><span data-l="en">0.69</span><span data-l="pt">0,69</span></td></tr>
+      <tr><td><span data-l="en">Out of sample 2021+: h* vs 1:1</span><span data-l="pt">Fora da amostra 2021+: h* vs 1:1</span></td><td>77% vs 73%</td><td>20% vs 21%</td></tr>
       <tr><td><span data-l="en">Basis level</span><span data-l="pt">Nível do diferencial</span></td><td><span data-l="en">~19% below ICE every year</span><span data-l="pt">~19% abaixo da ICE todo ano</span></td><td><span data-l="en">−3% to +13% by year</span><span data-l="pt">De −3% a +13% por ano</span></td></tr>
       <tr><td><span data-l="en">Basis seasonality</span><span data-l="pt">Sazonalidade do diferencial</span></td><td><span data-l="en">Small, ~5 pp</span><span data-l="pt">Pequena, ~5 p.p.</span></td><td><span data-l="en">Strong, ~11 pp</span><span data-l="pt">Forte, ~11 p.p.</span></td></tr>
     </tbody>
   </table>
-  <p class="callout" data-l="en"><strong>Takeaway:</strong> hedge the dollar together with the exchange, and set a policy band of 75–100% instead of chasing the “optimal” ratio, which did not beat 1:1 out of sample for either commodity.</p>
-  <p class="callout" data-l="pt"><strong>Conclusão:</strong> trave o dólar junto com a bolsa e use uma faixa de política de 75 a 100%, em vez de perseguir o ratio “ótimo”, que não bateu o 1:1 fora da amostra em nenhuma das duas commodities.</p>
+  <p class="callout" data-l="en"><strong>Takeaway:</strong> hedge the dollar together with the exchange, and set a policy band of 75–100% instead of chasing the “optimal” ratio: out of sample it beat 1:1 by only 4 pp for coffee and not at all for soy.</p>
+  <p class="callout" data-l="pt"><strong>Conclusão:</strong> trave o dólar junto com a bolsa e use uma faixa de política de 75 a 100%, em vez de perseguir o ratio “ótimo”: fora da amostra ele ganhou do 1:1 por só 4 p.p. no café e nada na soja.</p>
 
   <h2 data-l="en">Where the BRL price came from</h2>
   <h2 data-l="pt">De onde veio o preço em reais</h2>
@@ -242,13 +242,13 @@
   <p data-l="en">Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca. Soy: US cents/bu × 0.0220462 × PTAX. Basis = CEPEA spot − converted futures. For each start date, buy at CEPEA spot and sell 90 days later; the hedge shorts futures (and, in the FX version, the same USD notional) and buys back at exit. h* is the OLS slope of Δspot on Δfutures.</p>
   <p data-l="pt">Café: centavos de dólar/lb × 1,32277 × PTAX = R$/saca. Soja: centavos de dólar/bushel × 0,0220462 × PTAX. Diferencial = preço CEPEA − futuro convertido. Para cada data de início, compra pelo preço CEPEA e vende 90 dias depois; o hedge vende futuros (e, na versão com câmbio, o mesmo nocional em dólar) e recompra na saída. O h* é a inclinação da regressão de Δfísico contra Δfuturo.</p>
   <ol class="lim" data-l="en">
-    <li><strong>Yahoo roll jumps (v1).</strong> The continuous futures series jumps when the front month rolls. Dropping every window with a &gt;4σ futures day moves the result by only 4–7 pp (coffee 78% → 82%, soy 34% → 41%). v2 will build a back-adjusted series from individual contracts.</li>
+    <li><strong>Roll adjustment (v2).</strong> Yahoo splices front contracts with no adjustment. v2 detects each contract switch and removes the calendar spread from the hedge P&amp;L (coffee 78% → 72%, soy 34% → 33% vs the raw series). Free sources do not keep expired contracts, so the error per roll is about one day’s move.</li>
     <li><strong>FX hedge is a proxy.</strong> Ignores DOL/NDF forward points (CDI − SOFR carry), costs and margin calls.</li>
     <li><strong>Overlapping windows.</strong> ~2,850 start dates but only ~45 independent 90-day periods per commodity. Treat percentages as point estimates.</li>
     <li><strong>Timing mismatch.</strong> CEPEA, ICE/CBOT settle and PTAX (~13h Brasília) are not simultaneous.</li>
   </ol>
   <ol class="lim" data-l="pt">
-    <li><strong>Pulos de rolagem do Yahoo (v1).</strong> A série contínua de futuros salta na troca de vencimento. Tirando toda janela com um dia de futuro acima de 4σ, o resultado muda só 4 a 7 p.p. (café 78% → 82%, soja 34% → 41%). A v2 vai montar uma série ajustada a partir dos contratos individuais.</li>
+    <li><strong>Ajuste de rolagem (v2).</strong> O Yahoo emenda os vencimentos sem ajuste. A v2 detecta cada troca de contrato e tira o spread entre vencimentos do resultado do hedge (café 78% → 72%, soja 34% → 33% contra a série bruta). Fontes gratuitas não guardam contratos vencidos, então o erro por rolagem é de cerca de um dia de variação.</li>
     <li><strong>O hedge cambial é uma aproximação.</strong> Ignora os pontos a termo do DOL/NDF (carrego CDI − SOFR), custos e chamadas de margem.</li>
     <li><strong>Janelas sobrepostas.</strong> São ~2.850 datas de início, mas só ~45 períodos de 90 dias independentes por commodity. Os percentuais são estimativas pontuais.</li>
     <li><strong>Descasamento de horário.</strong> CEPEA, fechamento da ICE/CBOT e PTAX (~13h de Brasília) não são simultâneos.</li>
@@ -260,25 +260,25 @@
 <div class="panel" role="tabpanel" id="panel-coffee" aria-labelledby="tab-coffee" hidden>
 <section>
   <div class="tiles">
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, ICE + dollar (1:1)</span><span data-l="pt">Variância eliminada, ICE + dólar (1:1)</span></p><div class="value">78%</div><div class="sub"><span data-l="en">ICE alone: 71%</span><span data-l="pt">Só ICE: 71%</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Worst 5% of 90-day results</span><span data-l="pt">5% piores resultados em 90 dias</span></p><div class="value sm"><span data-l="en">−R$1.4 mn</span><span data-l="pt">−R$ 1,4 mi</span></div><div class="sub"><span data-l="en">Unhedged: −R$3.1 mn</span><span data-l="pt">Sem hedge: −R$ 3,1 mi</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Optimal hedge ratio h*</span><span data-l="pt">Hedge ratio ótimo h*</span></p><div class="value"><span data-l="en">0.76</span><span data-l="pt">0,76</span></div><div class="sub"><span data-l="en">Out of sample: no better than 1:1</span><span data-l="pt">Fora da amostra: igual ao 1:1</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, ICE + dollar (1:1)</span><span data-l="pt">Variância eliminada, ICE + dólar (1:1)</span></p><div class="value">72%</div><div class="sub"><span data-l="en">ICE alone: 64%</span><span data-l="pt">Só ICE: 64%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Worst 5% of 90-day results</span><span data-l="pt">5% piores resultados em 90 dias</span></p><div class="value sm"><span data-l="en">−R$2.0 mn</span><span data-l="pt">−R$ 2,0 mi</span></div><div class="sub"><span data-l="en">Unhedged: −R$3.1 mn</span><span data-l="pt">Sem hedge: −R$ 3,1 mi</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Optimal hedge ratio h*</span><span data-l="pt">Hedge ratio ótimo h*</span></p><div class="value"><span data-l="en">0.73</span><span data-l="pt">0,73</span></div><div class="sub"><span data-l="en">Out of sample: 77% vs 73% at 1:1</span><span data-l="pt">Fora da amostra: 77% vs 73% no 1:1</span></div></div>
     <div class="tile"><p class="label"><span data-l="en">CEPEA arabica vs ICE</span><span data-l="pt">Arábica CEPEA vs ICE</span></p><div class="value">−19%</div><div class="sub"><span data-l="en">Average basis, every year</span><span data-l="pt">Diferencial médio, todo ano</span></div></div>
   </div>
 
-  <h2 data-l="en">ICE + dollar removes about three quarters of the risk</h2>
-  <h2 data-l="pt">ICE + dólar elimina cerca de três quartos do risco</h2>
-  <p data-l="en">Shorting 35 ICE “C” contracts plus the USD notional cut the variance of the 90-day result by 78%. What is left is basis risk, and it grows with the price level: hedged results were small until 2020 and reach ±R$5 mn per quarter in 2025–26.</p>
-  <p data-l="pt">Vender 35 contratos “C” da ICE mais o nocional em dólar cortou 78% da variância do resultado de 90 dias. O que sobra é risco de diferencial, e ele cresce com o nível de preço: os resultados com hedge eram pequenos até 2020 e chegam a ±R$ 5 mi por trimestre em 2025–26.</p>
+  <h2 data-l="en">ICE + dollar removes about 70% of the risk</h2>
+  <h2 data-l="pt">ICE + dólar elimina cerca de 70% do risco</h2>
+  <p data-l="en">Shorting 35 ICE “C” contracts plus the USD notional cut the variance of the 90-day result by 72%. What is left is basis risk, and it grows with the price level: hedged results were small until 2020 and reach ±R$5 mn per quarter in 2025–26.</p>
+  <p data-l="pt">Vender 35 contratos “C” da ICE mais o nocional em dólar cortou 72% da variância do resultado de 90 dias. O que sobra é risco de diferencial, e ele cresce com o nível de preço: os resultados com hedge eram pequenos até 2020 e chegam a ±R$ 5 mi por trimestre em 2025–26.</p>
   <figure>
     <img src="img/coffee_pnl_timeseries.png" alt="Coffee: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
     <figcaption><span data-l="en">90-day result on 10,000 sacas by start date. Blue: unhedged. Red: ICE + dollar hedge.</span><span data-l="pt">Resultado de 90 dias em 10 mil sacas por data de início. Azul: sem hedge. Vermelho: hedge ICE + dólar.</span></figcaption>
   </figure>
 
-  <h2 data-l="en">Why the optimal ratio is about 0.76</h2>
-  <h2 data-l="pt">Por que o ratio ótimo fica perto de 0,76</h2>
-  <p data-l="en">CEPEA arabica trades at about 81% of ICE in BRL. If that discount is a roughly fixed percentage, physical moves about R$0.8 for each R$1 of futures, so a 100% hedge over-hedges. But the curve is flat between 0.6 and 1.0, and the ratio fitted on 2015–20 (0.54) gave the same 79% on 2021+ as a plain 1:1.</p>
-  <p data-l="pt">O arábica CEPEA vale cerca de 81% da ICE em reais. Se esse desconto é um percentual mais ou menos fixo, o físico anda cerca de R$ 0,80 para cada R$ 1 do futuro, então um hedge de 100% fica acima do necessário. Mas a curva é plana entre 0,6 e 1,0, e o ratio estimado em 2015–20 (0,54) deu os mesmos 79% em 2021+ que o 1:1 simples.</p>
+  <h2 data-l="en">Why the optimal ratio is about 0.73</h2>
+  <h2 data-l="pt">Por que o ratio ótimo fica perto de 0,73</h2>
+  <p data-l="en">CEPEA arabica trades at about 81% of ICE in BRL. If that discount is a roughly fixed percentage, physical moves about R$0.8 for each R$1 of futures, so a 100% hedge over-hedges. But the curve is flat between 0.6 and 1.0, and the ratio fitted on 2015–20 (0.55) gave 77% on 2021+, only 4 pp more than a plain 1:1 (73%).</p>
+  <p data-l="pt">O arábica CEPEA vale cerca de 81% da ICE em reais. Se esse desconto é um percentual mais ou menos fixo, o físico anda cerca de R$ 0,80 para cada R$ 1 do futuro, então um hedge de 100% fica acima do necessário. Mas a curva é plana entre 0,6 e 1,0, e o ratio estimado em 2015–20 (0,55) deu 77% em 2021+, só 4 p.p. acima do 1:1 simples (73%).</p>
   <figure class="narrow">
     <img src="img/coffee_ratio_curve.png" alt="Coffee: variance reduction by hedge ratio" loading="lazy">
     <figcaption><span data-l="en">Variance reduction by hedge ratio.</span><span data-l="pt">Redução de variância por hedge ratio.</span></figcaption>
@@ -304,16 +304,16 @@
 <div class="panel" role="tabpanel" id="panel-soy" aria-labelledby="tab-soy" hidden>
 <section>
   <div class="tiles">
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT alone</span><span data-l="pt">Variância eliminada, só CBOT</span></p><div class="value">−4%</div><div class="sub"><span data-l="en">No reduction</span><span data-l="pt">Nenhuma redução</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT + dollar (1:1)</span><span data-l="pt">Variância eliminada, CBOT + dólar (1:1)</span></p><div class="value">34%</div><div class="sub"><span data-l="en">Two thirds of the risk stays</span><span data-l="pt">Dois terços do risco ficam</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT alone</span><span data-l="pt">Variância eliminada, só CBOT</span></p><div class="value">−1%</div><div class="sub"><span data-l="en">No reduction</span><span data-l="pt">Nenhuma redução</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT + dollar (1:1)</span><span data-l="pt">Variância eliminada, CBOT + dólar (1:1)</span></p><div class="value">33%</div><div class="sub"><span data-l="en">Two thirds of the risk stays</span><span data-l="pt">Dois terços do risco ficam</span></div></div>
     <div class="tile"><p class="label"><span data-l="en">BRL price rise since 2015 from the dollar</span><span data-l="pt">Alta do preço em reais desde 2015 vinda do dólar</span></p><div class="value">76%</div><div class="sub"><span data-l="en">Coffee: 58%</span><span data-l="pt">Café: 58%</span></div></div>
     <div class="tile"><p class="label"><span data-l="en">Paranaguá premium swing</span><span data-l="pt">Oscilação do prêmio de Paranaguá</span></p><div class="value"><span data-l="en">~11 pp</span><span data-l="pt">~11 p.p.</span></div><div class="sub"><span data-l="en">Harvest low to off-season high</span><span data-l="pt">Da mínima na colheita à máxima na entressafra</span></div></div>
   </div>
 
   <h2 data-l="en">A CBOT hedge without the dollar does nothing</h2>
   <h2 data-l="pt">Hedge na CBOT sem o dólar não reduz nada</h2>
-  <p data-l="en">The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Shorting 4 CBOT contracts against physical soy changed the variance of the 90-day result by −4%. Adding the dollar leg takes it to 34%. The rest is the Paranaguá premium, which has its own cycle: harvest, China demand, crop failures.</p>
-  <p data-l="pt">O preço da soja em reais é CBOT × prêmio de Paranaguá × dólar. Vender 4 contratos da CBOT contra a soja física mudou a variância do resultado de 90 dias em −4%. Com a perna de dólar, a redução vai a 34%. O resto é o prêmio de Paranaguá, que tem ciclo próprio: colheita, demanda chinesa, quebras de safra.</p>
+  <p data-l="en">The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Shorting 4 CBOT contracts against physical soy changed the variance of the 90-day result by −1%. Adding the dollar leg takes it to 33%. The rest is the Paranaguá premium, which has its own cycle: harvest, China demand, crop failures.</p>
+  <p data-l="pt">O preço da soja em reais é CBOT × prêmio de Paranaguá × dólar. Vender 4 contratos da CBOT contra a soja física mudou a variância do resultado de 90 dias em −1%. Com a perna de dólar, a redução vai a 33%. O resto é o prêmio de Paranaguá, que tem ciclo próprio: colheita, demanda chinesa, quebras de safra.</p>
   <figure>
     <img src="img/soy_pnl_timeseries.png" alt="Soy: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
     <figcaption><span data-l="en">90-day result on 10,000 sacas by start date. Blue: unhedged. Red: CBOT + dollar hedge.</span><span data-l="pt">Resultado de 90 dias em 10 mil sacas por data de início. Azul: sem hedge. Vermelho: hedge CBOT + dólar.</span></figcaption>
@@ -321,8 +321,8 @@
 
   <h2 data-l="en">The optimal ratio is unstable</h2>
   <h2 data-l="pt">O ratio ótimo é instável</h2>
-  <p data-l="en">In sample the minimum-variance ratio is 0.68. Fitted on 2015–20 it came out at 1.08, and on 2021+ that ratio cut only 15% of the variance, worse than the 21% of a plain 1:1 hedge.</p>
-  <p data-l="pt">Na amostra toda, o ratio de mínima variância é 0,68. Estimado em 2015–20, ele deu 1,08, e em 2021+ esse ratio cortou só 15% da variância, pior que os 21% do 1:1 simples.</p>
+  <p data-l="en">In sample the minimum-variance ratio is 0.69. Fitted on 2015–20 it came out at 1.02, and on 2021+ that ratio cut 20% of the variance, no better than the 21% of a plain 1:1 hedge.</p>
+  <p data-l="pt">Na amostra toda, o ratio de mínima variância é 0,69. Estimado em 2015–20, ele deu 1,02, e em 2021+ esse ratio cortou 20% da variância, sem ganho sobre os 21% do 1:1 simples.</p>
   <figure class="narrow">
     <img src="img/soy_ratio_curve.png" alt="Soy: variance reduction by hedge ratio" loading="lazy">
     <figcaption><span data-l="en">Variance reduction by hedge ratio.</span><span data-l="pt">Redução de variância por hedge ratio.</span></figcaption>
