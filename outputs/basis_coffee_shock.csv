@@ -1,0 +1,4 @@
+,basis_mean,basis_min,basis_max,basis_std,basis_pct_mean,cepea_mean,futures_brl_mean,n_days,z_vs_normal
+pre_3m,-214.3,-254.07,-166.54,23.52,-21.05,805.62,1019.92,61.0,-0.05
+shock,-259.21,-394.81,-174.61,44.9,-18.16,1172.45,1431.66,123.0,0.6
+same_months_other_years,-240.39,-747.36,-69.13,151.89,-20.81,934.2,1174.59,1345.0,0.0

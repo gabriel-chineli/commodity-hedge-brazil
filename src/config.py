@@ -1,0 +1,42 @@
+"""Commodity configuration. Adding a new commodity = adding one entry here.
+
+Conversion to BRL per 60 kg bag ("saca"):
+    brl_per_bag = futures_price * to_usd_per_bag * usdbrl
+
+to_usd_per_bag turns the exchange quote into USD per 60 kg bag:
+    coffee: quote in US cents/lb.  60 kg = 132.277 lb -> 1.32277 USD/bag per 1 c/lb
+    soy:    quote in US cents/bu.  1 bu soy = 27.2155 kg -> 60 kg = 2.20462 bu
+            -> 2.20462 / 100 = 0.0220462 USD/bag per 1 c/bu
+"""
+
+LB_PER_KG = 2.20462262
+BAG_KG = 60.0
+SOY_BUSHEL_KG = 27.2155422  # 60 lb bushel
+
+START_DATE = "2015-01-01"
+
+COMMODITIES = {
+    "coffee": {
+        "name": "Arabica coffee (ICE KC)",
+        "yahoo_ticker": "KC=F",
+        "ticker": "KC=F",  # alias used by other modules
+        "quote_unit": "USc/lb",
+        "to_usd_per_bag": BAG_KG * LB_PER_KG / 100,          # 1.32277
+        "contract_size": 37_500,                            # lb per contract
+        "contract_unit": "lb",
+    },
+    "soy": {
+        "name": "Soybeans (CBOT ZS)",
+        "yahoo_ticker": "ZS=F",
+        "ticker": "ZS=F",  # alias used by other modules
+        "quote_unit": "USc/bu",
+        "to_usd_per_bag": BAG_KG / SOY_BUSHEL_KG / 100,     # 0.0220462
+        "contract_size": 5_000,                             # bu per contract
+        "contract_unit": "bu",
+    },
+}
+
+FX = {
+    "name": "PTAX USD/BRL (BCB SGS series 1, selling rate)",
+    "sgs_series": 1,
+}

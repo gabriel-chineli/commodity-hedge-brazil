@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedging coffee and soy in Brazil: how much risk does an exchange hedge remove?</title>
+<meta name="description" content="10,000 sacas, 90 days, every start date since 2015: price and FX risk of a Brazilian coffee and soy buyer, and what an ICE/CBOT + dollar hedge removes.">
+<style>
+  :root {
+    --blue: #257de0; --red: #d62728;
+    --text: #191919; --text2: #5c5c5c; --grid: #e6e6e6; --bg: #ffffff; --panel: #f7f7f5;
+    --max: 1040px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: var(--text); background: var(--bg); }
+  a { color: var(--blue); }
+  header, section, footer { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 56px; padding-bottom: 8px; }
+  .kicker { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin: 0 0 12px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 16px; max-width: 880px; }
+  .lede { font-size: 18px; color: var(--text2); max-width: 760px; margin: 0 0 20px; }
+  .links { font-size: 14px; display: flex; gap: 18px; flex-wrap: wrap; }
+  h2 { font-size: 24px; margin: 64px 0 8px; }
+  h3 { font-size: 17px; margin: 28px 0 6px; }
+  p { max-width: 760px; }
+  .muted { color: var(--text2); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 36px 0 8px; }
+  .tile { background: var(--panel); border-radius: 12px; padding: 20px 20px 18px; }
+  .tile .label { font-size: 13px; color: var(--text2); margin: 0 0 6px; }
+  .tile .value { font-size: 40px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile .sub { font-size: 14px; color: var(--text2); margin-top: 6px; }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+  .compare h3 { margin-top: 0; }
+  .bars { margin: 10px 0 0; padding: 0; list-style: none; }
+  .bars li { display: grid; grid-template-columns: 150px 1fr 52px; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+  .track { position: relative; height: 18px; background: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 25% 100%; border-left: 1px solid var(--text2); }
+  .fill { height: 100%; border-radius: 0 4px 4px 0; }
+  .fill.fut { background: var(--blue); }
+  .fill.fx  { background: var(--red); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .axisnote { font-size: 12px; color: var(--text2); margin: 4px 0 0 160px; }
+
+  figure { margin: 24px 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--grid); border-radius: 8px; }
+  figcaption { font-size: 14px; color: var(--text2); margin-top: 8px; max-width: 760px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 16px 0; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { font-weight: 600; color: var(--text2); font-size: 13px; }
+  td.n { text-align: right; }
+  .callout { border-left: 3px solid var(--red); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; max-width: 760px; }
+  ol.lim li { margin: 8px 0; max-width: 760px; }
+  footer { padding-top: 48px; padding-bottom: 64px; font-size: 13px; color: var(--text2); }
+
+  @media (max-width: 760px) {
+    .compare, .two { grid-template-columns: 1fr; }
+    .bars li { grid-template-columns: 120px 1fr 48px; }
+    .axisnote { margin-left: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="kicker">Commodity risk · Brazil · 2015 – 2026</p>
+  <h1>How much price and FX risk does a Brazilian coffee or soy buyer carry, and how much does an exchange hedge remove?</h1>
+  <p class="lede">A firm buys 10,000 sacas (60 kg bags) of physical coffee or soy and sells them 90 days later. I ran that trade for every trading day since 2015, about 2,850 times per commodity, unhedged and hedged on ICE / CBOT and the dollar, with CEPEA, Yahoo Finance and Banco Central data.</p>
+  <div class="links">
+    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil">Code on GitHub</a>
+    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/notebooks/analysis.ipynb">Full notebook</a>
+    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/README.pt-BR.md">Versão em português</a>
+  </div>
+
+  <div class="tiles">
+    <div class="tile">
+      <p class="label">Coffee: variance removed by ICE + dollar hedge</p>
+      <div class="value">78%</div>
+      <div class="sub">35 ICE contracts, 1:1</div>
+    </div>
+    <div class="tile">
+      <p class="label">Soy: variance removed by CBOT + dollar hedge</p>
+      <div class="value">34%</div>
+      <div class="sub">4 CBOT contracts, 1:1</div>
+    </div>
+    <div class="tile">
+      <p class="label">Soy: variance removed by CBOT alone</p>
+      <div class="value">−4%</div>
+      <div class="sub">No reduction without the dollar leg</div>
+    </div>
+    <div class="tile">
+      <p class="label">Soy: share of the BRL price rise since 2015 that came from the dollar</p>
+      <div class="value">76%</div>
+      <div class="sub">Coffee: 58%</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <h2>1. For soy, a CBOT hedge without the dollar does nothing</h2>
+  <p>The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Hedging only CBOT leaves the dollar, the biggest driver, wide open. For coffee the ICE leg does most of the work on its own.</p>
+
+  <div class="compare">
+    <div>
+      <h3>Coffee</h3>
+      <ul class="bars" aria-label="Coffee variance reduction">
+        <li><span>Futures only</span><div class="track"><div class="fill fut" style="width:71%"></div></div><span class="num">71%</span></li>
+        <li><span>Futures + dollar</span><div class="track"><div class="fill fx" style="width:78%"></div></div><span class="num">78%</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Soy</h3>
+      <ul class="bars" aria-label="Soy variance reduction">
+        <li><span>Futures only</span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">−4%</span></li>
+        <li><span>Futures + dollar</span><div class="track"><div class="fill fx" style="width:34%"></div></div><span class="num">34%</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="axisnote">Reduction in the variance of the 90-day result vs unhedged. Gridlines every 25%.</p>
+
+  <figure>
+    <img src="img/soy_pnl_timeseries.png" alt="Soy: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
+    <figcaption>Soy, 90-day result on 10,000 sacas by start date. Blue: unhedged. Red: CBOT + dollar hedge. The hedge narrows the swings, but a lot is left: the Paranaguá premium moves on its own.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>2. For coffee, ICE + dollar removes about three quarters of the risk</h2>
+  <p>The worst 5% of 90-day outcomes went from −R$3.1 mn to −R$1.4 mn. What is left is basis risk, and it grows with the price level: hedged results were small until 2020 and reach ±R$5 mn per quarter in 2025–26.</p>
+  <figure>
+    <img src="img/coffee_pnl_timeseries.png" alt="Coffee: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
+    <figcaption>Coffee, 90-day result on 10,000 sacas by start date. Blue: unhedged. Red: ICE + dollar hedge.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>3. The “optimal” hedge ratio does not survive out of sample</h2>
+  <p>The minimum-variance ratio is 0.76 for coffee and 0.68 for soy. For coffee there is a reason: CEPEA arabica trades at about 81% of ICE in BRL, so a 100% hedge over-hedges. But estimated on 2015–2020 and tested on 2021–2026, it did no better than a plain 1:1 hedge.</p>
+  <table>
+    <thead><tr><th>Out of sample, 2021 – 2026</th><th class="n">Ratio fitted on 2015–20</th><th class="n">Variance cut at that ratio</th><th class="n">Variance cut at 1:1</th></tr></thead>
+    <tbody>
+      <tr><td>Coffee</td><td class="n">0.54</td><td class="n">79%</td><td class="n">79%</td></tr>
+      <tr><td>Soy</td><td class="n">1.08</td><td class="n">15%</td><td class="n">21%</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <figure>
+      <img src="img/coffee_ratio_curve.png" alt="Coffee: variance reduction by hedge ratio" loading="lazy">
+      <figcaption>Coffee: the curve is flat between 0.6 and 1.0.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/soy_ratio_curve.png" alt="Soy: variance reduction by hedge ratio" loading="lazy">
+      <figcaption>Soy: peaks around 0.7, but the peak moves between periods.</figcaption>
+    </figure>
+  </div>
+  <p class="callout"><strong>Takeaway:</strong> a firm should set a policy band (say 75–100%) rather than re-optimise the ratio every quarter.</p>
+</section>
+
+<section>
+  <h2>4. Basis behaves very differently in each market</h2>
+  <table>
+    <thead><tr><th></th><th>Coffee: CEPEA arabica (São Paulo) vs ICE KC</th><th>Soy: CEPEA Paranaguá vs CBOT ZS</th></tr></thead>
+    <tbody>
+      <tr><td>Level</td><td>~19% below ICE every year (Brazilian natural arabica vs washed arabica)</td><td>−3% to +13% by year, usually a premium</td></tr>
+      <tr><td>Seasonality</td><td>Small, ~5 pp</td><td>Strong, ~11 pp: lowest Mar–May (harvest), highest Sep–Oct</td></tr>
+      <tr><td>Shock</td><td>2021 frost: the shock was in the flat price; basis widened briefly in July, then normalised</td><td>2022 crop failure: premium held at +6% through the harvest vs +2% normal</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <img src="img/basis_soy_timeseries.png" alt="Soy: CEPEA Paranaguá vs CBOT in BRL, and the basis" loading="lazy">
+    <figcaption>Soy: CEPEA Paranaguá (blue) vs CBOT converted to BRL (red), and the basis below. Shaded: 2022 crop failure.</figcaption>
+  </figure>
+  <div class="two">
+    <figure>
+      <img src="img/basis_coffee_seasonality.png" alt="Coffee basis by calendar month" loading="lazy">
+      <figcaption>Coffee basis by month, % of futures.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/basis_soy_seasonality.png" alt="Soy basis by calendar month" loading="lazy">
+      <figcaption>Soy basis by month: the harvest cycle.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <img src="img/basis_coffee_timeseries.png" alt="Coffee: CEPEA arabica vs ICE in BRL, and the basis" loading="lazy">
+    <figcaption>Coffee: CEPEA arabica (blue) vs ICE converted to BRL (red). Shaded: 2021 frost.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Where the BRL price came from</h2>
+  <p>BRL price = USD price × USD/BRL, so the change splits exactly into commodity and FX. Since 2015 the dollar did most of the lifting. Year to year, though, the two tend to offset each other (weekly correlation about −0.25), a partial natural hedge.</p>
+  <figure>
+    <img src="img/02_decomposition_annual.png" alt="Yearly change in BRL price split into commodity (blue) and FX (red)" loading="lazy">
+    <figcaption>Yearly change in the BRL price, split into commodity (blue) and FX (red).</figcaption>
+  </figure>
+  <figure>
+    <img src="img/01_price_brl_per_bag.png" alt="Futures price in BRL per bag, actual vs if the dollar had stayed at its 2015 level" loading="lazy">
+    <figcaption>Futures price in BRL per saca (blue) vs the same price if USD/BRL had stayed at its January 2015 level (red). The gap is the FX effect.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Method and limitations</h2>
+  <p>Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca. Soy: US cents/bu × 0.0220462 × PTAX. Basis = CEPEA spot − converted futures. For each start date, buy at CEPEA spot and sell 90 days later; the hedge shorts futures (and, in the FX version, the same USD notional) and buys back at exit. h* is the OLS slope of Δspot on Δfutures.</p>
+  <ol class="lim">
+    <li><strong>Yahoo roll jumps (v1).</strong> The continuous futures series jumps when the front month rolls. Dropping every window with a &gt;4σ futures day moves the result by only 4–7 pp (coffee 78% → 82%, soy 34% → 41%). v2 will build a back-adjusted series from individual contracts.</li>
+    <li><strong>FX hedge is a proxy.</strong> Ignores DOL/NDF forward points (CDI − SOFR carry), costs and margin calls.</li>
+    <li><strong>Overlapping windows.</strong> ~2,850 start dates but only ~45 independent 90-day periods per commodity. Treat percentages as point estimates.</li>
+    <li><strong>Timing mismatch.</strong> CEPEA, ICE/CBOT settle and PTAX (~13h Brasília) are not simultaneous.</li>
+  </ol>
+</section>
+
+<footer>
+  Data: physical prices, Source: CEPEA/ESALQ-USP. Futures: Yahoo Finance (ICE KC=F, CBOT ZS=F). FX: PTAX, Banco Central do Brasil (SGS 1). Data through 18 December 2026.
+  Code and full analysis: <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil">github.com/gabriel-chineli/commodity-hedge-brazil</a>.
+</footer>
+
+</body>
+</html>

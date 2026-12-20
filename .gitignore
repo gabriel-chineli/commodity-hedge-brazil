@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# Third-party data is not redistributed: download it yourself (see README, "Data")
+data/raw/
+data/processed/
+outputs/basis_*_daily.csv
+outputs/*_hedge_windows.csv
