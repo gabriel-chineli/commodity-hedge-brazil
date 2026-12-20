@@ -296,6 +296,14 @@
     <img src="img/basis_coffee_seasonality.png" alt="Coffee basis by calendar month" loading="lazy">
     <figcaption><span data-l="en">Basis by calendar month, % of futures.</span><span data-l="pt">Diferencial por mês do ano, em % do futuro.</span></figcaption>
   </figure>
+  <h2 data-l="en">Volume and positioning: the market absorbs the hedge easily</h2>
+  <h2 data-l="pt">Volume e posicionamento: o mercado absorve o hedge com folga</h2>
+  <p data-l="en">35 ICE contracts are <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0.24%</strong> of a normal day's front-month volume (median <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">–</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Weekly changes in fund positioning move with price (correlation 0.62), but the level of positioning barely says anything about the next 13 weeks (0.08). It shows who is in the trade, not where price goes. Latest CFTC report (<span data-k="volume.coffee.cot_date" data-f="date">–</span>): funds net <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">–</span> of open interest.</p>
+  <p data-l="pt">35 contratos da ICE são <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0,24%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">–</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. A variação semanal da posição dos fundos anda junto com o preço (correlação de 0,62), mas o nível da posição quase não diz nada sobre as 13 semanas seguintes (0,08). Mostra quem está no trade, não para onde o preço vai. Último relatório da CFTC (<span data-k="volume.coffee.cot_date" data-f="date">–</span>): fundos com posição líquida <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">–</span> do open interest.</p>
+  <figure>
+    <img src="img/volume_coffee.png" alt="Coffee: front-month volume and open interest, and net positions by trader type" loading="lazy">
+    <figcaption><span data-l="en">Top: front-month daily volume and open interest (CFTC). Bottom: net long as % of open interest, funds (red) vs producers and merchants (blue). Weekly, updated by the daily robot.</span><span data-l="pt">Em cima: volume diário do primeiro vencimento e open interest (CFTC). Embaixo: posição líquida em % do open interest, fundos (vermelho) vs produtores e tradings (azul). Semanal, atualizado pelo robô diário.</span></figcaption>
+  </figure>
   <p class="note" data-l="pt">Os textos dentro dos gráficos estão em inglês.</p>
 </section>
 </div>
@@ -339,6 +347,14 @@
   <figure class="narrow">
     <img src="img/basis_soy_seasonality.png" alt="Soy basis by calendar month" loading="lazy">
     <figcaption><span data-l="en">Basis by calendar month, % of futures.</span><span data-l="pt">Diferencial por mês do ano, em % do futuro.</span></figcaption>
+  </figure>
+  <h2 data-l="en">Volume and positioning: the market absorbs the hedge easily</h2>
+  <h2 data-l="pt">Volume e posicionamento: o mercado absorve o hedge com folga</h2>
+  <p data-l="en">4 CBOT contracts are <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0.003%</strong> of a normal day's front-month volume (median <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">–</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Fund flows move with price (0.63) but do not predict the next 13 weeks (0.03). Latest CFTC report (<span data-k="volume.soy.cot_date" data-f="date">–</span>): funds net <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">–</span> of open interest.</p>
+  <p data-l="pt">4 contratos da CBOT são <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0,003%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">–</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. O fluxo dos fundos anda com o preço (0,63), mas não prevê as 13 semanas seguintes (0,03). Último relatório da CFTC (<span data-k="volume.soy.cot_date" data-f="date">–</span>): fundos com posição líquida <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">–</span> do open interest.</p>
+  <figure>
+    <img src="img/volume_soy.png" alt="Soy: front-month volume and open interest, and net positions by trader type" loading="lazy">
+    <figcaption><span data-l="en">Top: front-month daily volume and open interest (CFTC). Bottom: net long as % of open interest, funds (red) vs producers and merchants (blue). Weekly, updated by the daily robot.</span><span data-l="pt">Em cima: volume diário do primeiro vencimento e open interest (CFTC). Embaixo: posição líquida em % do open interest, fundos (vermelho) vs produtores e tradings (azul). Semanal, atualizado pelo robô diário.</span></figcaption>
   </figure>
   <p class="note" data-l="pt">Os textos dentro dos gráficos estão em inglês.</p>
 </section>
@@ -484,7 +500,10 @@
       pct:  function (v) { return (v < 0 ? M : "") + num(v * 100, 0) + "%"; },
       mn:   function (v) { return (v < 0 ? M : "") + (lang() === "pt" ? "R$\u00a0" + num(v / 1e6, 1) + "\u00a0mi" : "R$" + num(v / 1e6, 1) + "\u00a0mn"); },
       brl:  function (v) { return (lang() === "pt" ? "R$\u00a0" : "R$") + num(v, 2); },
-      brl0: function (v) { return (lang() === "pt" ? "R$\u00a0" : "R$") + num(v, 0); }
+      brl0: function (v) { return (lang() === "pt" ? "R$\u00a0" : "R$") + num(v, 0); },
+      pct2: function (v) { return num(v, v < 0.01 ? 3 : 2) + "%"; },
+      int:  function (v) { return num(v, 0); },
+      signed: function (v) { var pt = lang() === "pt"; return (v < 0 ? (pt ? "vendida em " : "short ") : (pt ? "comprada em " : "long ")) + num(v, 0) + "%"; }
     };
     function get(o, path) { return path.split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
     function day(s) {
@@ -496,6 +515,7 @@
       document.querySelectorAll("[data-k]").forEach(function (el) {
         var v = get(data, el.getAttribute("data-k")), f = fmt[el.getAttribute("data-f")];
         if (typeof v === "number" && f) el.textContent = f(v);
+        else if (typeof v === "string" && el.getAttribute("data-f") === "date") el.textContent = day(v);
       });
       var a = data.as_of || {}, fut = a.futures ? Object.values(a.futures).sort().pop() : null;
       var cep = a.cepea ? Object.values(a.cepea).sort().pop() : null;
