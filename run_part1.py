@@ -4,13 +4,14 @@ import sys
 import pandas as pd
 
 from src.config import COMMODITIES
-from src.fetch import load_all, ROOT
+from src.fetch import fetch_futures_v2, load_all, ROOT
 from src.pricing import (annual_decomposition, build_prices, period_decomposition,
                          roll_jump_candidates, variance_decomposition)
 from src.plots import plot_annual_decomposition, plot_brl_prices
 
 data = load_all(refresh="--refresh" in sys.argv)
-frames = {c: build_prices(c, data[c], data["usdbrl"]) for c in COMMODITIES}
+v2 = {c: fetch_futures_v2(c) for c in COMMODITIES}   # roll-adjusted closes (cache filled above)
+frames = {c: build_prices(c, data[c], data["usdbrl"], v2[c]) for c in COMMODITIES}
 proc = ROOT / "data" / "processed"
 proc.mkdir(parents=True, exist_ok=True)
 for c, df in frames.items():
