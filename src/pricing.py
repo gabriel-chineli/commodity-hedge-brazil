@@ -30,8 +30,16 @@ def contracts_for(sacas: float, commodity: str) -> float:
     return sacas * per_bag / cfg["contract_size"]
 
 
-def build_prices(commodity: str, futures_usc: pd.Series, usdbrl: pd.Series) -> pd.DataFrame:
+def build_prices(commodity: str, futures_usc: pd.Series, usdbrl: pd.Series,
+                 v2: pd.DataFrame | None = None) -> pd.DataFrame:
     """Daily frame on futures trading days.
+
+    futures_usc is the raw front month (real price level). If v2 (fetch.fetch_futures_v2 frame)
+    is given, its roll-adjusted closes are kept: `usc_adj` (additive, for hedge P&L) and
+    `usc_adj_ratio` (ratio, for returns). variance_decomposition then uses the ratio series so
+    contract-switch gaps don't count as volatility.
+    Level-based stats (period/annual decomposition, BRL price charts) keep the raw price:
+    the price level of the front contract on each date is a real price.
 
     Assumption: each futures settle is paired with the PTAX of the same date.
     On Brazilian holidays (no PTAX) the last available PTAX is carried forward.
@@ -40,6 +48,9 @@ def build_prices(commodity: str, futures_usc: pd.Series, usdbrl: pd.Series) -> p
     cfg = COMMODITIES[commodity]
     fx = usdbrl.reindex(futures_usc.index.union(usdbrl.index)).ffill().reindex(futures_usc.index)
     df = pd.DataFrame({"usc": futures_usc, "usdbrl": fx}).dropna()
+    if v2 is not None:
+        df["usc_adj"] = v2["close_adj"].reindex(df.index)
+        df["usc_adj_ratio"] = v2["close_adj_ratio"].reindex(df.index)
     df["usd_bag"] = df["usc"] * cfg["to_usd_per_bag"]
     df["brl_bag"] = brl_per_saca(df["usc"], df["usdbrl"], commodity)
     # counterfactual: BRL price had the dollar stayed at its first-day level
@@ -70,8 +81,9 @@ def variance_decomposition(df: pd.DataFrame, freq: str = "W-FRI") -> pd.Series:
     var(r_brl) = var(r_cmd) + var(r_fx) + 2 cov(r_cmd, r_fx)
     Uses weekly log returns to dampen the PTAX vs futures-settle timing mismatch.
     """
-    w = np.log(df[["usd_bag", "usdbrl"]].resample(freq).last()).diff().dropna()
-    rc, rf = w["usd_bag"], w["usdbrl"]
+    cmd = "usc_adj_ratio" if "usc_adj_ratio" in df else "usd_bag"   # v2: roll-adjusted returns
+    w = np.log(df[[cmd, "usdbrl"]].resample(freq).last()).diff().dropna()
+    rc, rf = w[cmd], w["usdbrl"]
     rb = rc + rf
     v = rb.var()
     ann = np.sqrt(52)

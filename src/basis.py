@@ -88,7 +88,8 @@ def compute_basis(cepea: pd.Series, prices: pd.DataFrame) -> pd.DataFrame:
     Timing caveat: CEPEA is a ~close-of-day physical average, ICE/CBOT settle later
     in the day, PTAX is fixed ~13h Brasília. Daily noise in basis partly comes from this.
     """
-    df = prices[["usc", "usdbrl", "brl_bag"]].join(cepea.rename("cepea"), how="inner").dropna()
+    extra = [c for c in ("usc_adj",) if c in prices]   # v2 roll-adjusted futures, passed on to hedge.py
+    df = prices[["usc", "usdbrl", "brl_bag"] + extra].join(cepea.rename("cepea"), how="inner").dropna()
     df["basis"] = df["cepea"] - df["brl_bag"]
     df["basis_pct"] = df["basis"] / df["brl_bag"] * 100
     return df
@@ -186,11 +187,12 @@ def run(commodity: str, cepea: pd.Series, prices: pd.DataFrame, start: str = "20
 if __name__ == "__main__":
     import sys
     from .config import START_DATE
-    from .fetch import fetch_futures, fetch_ptax
+    from .fetch import fetch_futures, fetch_futures_v2, fetch_ptax
     from .pricing import build_prices
     ptax = fetch_ptax()
     for c in (sys.argv[1:] or list(CEPEA)):
-        res = run(c, load_cepea(c), build_prices(c, fetch_futures(c), ptax), START_DATE)
+        prices = build_prices(c, fetch_futures(c), ptax, fetch_futures_v2(c))
+        res = run(c, load_cepea(c), prices, START_DATE)
         print(f"\n===== {c} =====")
         for k in ("by_month_pct", "month_effect_detrended_pct", "by_year", "shock", "beta"):
             print(f"\n-- {k}\n{res[k]}")

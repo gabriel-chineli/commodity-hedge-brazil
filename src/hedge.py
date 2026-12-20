@@ -10,6 +10,11 @@ Scenario: a Brazilian firm buys `sacas` of physical on day t and sells them on d
                   -h * sacas * (F_brl_T - F_brl_t). Ignores forward points (CDI - SOFR carry).
 
 Whatever the hedge leaves is the change in basis (spot - futures in BRL).
+
+v2 (roll fix): futures P&L uses the roll-adjusted series (`usc_adj`, see rolls.py), so the
+calendar spread on Yahoo's contract-switch days is no longer counted as hedge P&L. The FX leg
+still uses the real (unadjusted) futures price as notional. run(..., futures="v1") reproduces
+the old numbers for comparison.
 """
 from __future__ import annotations
 
@@ -39,13 +44,15 @@ ALIASES = {
 
 def prepare_panel(df: pd.DataFrame, commodity: str) -> pd.DataFrame:
     """Normalise a daily frame (e.g. basis.compute_basis output or outputs/basis_<c>_daily.csv)
-    to spot_brl, fut_cents, ptax, fut_brl. Needs CEPEA spot, futures in US cents and PTAX."""
+    to spot_brl, fut_cents, fut_adj, ptax, fut_brl. Needs CEPEA spot, futures in US cents and PTAX.
+    fut_adj = roll-adjusted futures if the frame has `usc_adj` (v2), else the raw futures (v1)."""
     out = pd.DataFrame(index=pd.to_datetime(df.index))
     for name, opts in ALIASES.items():
         col = next((o for o in opts if o in df.columns), None)
         if col is None:
             raise KeyError(f"panel needs one of {opts}; got {list(df.columns)}")
         out[name] = df[col].values
+    out["fut_adj"] = df["usc_adj"].values if "usc_adj" in df.columns else out["fut_cents"].values
     out = out.dropna().sort_index()
     out["fut_brl"] = out["fut_cents"] * COMMODITIES[commodity]["to_usd_per_bag"] * out["ptax"]
     return out
@@ -67,15 +74,18 @@ def simulate(panel: pd.DataFrame, commodity: str, sacas: float = 10_000,
     start, end = panel[valid], panel.iloc[pos[valid]]
     end.index = start.index
 
+    k = c["to_usd_per_bag"]
     d_spot = end["spot_brl"] - start["spot_brl"]
-    d_fut_brl = end["fut_brl"] - start["fut_brl"]
-    fut_pnl_usd = -n * c["contract_size"] * (end["fut_cents"] - start["fut_cents"]) / 100.0
+    d_fut = end["fut_adj"] - start["fut_adj"]          # US cents, roll gaps removed in v2
+    # BRL value change of a short futures + short USD hedge: futures P&L at PTAX_T plus the
+    # FX move on the starting notional (real price at t). Equals d(F*PTAX) when there is no roll.
+    d_fut_brl = k * (d_fut * end["ptax"] + start["fut_cents"] * (end["ptax"] - start["ptax"]))
+    fut_pnl_usd = -n * c["contract_size"] * d_fut / 100.0
 
     res = pd.DataFrame({
         "d_spot": d_spot,                      # BRL/saca
-        "d_fut_brl": d_fut_brl,                # BRL/saca, futures converted at each day's PTAX
-        "d_fut_usd_at_T": (end["fut_cents"] - start["fut_cents"])
-                          * c["to_usd_per_bag"] * end["ptax"],  # BRL/saca, USD move at PTAX_T
+        "d_fut_brl": d_fut_brl,                # BRL/saca, futures + FX on notional
+        "d_fut_usd_at_T": d_fut * k * end["ptax"],  # BRL/saca, USD futures move at PTAX_T
         "d_basis": d_spot - d_fut_brl,
         "unhedged": sacas * d_spot,
         "hedge_futures": sacas * d_spot + fut_pnl_usd * end["ptax"],
@@ -145,7 +155,7 @@ def roll_robustness(panel: pd.DataFrame, commodity: str, sacas: float = 10_000,
     """v1 roll-jump check. Flag days where the Yahoo continuous futures moved > z rolling std
     (most are contract rolls, a few are real shocks like the July 2021 frost), drop every window
     that contains one, and recompute. If the answer barely moves, roll jumps are not driving it."""
-    r = np.log(panel["fut_cents"]).diff()
+    r = np.log(panel["fut_adj"]).diff()
     sd = r.rolling(60, min_periods=20).std().shift(1)
     flagged = panel.index[(r.abs() > z * sd).fillna(False)]
     res = simulate(panel, commodity, sacas)
@@ -157,6 +167,51 @@ def roll_robustness(panel: pd.DataFrame, commodity: str, sacas: float = 10_000,
             "vr_fut_fx_clean": variance_reduction(clean, "hedge_fut_fx"),
             "vr_futures_clean": variance_reduction(clean, "hedge_futures"),
             "h_star_clean": optimal_hedge_ratio(clean)["h_star"]}
+
+
+def liquidity_check(res: pd.DataFrame, illiquid: pd.Series) -> dict:
+    """Drop windows that START or END on a day when Yahoo's series sits in an expiring contract
+    with almost no volume (rolls.illiquid_flag). A real hedger would not trade there."""
+    bad = illiquid.reindex(res.index).fillna(False).values | \
+          illiquid.reindex(pd.DatetimeIndex(res["end_date"])).fillna(False).values
+    clean = res[~bad]
+    return {"windows_kept": len(clean), "windows_total": len(res),
+            "vr_fut_fx_liquid": variance_reduction(clean, "hedge_fut_fx"),
+            "vr_futures_liquid": variance_reduction(clean, "hedge_futures"),
+            "h_star_liquid": optimal_hedge_ratio(clean)["h_star"]}
+
+
+def _illiquid_days(commodity: str) -> pd.Series | None:
+    try:
+        from .fetch import fetch_futures_v2
+    except ImportError:
+        try:
+            from fetch import fetch_futures_v2
+        except ImportError:
+            return None
+    try:
+        return fetch_futures_v2(commodity)["illiquid"].astype(bool)
+    except Exception:
+        return None
+
+
+def compare_versions(commodity: str, panel: pd.DataFrame, sacas: float = 10_000) -> pd.DataFrame:
+    """Key numbers with the raw Yahoo series (v1) vs the roll-adjusted series (v2)."""
+    rows = {}
+    for tag, p in (("v1_raw_yahoo", panel.drop(columns=["usc_adj"], errors="ignore")), ("v2_roll_adjusted", panel)):
+        pp = prepare_panel(p, commodity)
+        r = simulate(pp, commodity, sacas)
+        oos = out_of_sample(pp, commodity, sacas=sacas)
+        rows[tag] = {"vr_futures_only": variance_reduction(r, "hedge_futures"),
+                     "vr_fut_fx_1to1": variance_reduction(r, "hedge_fut_fx"),
+                     "h_star": optimal_hedge_ratio(r)["h_star"],
+                     "vr_at_h_star": optimal_hedge_ratio(r)["r2"],
+                     "oos_h_star_train": oos["h_star_train"],
+                     "oos_vr_at_h_star": oos["vr_test_at_h_star"],
+                     "oos_vr_at_1": oos["vr_test_at_1"],
+                     "std_hedged_brl": r["hedge_fut_fx"].std(),
+                     "mean_hedged_brl": r["hedge_fut_fx"].mean()}
+    return pd.DataFrame(rows)
 
 
 def plot_all(res: pd.DataFrame, curve: pd.Series, opt: dict, tag: str) -> list[Path]:
@@ -210,9 +265,13 @@ def plot_all(res: pd.DataFrame, curve: pd.Series, opt: dict, tag: str) -> list[P
 
 
 def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float = 10_000,
-        horizon_days: int = 90, plot: bool = True) -> dict:
+        horizon_days: int = 90, plot: bool = True, futures: str = "v2") -> dict:
+    """futures="v2" uses roll-adjusted futures when the panel has `usc_adj`; "v1" ignores it."""
     if panel is None:
         panel = pd.read_csv(OUT / f"basis_{commodity}_daily.csv", index_col=0, parse_dates=True)
+    raw_panel = panel
+    if futures == "v1":
+        panel = panel.drop(columns=["usc_adj"], errors="ignore")
     panel = prepare_panel(panel, commodity)
     res = simulate(panel, commodity, sacas, horizon_days)
     opt = optimal_hedge_ratio(res)
@@ -220,6 +279,9 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float = 10_000
     curve = ratio_curve(res, sacas)
     oos = out_of_sample(panel, commodity, sacas=sacas)
     roll = roll_robustness(panel, commodity, sacas)
+    ill = _illiquid_days(commodity)
+    liq = liquidity_check(res, ill) if ill is not None else None
+    versions = compare_versions(commodity, raw_panel, sacas) if "usc_adj" in raw_panel.columns else None
     basis_share = res["d_basis"].var() / res["d_spot"].var()
     headline = (f"{commodity}: a 1:1 futures + FX hedge cut the variance of the 90-day result by "
                 f"{summ.loc['hedge_fut_fx', 'variance_reduction']:.0%} "
@@ -230,8 +292,11 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float = 10_000
         OUT.mkdir(exist_ok=True)
         res.to_csv(OUT / f"{commodity}_hedge_windows.csv")
         summ.to_csv(OUT / f"{commodity}_hedge_summary.csv")
+        if versions is not None:
+            versions.to_csv(OUT / f"{commodity}_hedge_v1_vs_v2.csv")
     return {"results": res, "summary": summ, "optimal": opt, "curve": curve,
-            "out_of_sample": oos, "roll_check": roll, "basis_var_share": basis_share, "headline": headline}
+            "out_of_sample": oos, "roll_check": roll,
+            "liquidity_check": liq, "versions": versions, "basis_var_share": basis_share, "headline": headline}
 
 
 if __name__ == "__main__":
@@ -246,6 +311,7 @@ if __name__ == "__main__":
     out = run(a.commodity, panel=panel, sacas=a.sacas, horizon_days=a.days)
     pd.set_option("display.float_format", "{:,.2f}".format)
     print(out["summary"]); print(out["optimal"]); print(out["out_of_sample"]); print(out["roll_check"])
+    print(out["liquidity_check"]); print(out["versions"])
     print(f"contracts used: {out['results'].attrs['contracts']} "
           f"(exact {out['results'].attrs['contracts_exact']:.2f})")
     print(out["headline"])
