@@ -6,7 +6,7 @@
 Steps (each one is isolated: a failing source never blocks the others):
   1. Futures (Yahoo chart API) and PTAX (Banco Central SGS 1), D-1.
   2. CEPEA D-1 from the official widget, appended to data/raw/cepea_<c>_store.csv.
-  3. Part 1 (BRL per saca), part 2 (basis), part 3 (hedge), volume (if present).
+  3. Part 1 (BRL per saca), rolls (v2, if present), part 2 (basis), part 3 (hedge), volume.
      Parts 2-3 need the CEPEA history: skipped, keeping the last published results,
      when fewer than MIN_CEPEA_DAYS are available.
   4. Risk ahead: futures curve, 90-day result distribution, 24-month band (src/forward.py).
@@ -28,7 +28,6 @@ import pandas as pd
 from src import cepea_live, forward
 from src.config import COMMODITIES
 from src.fetch import ROOT, load_all
-from src.pricing import build_prices
 
 OUT, DOCS = ROOT / "outputs", ROOT / "docs"
 MIN_CEPEA_DAYS = 1500
@@ -65,6 +64,18 @@ def part1():
     subprocess.run([sys.executable, "run_part1.py"], cwd=ROOT, check=True, capture_output=True)
 
 
+def _optional_module(name: str):
+    if importlib.util.find_spec(f"src.{name}") is None:
+        LOG[name] = f"skipped (src/{name}.py not present)"
+        return
+    subprocess.run([sys.executable, "-m", f"src.{name}"], cwd=ROOT, check=True, capture_output=True)
+
+
+@step("rolls")
+def rolls():
+    _optional_module("rolls")
+
+
 @step("basis_hedge")
 def basis_hedge(prices: dict[str, pd.DataFrame], cepea: dict[str, pd.Series]):
     from src import basis, hedge
@@ -80,10 +91,7 @@ def basis_hedge(prices: dict[str, pd.DataFrame], cepea: dict[str, pd.Series]):
 
 @step("volume")
 def volume():
-    if importlib.util.find_spec("src.volume") is None:
-        LOG["volume"] = "skipped (src/volume.py not present yet)"
-        return
-    subprocess.run([sys.executable, "-m", "src.volume"], cwd=ROOT, check=True, capture_output=True)
+    _optional_module("volume")
 
 
 @step("forward")
@@ -134,7 +142,8 @@ def main(offline: bool = False) -> int:
         data = load_all(refresh=False)  # fall back to the cache
     widget = None if offline else refresh_cepea()
     part1()
-    prices = {c: build_prices(c, data[c], data["usdbrl"]) for c in COMMODITIES}
+    rolls()
+    prices = {c: forward.prices_for(c, data["usdbrl"]) for c in COMMODITIES}
 
     cepea = {}
     for c in COMMODITIES:

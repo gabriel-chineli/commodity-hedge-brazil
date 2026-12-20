@@ -16,8 +16,9 @@ This is NOT a price forecast. Two forward-looking views, refreshed every day:
    - 24-month price band (fan) for the BRL exchange price: filtered historical simulation,
      10,000 paths of 5-day blocks of EWMA-standardised daily shocks.
 
-Limitations: past shocks bound the shape of future ones; roll splices in the Yahoo
-continuous series are removed with pricing.roll_jump_candidates (v1); no forward points.
+Limitations: past shocks bound the shape of future ones; no forward points. Roll splices
+in the Yahoo continuous series are removed with the v2 roll-adjusted series when present
+(usc_adj_ratio from rolls.py), else by dropping flagged days (v1).
 
 Run: python -m src.forward
 """
@@ -115,14 +116,22 @@ def _ewma_vol(r: pd.DataFrame) -> pd.DataFrame:
     return np.sqrt(var.clip(lower=lr * 0.05, axis=1))
 
 
-def daily_returns(prices: pd.DataFrame, cepea: pd.Series | None) -> pd.DataFrame:
-    """Joint daily log returns: futures USD (r_cmd), PTAX (r_fx), CEPEA physical (r_spot).
-    Roll-splice days flagged in the continuous series are dropped (v1 fix)."""
+def _futures_fx_returns(prices: pd.DataFrame) -> pd.DataFrame:
+    """Daily log returns of futures (USD) and PTAX without fake roll moves.
+    v2 (rolls.py): ratio roll-adjusted closes. v1 fallback: drop flagged roll-splice days."""
     r = prices[["r_cmd", "r_fx"]].copy()
+    if "usc_adj_ratio" in prices:
+        r["r_cmd"] = np.log(prices["usc_adj_ratio"]).diff()
+        return r
+    return r.drop(index=roll_jump_candidates(prices).index, errors="ignore")
+
+
+def daily_returns(prices: pd.DataFrame, cepea: pd.Series | None) -> pd.DataFrame:
+    """Joint daily log returns: futures USD (r_cmd), PTAX (r_fx), CEPEA physical (r_spot)."""
+    r = _futures_fx_returns(prices)
     if cepea is not None:
         spot = cepea.reindex(prices.index.union(cepea.index)).ffill().reindex(prices.index)
-        r["r_spot"] = np.log(spot).diff()
-    r = r.drop(index=roll_jump_candidates(prices).index, errors="ignore")
+        r["r_spot"] = np.log(spot).diff().reindex(r.index)
     return r.dropna()
 
 
@@ -194,12 +203,22 @@ def forward_risk(commodity: str, prices: pd.DataFrame, cepea: pd.Series, sacas: 
 
 def price_fan(prices: pd.DataFrame, horizon: int = H_FAN, qs=(0.05, 0.25, 0.5, 0.75, 0.95)) -> pd.DataFrame:
     """Percentiles of the BRL/saca exchange price (futures x PTAX) over the next `horizon` days."""
-    r = prices[["r_cmd", "r_fx"]].drop(index=roll_jump_candidates(prices).index, errors="ignore").dropna()
+    r = _futures_fx_returns(prices).dropna()
     paths = simulate_paths(r, horizon).sum(axis=2).cumsum(axis=1)     # BRL log return path
     p0 = float(prices["brl_bag"].iloc[-1])
     lvl = p0 * np.exp(np.quantile(paths, qs, axis=0)).T
     days = pd.bdate_range(prices.index[-1] + pd.Timedelta(days=1), periods=horizon)
     return pd.DataFrame(lvl, index=days, columns=[f"p{int(q * 100)}" for q in qs])
+
+
+def prices_for(commodity: str, ptax: pd.Series) -> pd.DataFrame:
+    """pricing.build_prices with the v2 roll-adjusted series when fetch.py offers it."""
+    from . import fetch
+    from .pricing import build_prices
+    fut = fetch.fetch_futures(commodity)
+    if hasattr(fetch, "fetch_futures_v2"):
+        return build_prices(commodity, fut, ptax, fetch.fetch_futures_v2(commodity))
+    return build_prices(commodity, fut, ptax)
 
 
 # ---------------- charts ----------------
@@ -281,8 +300,7 @@ def to_json(out: dict) -> dict:
 
 
 if __name__ == "__main__":
-    from .fetch import fetch_futures, fetch_ptax
-    from .pricing import build_prices
+    from .fetch import fetch_ptax
     from .cepea_live import load_full
     ptax = fetch_ptax()
     for c in COMMODITIES:
@@ -290,7 +308,7 @@ if __name__ == "__main__":
             cep = load_full(c)
         except FileNotFoundError:
             cep = None
-        o = run(c, build_prices(c, fetch_futures(c), ptax), cep)
+        o = run(c, prices_for(c, ptax), cep)
         print(f"\n== {c}"); print(o["curve"][["ticker", "usc", "brl_bag", "volume"]].to_string())
         if "meta" in o:
             print(pd.DataFrame(o["meta"]["stats"]).T.round(3)); print(json.dumps({k: v for k, v in to_json(o).items() if k != "curve"}))
