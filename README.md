@@ -78,6 +78,23 @@ For each start date *t*, buy at CEPEA spot, sell at *T* = last trading day on or
 - Price the FX leg with real DOL futures / NDF forward points so the carry cost of hedging shows up in the result.
 - Add a new commodity (e.g. corn, B3 or CBOT) by adding one entry to `src/config.py`.
 
+## Risk ahead and daily update
+
+The [web page](https://gabriel-chineli.github.io/commodity-hedge-brazil/#risk) rebuilds itself every weekday at 08:00 Brasília with D-1 data (`.github/workflows/daily.yml` → `update.py`). Its "Risk ahead" tab is not a price forecast. It shows:
+
+- **Futures curve:** every listed ICE KC / CBOT ZS contract month (Yahoo per-contract tickers such as `KCH27.NYB`), converted to BRL/saca at today's PTAX. That is the price a buyer can lock today for each delivery month.
+- **90-day result distribution** for 10,000 sacas bought today, unhedged, futures only and futures + dollar: every historical 90-day window since 2015 applied to today's prices, with zero drift and scaled by today's volatility (EWMA, λ = 0.94, mean-reverting with a 3-month half-life). One common scale factor keeps the joint behaviour of physical, futures and FX intact.
+- **24-month price band:** 10,000 block-bootstrapped paths of volatility-standardised daily shocks.
+
+**Data sources in the robot.** Futures from the Yahoo chart API, PTAX from Banco Central SGS (official), CEPEA D-1 from CEPEA's own public widget, which works even though the site blocks scripted downloads of the full history. The CEPEA history never enters the repo: it travels once as a repository secret and then lives in the private Actions cache, growing by one value a day. Nothing is committed daily; the page is deployed as a Pages artifact.
+
+**One-time setup (repo owner):**
+1. Settings → Pages → Source: **GitHub Actions**.
+2. With the two CEPEA `.xls` files in `data/raw/`, run `python -m src.cepea_live --seed-out` and save the output as the repository secret `CEPEA_SEED` (Settings → Secrets and variables → Actions). Without it, the page still updates futures, PTAX and the curve, but skips the CEPEA-based parts.
+3. Actions → daily-update → Run workflow, once.
+
+Locally: `python update.py` runs the whole pipeline.
+
 ## Repository structure
 
 ```
@@ -91,11 +108,15 @@ commodity-hedge-brazil/
 │   ├── pricing.py    BRL/saca conversion and commodity vs FX decomposition
 │   ├── plots.py      part 1 charts
 │   ├── basis.py      CEPEA loader, basis, seasonality, shocks
-│   └── hedge.py      90-day simulation, hedge ratio, robustness checks
+│   ├── hedge.py      90-day simulation, hedge ratio, robustness checks
+│   ├── forward.py    futures curve, forward 90-day risk, 24-month band
+│   └── cepea_live.py CEPEA D-1 from the official widget + history store
 ├── notebooks/
 │   └── analysis.ipynb
 ├── outputs/          charts, tables and findings notes
 ├── docs/             visual summary page (GitHub Pages)
+├── .github/workflows/daily.yml
+├── update.py
 └── run_part1.py
 ```
 
