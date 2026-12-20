@@ -1,21 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hedging coffee and soy in Brazil: how much risk does an exchange hedge remove?</title>
 <meta name="description" content="10,000 sacas, 90 days, every start date since 2015: price and FX risk of a Brazilian coffee and soy buyer, and what an ICE/CBOT + dollar hedge removes.">
+<script>
+  // Set theme and language before first paint (no flash).
+  (function () {
+    var d = document.documentElement, q = new URLSearchParams(location.search), t, l;
+    try { t = localStorage.getItem("theme"); l = localStorage.getItem("lang"); } catch (e) {}
+    t = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    l = q.get("lang") || l || ((navigator.language || "").toLowerCase().indexOf("pt") === 0 ? "pt" : "en");
+    d.setAttribute("data-theme", t);
+    d.setAttribute("lang", l === "pt" ? "pt-BR" : "en");
+  })();
+</script>
 <style>
   :root {
     --blue: #257de0; --red: #d62728;
     --text: #191919; --text2: #5c5c5c; --grid: #e6e6e6; --bg: #ffffff; --panel: #f7f7f5;
+    --link: #1f6fc9; --imgbg: #ffffff;
     --max: 1040px;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --blue: #4a95ec; --red: #e5484d;
+    --text: #ececec; --text2: #a3a3a3; --grid: #333333; --bg: #141414; --panel: #1f1f1f;
+    --link: #6aa9f2; --imgbg: #ffffff;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: var(--text); background: var(--bg); }
-  a { color: var(--blue); }
+  body { margin: 0; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: var(--text); background: var(--bg); transition: background .2s, color .2s; }
+  a { color: var(--link); }
   header, section, footer { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
-  header { padding-top: 56px; padding-bottom: 8px; }
+
+  .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--grid); }
+  .topbar-inner { max-width: var(--max); margin: 0 auto; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { font-size: 13px; font-weight: 600; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .controls { display: flex; gap: 8px; flex-shrink: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--grid); border-radius: 999px; padding: 2px; background: var(--panel); }
+  .seg button { font: inherit; font-size: 13px; font-weight: 600; color: var(--text2); background: transparent; border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .seg button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+  .seg svg { width: 15px; height: 15px; }
+
+  header { padding-top: 48px; padding-bottom: 8px; }
   .kicker { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin: 0 0 12px; }
   h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 16px; max-width: 880px; }
   .lede { font-size: 18px; color: var(--text2); max-width: 760px; margin: 0 0 20px; }
@@ -23,12 +53,12 @@
   h2 { font-size: 24px; margin: 64px 0 8px; }
   h3 { font-size: 17px; margin: 28px 0 6px; }
   p { max-width: 760px; }
-  .muted { color: var(--text2); }
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 36px 0 8px; }
   .tile { background: var(--panel); border-radius: 12px; padding: 20px 20px 18px; }
   .tile .label { font-size: 13px; color: var(--text2); margin: 0 0 6px; }
   .tile .value { font-size: 40px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile .value.sm { font-size: 32px; white-space: nowrap; }
   .tile .sub { font-size: 14px; color: var(--text2); margin-top: 6px; }
 
   .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
@@ -43,179 +73,348 @@
   .axisnote { font-size: 12px; color: var(--text2); margin: 4px 0 0 160px; }
 
   figure { margin: 24px 0; }
-  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--grid); border-radius: 8px; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--grid); border-radius: 8px; background: var(--imgbg); }
+  [data-theme="dark"] figure img { border-color: #2a2a2a; padding: 6px; }
   figcaption { font-size: 14px; color: var(--text2); margin-top: 8px; max-width: 760px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
   table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 16px 0; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
   th { font-weight: 600; color: var(--text2); font-size: 13px; }
-  td.n { text-align: right; }
+  td.n, th.n { text-align: right; }
   .callout { border-left: 3px solid var(--red); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; max-width: 760px; }
   ol.lim li { margin: 8px 0; max-width: 760px; }
+  .note { font-size: 13px; color: var(--text2); }
   footer { padding-top: 48px; padding-bottom: 64px; font-size: 13px; color: var(--text2); }
+
+  .tabs { display: flex; gap: 4px; margin-top: 32px; border-bottom: 1px solid var(--grid); }
+  .tabs button { font: inherit; font-size: 15px; font-weight: 600; color: var(--text2); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--blue); }
+  .tabs button:hover { color: var(--text); }
+  .tabs button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+  .panel[hidden] { display: none; }
+  .panel .tiles { margin-top: 28px; }
+  .panel h2:first-of-type { margin-top: 48px; }
+  figure.narrow { max-width: 760px; }
+
+  /* language: show only the active one */
+  html[lang="en"] [data-l="pt"], html[lang="pt-BR"] [data-l="en"] { display: none !important; }
 
   @media (max-width: 760px) {
     .compare, .two { grid-template-columns: 1fr; }
     .bars li { grid-template-columns: 120px 1fr 48px; }
     .axisnote { margin-left: 130px; }
+    .brand { display: none; }
+    .topbar-inner { justify-content: flex-end; }
+    .seg button .t { display: none; }
   }
+  @media (prefers-reduced-motion: reduce) { body { transition: none; } }
 </style>
 </head>
 <body>
 
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">commodity-hedge-brazil</span>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set-lang="en" aria-pressed="false" lang="en">EN</button>
+        <button type="button" data-set-lang="pt" aria-pressed="false" lang="pt-BR">PT</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme / Tema">
+        <button type="button" data-set-theme="light" aria-pressed="false" aria-label="Light mode / Modo claro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span class="t"><span data-l="en">Light</span><span data-l="pt">Claro</span></span>
+        </button>
+        <button type="button" data-set-theme="dark" aria-pressed="false" aria-label="Dark mode / Modo escuro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span class="t"><span data-l="en">Dark</span><span data-l="pt">Escuro</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <header>
-  <p class="kicker">Commodity risk · Brazil · 2015 – 2026</p>
-  <h1>How much price and FX risk does a Brazilian coffee or soy buyer carry, and how much does an exchange hedge remove?</h1>
-  <p class="lede">A firm buys 10,000 sacas (60 kg bags) of physical coffee or soy and sells them 90 days later. I ran that trade for every trading day since 2015, about 2,850 times per commodity, unhedged and hedged on ICE / CBOT and the dollar, with CEPEA, Yahoo Finance and Banco Central data.</p>
+  <p class="kicker"><span data-l="en">Commodity risk · Brazil · 2015 – 2026</span><span data-l="pt">Risco de commodities · Brasil · 2015 – 2026</span></p>
+  <h1 data-l="en">How much price and FX risk does a Brazilian coffee or soy buyer carry, and how much does an exchange hedge remove?</h1>
+  <h1 data-l="pt">Quanto risco de preço e de câmbio corre quem compra café ou soja no Brasil, e quanto um hedge em bolsa reduz esse risco?</h1>
+  <p class="lede" data-l="en">A firm buys 10,000 sacas (60 kg bags) of physical coffee or soy and sells them 90 days later. I ran that trade for every trading day since 2015, about 2,850 times per commodity, unhedged and hedged on ICE / CBOT and the dollar, with CEPEA, Yahoo Finance and Banco Central data.</p>
+  <p class="lede" data-l="pt">Uma empresa compra 10 mil sacas de 60 kg de café ou soja no físico e vende 90 dias depois. Rodei essa operação para cada dia útil desde 2015, cerca de 2.850 vezes por commodity, sem hedge e com hedge na ICE / CBOT e no dólar, com dados do CEPEA, Yahoo Finance e Banco Central.</p>
   <div class="links">
-    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil">Code on GitHub</a>
-    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/notebooks/analysis.ipynb">Full notebook</a>
-    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/README.pt-BR.md">Versão em português</a>
+    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil"><span data-l="en">Code on GitHub</span><span data-l="pt">Código no GitHub</span></a>
+    <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/notebooks/analysis.ipynb"><span data-l="en">Full notebook</span><span data-l="pt">Notebook completo (em inglês)</span></a>
+    <a data-l="en" href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/README.md">README</a>
+    <a data-l="pt" href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/README.pt-BR.md">README em português</a>
   </div>
 
-  <div class="tiles">
-    <div class="tile">
-      <p class="label">Coffee: variance removed by ICE + dollar hedge</p>
-      <div class="value">78%</div>
-      <div class="sub">35 ICE contracts, 1:1</div>
-    </div>
-    <div class="tile">
-      <p class="label">Soy: variance removed by CBOT + dollar hedge</p>
-      <div class="value">34%</div>
-      <div class="sub">4 CBOT contracts, 1:1</div>
-    </div>
-    <div class="tile">
-      <p class="label">Soy: variance removed by CBOT alone</p>
-      <div class="value">−4%</div>
-      <div class="sub">No reduction without the dollar leg</div>
-    </div>
-    <div class="tile">
-      <p class="label">Soy: share of the BRL price rise since 2015 that came from the dollar</p>
-      <div class="value">76%</div>
-      <div class="sub">Coffee: 58%</div>
-    </div>
-  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections / Seções">
+    <button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" data-tab="summary">Summary</button>
+    <button type="button" role="tab" id="tab-coffee" aria-controls="panel-coffee" data-tab="coffee"><span data-l="en">Coffee</span><span data-l="pt">Café</span></button>
+    <button type="button" role="tab" id="tab-soy" aria-controls="panel-soy" data-tab="soy"><span data-l="en">Soy</span><span data-l="pt">Soja</span></button>
+  </nav>
 </header>
 
+<!-- ===================== SUMMARY ===================== -->
+<main>
+<div class="panel" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary">
 <section>
-  <h2>1. For soy, a CBOT hedge without the dollar does nothing</h2>
-  <p>The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Hedging only CBOT leaves the dollar, the biggest driver, wide open. For coffee the ICE leg does most of the work on its own.</p>
+  <div class="tiles">
+    <div class="tile">
+      <p class="label"><span data-l="en">Coffee: variance removed by ICE + dollar hedge</span><span data-l="pt">Café: variância eliminada pelo hedge ICE + dólar</span></p>
+      <div class="value">78%</div>
+      <div class="sub"><span data-l="en">35 ICE contracts, 1:1</span><span data-l="pt">35 contratos ICE, 1:1</span></div>
+    </div>
+    <div class="tile">
+      <p class="label"><span data-l="en">Soy: variance removed by CBOT + dollar hedge</span><span data-l="pt">Soja: variância eliminada pelo hedge CBOT + dólar</span></p>
+      <div class="value">34%</div>
+      <div class="sub"><span data-l="en">4 CBOT contracts, 1:1</span><span data-l="pt">4 contratos CBOT, 1:1</span></div>
+    </div>
+    <div class="tile">
+      <p class="label"><span data-l="en">Soy: variance removed by CBOT alone</span><span data-l="pt">Soja: variância eliminada só com CBOT</span></p>
+      <div class="value">−4%</div>
+      <div class="sub"><span data-l="en">No reduction without the dollar leg</span><span data-l="pt">Nenhuma redução sem a perna de dólar</span></div>
+    </div>
+    <div class="tile">
+      <p class="label"><span data-l="en">Soy: share of the BRL price rise since 2015 that came from the dollar</span><span data-l="pt">Soja: parte da alta do preço em reais desde 2015 que veio do dólar</span></p>
+      <div class="value">76%</div>
+      <div class="sub"><span data-l="en">Coffee: 58%</span><span data-l="pt">Café: 58%</span></div>
+    </div>
+  </div>
 
+  <h2 data-l="en">Same hedge, very different result</h2>
+  <h2 data-l="pt">Mesmo hedge, resultados muito diferentes</h2>
+  <p data-l="en">The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Hedging only CBOT leaves the dollar, the biggest driver, wide open, and the premium moves on its own. For coffee the ICE leg does most of the work by itself.</p>
+  <p data-l="pt">O preço da soja em reais é CBOT × prêmio de Paranaguá × dólar. Fazer hedge só na CBOT deixa o dólar, o maior fator, totalmente aberto, e o prêmio se move por conta própria. No café, a perna da ICE faz quase todo o trabalho sozinha.</p>
   <div class="compare">
     <div>
-      <h3>Coffee</h3>
-      <ul class="bars" aria-label="Coffee variance reduction">
-        <li><span>Futures only</span><div class="track"><div class="fill fut" style="width:71%"></div></div><span class="num">71%</span></li>
-        <li><span>Futures + dollar</span><div class="track"><div class="fill fx" style="width:78%"></div></div><span class="num">78%</span></li>
+      <h3><span data-l="en">Coffee</span><span data-l="pt">Café</span></h3>
+      <ul class="bars">
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:71%"></div></div><span class="num">71%</span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:78%"></div></div><span class="num">78%</span></li>
       </ul>
     </div>
     <div>
-      <h3>Soy</h3>
-      <ul class="bars" aria-label="Soy variance reduction">
-        <li><span>Futures only</span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">−4%</span></li>
-        <li><span>Futures + dollar</span><div class="track"><div class="fill fx" style="width:34%"></div></div><span class="num">34%</span></li>
+      <h3><span data-l="en">Soy</span><span data-l="pt">Soja</span></h3>
+      <ul class="bars">
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">−4%</span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:34%"></div></div><span class="num">34%</span></li>
       </ul>
     </div>
   </div>
-  <p class="axisnote">Reduction in the variance of the 90-day result vs unhedged. Gridlines every 25%.</p>
+  <p class="axisnote"><span data-l="en">Reduction in the variance of the 90-day result vs unhedged. Gridlines every 25%.</span><span data-l="pt">Redução da variância do resultado de 90 dias contra sem hedge. Linhas de grade a cada 25%.</span></p>
 
-  <figure>
-    <img src="img/soy_pnl_timeseries.png" alt="Soy: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
-    <figcaption>Soy, 90-day result on 10,000 sacas by start date. Blue: unhedged. Red: CBOT + dollar hedge. The hedge narrows the swings, but a lot is left: the Paranaguá premium moves on its own.</figcaption>
-  </figure>
-</section>
-
-<section>
-  <h2>2. For coffee, ICE + dollar removes about three quarters of the risk</h2>
-  <p>The worst 5% of 90-day outcomes went from −R$3.1 mn to −R$1.4 mn. What is left is basis risk, and it grows with the price level: hedged results were small until 2020 and reach ±R$5 mn per quarter in 2025–26.</p>
-  <figure>
-    <img src="img/coffee_pnl_timeseries.png" alt="Coffee: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
-    <figcaption>Coffee, 90-day result on 10,000 sacas by start date. Blue: unhedged. Red: ICE + dollar hedge.</figcaption>
-  </figure>
-</section>
-
-<section>
-  <h2>3. The “optimal” hedge ratio does not survive out of sample</h2>
-  <p>The minimum-variance ratio is 0.76 for coffee and 0.68 for soy. For coffee there is a reason: CEPEA arabica trades at about 81% of ICE in BRL, so a 100% hedge over-hedges. But estimated on 2015–2020 and tested on 2021–2026, it did no better than a plain 1:1 hedge.</p>
+  <h2 data-l="en">Side by side</h2>
+  <h2 data-l="pt">Lado a lado</h2>
   <table>
-    <thead><tr><th>Out of sample, 2021 – 2026</th><th class="n">Ratio fitted on 2015–20</th><th class="n">Variance cut at that ratio</th><th class="n">Variance cut at 1:1</th></tr></thead>
+    <thead><tr><th></th><th><span data-l="en">Coffee</span><span data-l="pt">Café</span></th><th><span data-l="en">Soy</span><span data-l="pt">Soja</span></th></tr></thead>
     <tbody>
-      <tr><td>Coffee</td><td class="n">0.54</td><td class="n">79%</td><td class="n">79%</td></tr>
-      <tr><td>Soy</td><td class="n">1.08</td><td class="n">15%</td><td class="n">21%</td></tr>
+      <tr><td><span data-l="en">Physical vs exchange</span><span data-l="pt">Físico vs bolsa</span></td><td><span data-l="en">CEPEA arabica (São Paulo) vs ICE KC</span><span data-l="pt">Arábica CEPEA (São Paulo) vs ICE KC</span></td><td>CEPEA Paranaguá vs CBOT ZS</td></tr>
+      <tr><td><span data-l="en">Contracts for 10,000 sacas</span><span data-l="pt">Contratos para 10 mil sacas</span></td><td><span data-l="en">35 (37,500 lb each)</span><span data-l="pt">35 (37.500 lb cada)</span></td><td><span data-l="en">4 (5,000 bu each)</span><span data-l="pt">4 (5.000 bu cada)</span></td></tr>
+      <tr><td><span data-l="en">Std of 90-day result, unhedged</span><span data-l="pt">Desvio do resultado em 90 dias, sem hedge</span></td><td><span data-l="en">R$ 2.09 mn</span><span data-l="pt">R$ 2,09 mi</span></td><td><span data-l="en">R$ 0.12 mn</span><span data-l="pt">R$ 0,12 mi</span></td></tr>
+      <tr><td><span data-l="en">Variance cut, futures only</span><span data-l="pt">Redução, só futuros</span></td><td>71%</td><td>−4%</td></tr>
+      <tr><td><span data-l="en">Variance cut, futures + dollar</span><span data-l="pt">Redução, futuros + dólar</span></td><td>78%</td><td>34%</td></tr>
+      <tr><td><span data-l="en">Optimal ratio h* (in-sample)</span><span data-l="pt">Hedge ratio ótimo h* (na amostra)</span></td><td><span data-l="en">0.76</span><span data-l="pt">0,76</span></td><td><span data-l="en">0.68</span><span data-l="pt">0,68</span></td></tr>
+      <tr><td><span data-l="en">Out of sample 2021+: h* vs 1:1</span><span data-l="pt">Fora da amostra 2021+: h* vs 1:1</span></td><td>79% vs 79%</td><td>15% vs 21%</td></tr>
+      <tr><td><span data-l="en">Basis level</span><span data-l="pt">Nível do diferencial</span></td><td><span data-l="en">~19% below ICE every year</span><span data-l="pt">~19% abaixo da ICE todo ano</span></td><td><span data-l="en">−3% to +13% by year</span><span data-l="pt">De −3% a +13% por ano</span></td></tr>
+      <tr><td><span data-l="en">Basis seasonality</span><span data-l="pt">Sazonalidade do diferencial</span></td><td><span data-l="en">Small, ~5 pp</span><span data-l="pt">Pequena, ~5 p.p.</span></td><td><span data-l="en">Strong, ~11 pp</span><span data-l="pt">Forte, ~11 p.p.</span></td></tr>
     </tbody>
   </table>
-  <div class="two">
-    <figure>
-      <img src="img/coffee_ratio_curve.png" alt="Coffee: variance reduction by hedge ratio" loading="lazy">
-      <figcaption>Coffee: the curve is flat between 0.6 and 1.0.</figcaption>
-    </figure>
-    <figure>
-      <img src="img/soy_ratio_curve.png" alt="Soy: variance reduction by hedge ratio" loading="lazy">
-      <figcaption>Soy: peaks around 0.7, but the peak moves between periods.</figcaption>
-    </figure>
-  </div>
-  <p class="callout"><strong>Takeaway:</strong> a firm should set a policy band (say 75–100%) rather than re-optimise the ratio every quarter.</p>
-</section>
+  <p class="callout" data-l="en"><strong>Takeaway:</strong> hedge the dollar together with the exchange, and set a policy band of 75–100% instead of chasing the “optimal” ratio, which did not beat 1:1 out of sample for either commodity.</p>
+  <p class="callout" data-l="pt"><strong>Conclusão:</strong> trave o dólar junto com a bolsa e use uma faixa de política de 75 a 100%, em vez de perseguir o ratio “ótimo”, que não bateu o 1:1 fora da amostra em nenhuma das duas commodities.</p>
 
-<section>
-  <h2>4. Basis behaves very differently in each market</h2>
-  <table>
-    <thead><tr><th></th><th>Coffee: CEPEA arabica (São Paulo) vs ICE KC</th><th>Soy: CEPEA Paranaguá vs CBOT ZS</th></tr></thead>
-    <tbody>
-      <tr><td>Level</td><td>~19% below ICE every year (Brazilian natural arabica vs washed arabica)</td><td>−3% to +13% by year, usually a premium</td></tr>
-      <tr><td>Seasonality</td><td>Small, ~5 pp</td><td>Strong, ~11 pp: lowest Mar–May (harvest), highest Sep–Oct</td></tr>
-      <tr><td>Shock</td><td>2021 frost: the shock was in the flat price; basis widened briefly in July, then normalised</td><td>2022 crop failure: premium held at +6% through the harvest vs +2% normal</td></tr>
-    </tbody>
-  </table>
-  <figure>
-    <img src="img/basis_soy_timeseries.png" alt="Soy: CEPEA Paranaguá vs CBOT in BRL, and the basis" loading="lazy">
-    <figcaption>Soy: CEPEA Paranaguá (blue) vs CBOT converted to BRL (red), and the basis below. Shaded: 2022 crop failure.</figcaption>
-  </figure>
-  <div class="two">
-    <figure>
-      <img src="img/basis_coffee_seasonality.png" alt="Coffee basis by calendar month" loading="lazy">
-      <figcaption>Coffee basis by month, % of futures.</figcaption>
-    </figure>
-    <figure>
-      <img src="img/basis_soy_seasonality.png" alt="Soy basis by calendar month" loading="lazy">
-      <figcaption>Soy basis by month: the harvest cycle.</figcaption>
-    </figure>
-  </div>
-  <figure>
-    <img src="img/basis_coffee_timeseries.png" alt="Coffee: CEPEA arabica vs ICE in BRL, and the basis" loading="lazy">
-    <figcaption>Coffee: CEPEA arabica (blue) vs ICE converted to BRL (red). Shaded: 2021 frost.</figcaption>
-  </figure>
-</section>
-
-<section>
-  <h2>Where the BRL price came from</h2>
-  <p>BRL price = USD price × USD/BRL, so the change splits exactly into commodity and FX. Since 2015 the dollar did most of the lifting. Year to year, though, the two tend to offset each other (weekly correlation about −0.25), a partial natural hedge.</p>
+  <h2 data-l="en">Where the BRL price came from</h2>
+  <h2 data-l="pt">De onde veio o preço em reais</h2>
+  <p data-l="en">BRL price = USD price × USD/BRL, so the change splits exactly into commodity and FX. Since 2015 the dollar did most of the lifting. Year to year, though, the two tend to offset each other (weekly correlation about −0.25), a partial natural hedge.</p>
+  <p data-l="pt">Preço em reais = preço em dólar × câmbio, então a variação se divide exatamente entre commodity e câmbio. Desde 2015, o dólar fez a maior parte da alta. Ano a ano, porém, os dois tendem a se compensar (correlação semanal de cerca de −0,25), um hedge natural parcial.</p>
   <figure>
     <img src="img/02_decomposition_annual.png" alt="Yearly change in BRL price split into commodity (blue) and FX (red)" loading="lazy">
-    <figcaption>Yearly change in the BRL price, split into commodity (blue) and FX (red).</figcaption>
+    <figcaption><span data-l="en">Yearly change in the BRL price, split into commodity (blue) and FX (red).</span><span data-l="pt">Variação anual do preço em reais, dividida entre commodity (azul) e câmbio (vermelho).</span></figcaption>
   </figure>
   <figure>
     <img src="img/01_price_brl_per_bag.png" alt="Futures price in BRL per bag, actual vs if the dollar had stayed at its 2015 level" loading="lazy">
-    <figcaption>Futures price in BRL per saca (blue) vs the same price if USD/BRL had stayed at its January 2015 level (red). The gap is the FX effect.</figcaption>
+    <figcaption><span data-l="en">Futures price in BRL per saca (blue) vs the same price if USD/BRL had stayed at its January 2015 level (red). The gap is the FX effect.</span><span data-l="pt">Preço do futuro em reais por saca (azul) vs o mesmo preço se o dólar tivesse ficado no nível de janeiro de 2015 (vermelho). A distância entre as linhas é o efeito do câmbio.</span></figcaption>
   </figure>
-</section>
 
-<section>
-  <h2>Method and limitations</h2>
-  <p>Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca. Soy: US cents/bu × 0.0220462 × PTAX. Basis = CEPEA spot − converted futures. For each start date, buy at CEPEA spot and sell 90 days later; the hedge shorts futures (and, in the FX version, the same USD notional) and buys back at exit. h* is the OLS slope of Δspot on Δfutures.</p>
-  <ol class="lim">
+  <h2 data-l="en">Method and limitations</h2>
+  <h2 data-l="pt">Método e limitações</h2>
+  <p data-l="en">Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca. Soy: US cents/bu × 0.0220462 × PTAX. Basis = CEPEA spot − converted futures. For each start date, buy at CEPEA spot and sell 90 days later; the hedge shorts futures (and, in the FX version, the same USD notional) and buys back at exit. h* is the OLS slope of Δspot on Δfutures.</p>
+  <p data-l="pt">Café: centavos de dólar/lb × 1,32277 × PTAX = R$/saca. Soja: centavos de dólar/bushel × 0,0220462 × PTAX. Diferencial = preço CEPEA − futuro convertido. Para cada data de início, compra pelo preço CEPEA e vende 90 dias depois; o hedge vende futuros (e, na versão com câmbio, o mesmo nocional em dólar) e recompra na saída. O h* é a inclinação da regressão de Δfísico contra Δfuturo.</p>
+  <ol class="lim" data-l="en">
     <li><strong>Yahoo roll jumps (v1).</strong> The continuous futures series jumps when the front month rolls. Dropping every window with a &gt;4σ futures day moves the result by only 4–7 pp (coffee 78% → 82%, soy 34% → 41%). v2 will build a back-adjusted series from individual contracts.</li>
     <li><strong>FX hedge is a proxy.</strong> Ignores DOL/NDF forward points (CDI − SOFR carry), costs and margin calls.</li>
     <li><strong>Overlapping windows.</strong> ~2,850 start dates but only ~45 independent 90-day periods per commodity. Treat percentages as point estimates.</li>
     <li><strong>Timing mismatch.</strong> CEPEA, ICE/CBOT settle and PTAX (~13h Brasília) are not simultaneous.</li>
   </ol>
+  <ol class="lim" data-l="pt">
+    <li><strong>Pulos de rolagem do Yahoo (v1).</strong> A série contínua de futuros salta na troca de vencimento. Tirando toda janela com um dia de futuro acima de 4σ, o resultado muda só 4 a 7 p.p. (café 78% → 82%, soja 34% → 41%). A v2 vai montar uma série ajustada a partir dos contratos individuais.</li>
+    <li><strong>O hedge cambial é uma aproximação.</strong> Ignora os pontos a termo do DOL/NDF (carrego CDI − SOFR), custos e chamadas de margem.</li>
+    <li><strong>Janelas sobrepostas.</strong> São ~2.850 datas de início, mas só ~45 períodos de 90 dias independentes por commodity. Os percentuais são estimativas pontuais.</li>
+    <li><strong>Descasamento de horário.</strong> CEPEA, fechamento da ICE/CBOT e PTAX (~13h de Brasília) não são simultâneos.</li>
+  </ol>
 </section>
+</div>
+
+<!-- ===================== COFFEE ===================== -->
+<div class="panel" role="tabpanel" id="panel-coffee" aria-labelledby="tab-coffee" hidden>
+<section>
+  <div class="tiles">
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, ICE + dollar (1:1)</span><span data-l="pt">Variância eliminada, ICE + dólar (1:1)</span></p><div class="value">78%</div><div class="sub"><span data-l="en">ICE alone: 71%</span><span data-l="pt">Só ICE: 71%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Worst 5% of 90-day results</span><span data-l="pt">5% piores resultados em 90 dias</span></p><div class="value sm"><span data-l="en">−R$1.4 mn</span><span data-l="pt">−R$ 1,4 mi</span></div><div class="sub"><span data-l="en">Unhedged: −R$3.1 mn</span><span data-l="pt">Sem hedge: −R$ 3,1 mi</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Optimal hedge ratio h*</span><span data-l="pt">Hedge ratio ótimo h*</span></p><div class="value"><span data-l="en">0.76</span><span data-l="pt">0,76</span></div><div class="sub"><span data-l="en">Out of sample: no better than 1:1</span><span data-l="pt">Fora da amostra: igual ao 1:1</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">CEPEA arabica vs ICE</span><span data-l="pt">Arábica CEPEA vs ICE</span></p><div class="value">−19%</div><div class="sub"><span data-l="en">Average basis, every year</span><span data-l="pt">Diferencial médio, todo ano</span></div></div>
+  </div>
+
+  <h2 data-l="en">ICE + dollar removes about three quarters of the risk</h2>
+  <h2 data-l="pt">ICE + dólar elimina cerca de três quartos do risco</h2>
+  <p data-l="en">Shorting 35 ICE “C” contracts plus the USD notional cut the variance of the 90-day result by 78%. What is left is basis risk, and it grows with the price level: hedged results were small until 2020 and reach ±R$5 mn per quarter in 2025–26.</p>
+  <p data-l="pt">Vender 35 contratos “C” da ICE mais o nocional em dólar cortou 78% da variância do resultado de 90 dias. O que sobra é risco de diferencial, e ele cresce com o nível de preço: os resultados com hedge eram pequenos até 2020 e chegam a ±R$ 5 mi por trimestre em 2025–26.</p>
+  <figure>
+    <img src="img/coffee_pnl_timeseries.png" alt="Coffee: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
+    <figcaption><span data-l="en">90-day result on 10,000 sacas by start date. Blue: unhedged. Red: ICE + dollar hedge.</span><span data-l="pt">Resultado de 90 dias em 10 mil sacas por data de início. Azul: sem hedge. Vermelho: hedge ICE + dólar.</span></figcaption>
+  </figure>
+
+  <h2 data-l="en">Why the optimal ratio is about 0.76</h2>
+  <h2 data-l="pt">Por que o ratio ótimo fica perto de 0,76</h2>
+  <p data-l="en">CEPEA arabica trades at about 81% of ICE in BRL. If that discount is a roughly fixed percentage, physical moves about R$0.8 for each R$1 of futures, so a 100% hedge over-hedges. But the curve is flat between 0.6 and 1.0, and the ratio fitted on 2015–20 (0.54) gave the same 79% on 2021+ as a plain 1:1.</p>
+  <p data-l="pt">O arábica CEPEA vale cerca de 81% da ICE em reais. Se esse desconto é um percentual mais ou menos fixo, o físico anda cerca de R$ 0,80 para cada R$ 1 do futuro, então um hedge de 100% fica acima do necessário. Mas a curva é plana entre 0,6 e 1,0, e o ratio estimado em 2015–20 (0,54) deu os mesmos 79% em 2021+ que o 1:1 simples.</p>
+  <figure class="narrow">
+    <img src="img/coffee_ratio_curve.png" alt="Coffee: variance reduction by hedge ratio" loading="lazy">
+    <figcaption><span data-l="en">Variance reduction by hedge ratio.</span><span data-l="pt">Redução de variância por hedge ratio.</span></figcaption>
+  </figure>
+
+  <h2 data-l="en">Basis: a fixed quality discount, and the 2021 frost</h2>
+  <h2 data-l="pt">Diferencial: desconto fixo de qualidade, e a geada de 2021</h2>
+  <p data-l="en">Physical arabica trades ~19% below ICE all year: CEPEA is Brazilian natural arabica, ICE delivers washed arabica in consumer countries. Seasonality is small (~5 pp, firmer Jan–Apr, weaker Aug–Oct after the harvest). In the 2021 frost the shock was in the flat price, not the basis: it widened briefly in July while physical lagged the ICE spike, then settled back. A buyer hedged with ICE was protected.</p>
+  <p data-l="pt">O arábica físico fica ~19% abaixo da ICE o ano todo: o CEPEA é arábica natural brasileiro, a ICE entrega arábica lavado nos países consumidores. A sazonalidade é pequena (~5 p.p., mais firme em jan–abr e mais fraca em ago–out, depois da colheita). Na geada de 2021 o choque foi no preço cheio, não no diferencial: ele abriu rápido em julho, enquanto o físico ficava atrás da alta da ICE, e depois voltou. Quem tinha hedge na ICE ficou protegido.</p>
+  <figure>
+    <img src="img/basis_coffee_timeseries.png" alt="Coffee: CEPEA arabica vs ICE in BRL, and the basis" loading="lazy">
+    <figcaption><span data-l="en">CEPEA arabica (blue) vs ICE converted to BRL (red), and the basis below. Shaded: 2021 frost.</span><span data-l="pt">Arábica CEPEA (azul) vs ICE convertida para reais (vermelho), e o diferencial abaixo. Área sombreada: geada de 2021.</span></figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="img/basis_coffee_seasonality.png" alt="Coffee basis by calendar month" loading="lazy">
+    <figcaption><span data-l="en">Basis by calendar month, % of futures.</span><span data-l="pt">Diferencial por mês do ano, em % do futuro.</span></figcaption>
+  </figure>
+  <p class="note" data-l="pt">Os textos dentro dos gráficos estão em inglês.</p>
+</section>
+</div>
+
+<!-- ===================== SOY ===================== -->
+<div class="panel" role="tabpanel" id="panel-soy" aria-labelledby="tab-soy" hidden>
+<section>
+  <div class="tiles">
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT alone</span><span data-l="pt">Variância eliminada, só CBOT</span></p><div class="value">−4%</div><div class="sub"><span data-l="en">No reduction</span><span data-l="pt">Nenhuma redução</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT + dollar (1:1)</span><span data-l="pt">Variância eliminada, CBOT + dólar (1:1)</span></p><div class="value">34%</div><div class="sub"><span data-l="en">Two thirds of the risk stays</span><span data-l="pt">Dois terços do risco ficam</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">BRL price rise since 2015 from the dollar</span><span data-l="pt">Alta do preço em reais desde 2015 vinda do dólar</span></p><div class="value">76%</div><div class="sub"><span data-l="en">Coffee: 58%</span><span data-l="pt">Café: 58%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Paranaguá premium swing</span><span data-l="pt">Oscilação do prêmio de Paranaguá</span></p><div class="value"><span data-l="en">~11 pp</span><span data-l="pt">~11 p.p.</span></div><div class="sub"><span data-l="en">Harvest low to off-season high</span><span data-l="pt">Da mínima na colheita à máxima na entressafra</span></div></div>
+  </div>
+
+  <h2 data-l="en">A CBOT hedge without the dollar does nothing</h2>
+  <h2 data-l="pt">Hedge na CBOT sem o dólar não reduz nada</h2>
+  <p data-l="en">The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Shorting 4 CBOT contracts against physical soy changed the variance of the 90-day result by −4%. Adding the dollar leg takes it to 34%. The rest is the Paranaguá premium, which has its own cycle: harvest, China demand, crop failures.</p>
+  <p data-l="pt">O preço da soja em reais é CBOT × prêmio de Paranaguá × dólar. Vender 4 contratos da CBOT contra a soja física mudou a variância do resultado de 90 dias em −4%. Com a perna de dólar, a redução vai a 34%. O resto é o prêmio de Paranaguá, que tem ciclo próprio: colheita, demanda chinesa, quebras de safra.</p>
+  <figure>
+    <img src="img/soy_pnl_timeseries.png" alt="Soy: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
+    <figcaption><span data-l="en">90-day result on 10,000 sacas by start date. Blue: unhedged. Red: CBOT + dollar hedge.</span><span data-l="pt">Resultado de 90 dias em 10 mil sacas por data de início. Azul: sem hedge. Vermelho: hedge CBOT + dólar.</span></figcaption>
+  </figure>
+
+  <h2 data-l="en">The optimal ratio is unstable</h2>
+  <h2 data-l="pt">O ratio ótimo é instável</h2>
+  <p data-l="en">In sample the minimum-variance ratio is 0.68. Fitted on 2015–20 it came out at 1.08, and on 2021+ that ratio cut only 15% of the variance, worse than the 21% of a plain 1:1 hedge.</p>
+  <p data-l="pt">Na amostra toda, o ratio de mínima variância é 0,68. Estimado em 2015–20, ele deu 1,08, e em 2021+ esse ratio cortou só 15% da variância, pior que os 21% do 1:1 simples.</p>
+  <figure class="narrow">
+    <img src="img/soy_ratio_curve.png" alt="Soy: variance reduction by hedge ratio" loading="lazy">
+    <figcaption><span data-l="en">Variance reduction by hedge ratio.</span><span data-l="pt">Redução de variância por hedge ratio.</span></figcaption>
+  </figure>
+
+  <h2 data-l="en">Basis: a harvest cycle, and the 2022 crop failure</h2>
+  <h2 data-l="pt">Diferencial: ciclo de colheita, e a quebra de 2022</h2>
+  <p data-l="en">The Paranaguá premium is near zero in Mar–May, when the Brazilian harvest floods the port, and peaks in Sep–Oct, in the Brazilian off-season, when the US harvest weighs on CBOT. In the 2022 crop failure the premium held at +6% through the harvest, against +2% normal for those months. 2023 was the opposite: a record crop and a negative basis.</p>
+  <p data-l="pt">O prêmio de Paranaguá fica perto de zero em mar–mai, quando a colheita brasileira enche o porto, e chega ao máximo em set–out, na entressafra brasileira, quando a colheita americana pesa na CBOT. Na quebra de safra de 2022, o prêmio ficou em +6% durante a colheita, contra +2% normal nesses meses. 2023 foi o oposto: safra recorde e diferencial negativo.</p>
+  <figure>
+    <img src="img/basis_soy_timeseries.png" alt="Soy: CEPEA Paranaguá vs CBOT in BRL, and the basis" loading="lazy">
+    <figcaption><span data-l="en">CEPEA Paranaguá (blue) vs CBOT converted to BRL (red), and the basis below. Shaded: 2022 crop failure.</span><span data-l="pt">CEPEA Paranaguá (azul) vs CBOT convertida para reais (vermelho), e o diferencial abaixo. Área sombreada: quebra de safra de 2022.</span></figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="img/basis_soy_seasonality.png" alt="Soy basis by calendar month" loading="lazy">
+    <figcaption><span data-l="en">Basis by calendar month, % of futures.</span><span data-l="pt">Diferencial por mês do ano, em % do futuro.</span></figcaption>
+  </figure>
+  <p class="note" data-l="pt">Os textos dentro dos gráficos estão em inglês.</p>
+</section>
+</div>
+</main>
 
 <footer>
-  Data: physical prices, Source: CEPEA/ESALQ-USP. Futures: Yahoo Finance (ICE KC=F, CBOT ZS=F). FX: PTAX, Banco Central do Brasil (SGS 1). Data through 18 December 2026.
-  Code and full analysis: <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil">github.com/gabriel-chineli/commodity-hedge-brazil</a>.
+  <span data-l="en">Data: physical prices, Source: CEPEA/ESALQ-USP. Futures: Yahoo Finance (ICE KC=F, CBOT ZS=F). FX: PTAX, Banco Central do Brasil (SGS 1). Data through 18 December 2026. Code and full analysis:</span>
+  <span data-l="pt">Dados: preços físicos, Fonte: CEPEA/ESALQ-USP. Futuros: Yahoo Finance (ICE KC=F, CBOT ZS=F). Câmbio: PTAX, Banco Central do Brasil (SGS 1). Dados até 18 de dezembro de 2026. Código e análise completa:</span>
+  <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil">github.com/gabriel-chineli/commodity-hedge-brazil</a>.
 </footer>
 
+<script>
+  (function () {
+    var d = document.documentElement;
+    var titles = {
+      en: "Hedging coffee and soy in Brazil: how much risk does an exchange hedge remove?",
+      pt: "Hedge de café e soja no Brasil: quanto risco um hedge em bolsa reduz?"
+    };
+    function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function sync() {
+      var lang = d.getAttribute("lang") === "pt-BR" ? "pt" : "en";
+      var theme = d.getAttribute("data-theme");
+      document.title = titles[lang];
+      document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === lang));
+      });
+      document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === theme));
+      });
+    }
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var l = b.getAttribute("data-set-lang");
+        d.setAttribute("lang", l === "pt" ? "pt-BR" : "en");
+        save("lang", l);
+        var u = new URL(location.href); u.searchParams.set("lang", l); history.replaceState(null, "", u);
+        sync();
+      });
+    });
+    document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = b.getAttribute("data-set-theme");
+        d.setAttribute("data-theme", t);
+        save("theme", t);
+        sync();
+      });
+    });
+    // tabs (#summary, #coffee, #soy)
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function show(id, focus) {
+      if (!document.getElementById("panel-" + id)) id = "summary";
+      tabs.forEach(function (t) {
+        var on = t.getAttribute("data-tab") === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+        if (on && focus) t.focus();
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () {
+        var id = t.getAttribute("data-tab");
+        show(id);
+        history.replaceState(null, "", "#" + id);
+      });
+      t.addEventListener("keydown", function (e) {
+        var k = e.key, n = null;
+        if (k === "ArrowRight") n = tabs[(i + 1) % tabs.length];
+        if (k === "ArrowLeft") n = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (n) { e.preventDefault(); n.click(); n.focus(); }
+      });
+    });
+    window.addEventListener("hashchange", function () { show(location.hash.slice(1)); });
+    show(location.hash.slice(1) || "summary");
+    sync();
+  })();
+</script>
 </body>
 </html>
