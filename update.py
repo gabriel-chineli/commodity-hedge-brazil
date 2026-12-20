@@ -122,6 +122,18 @@ def build_docs(data, fwd, cepea_full, widget):
     as_of = {"futures": {c: str(data[c].index[-1].date()) for c in COMMODITIES} if data else {},
              "ptax": str(data["usdbrl"].index[-1].date()) if data else None,
              "cepea": {c: str(s.index[-1].date()) for c, s in cepea_full.items()}}
+    vol = {}
+    liq = _csv("volume_liquidity.csv")
+    for c in COMMODITIES:
+        v = {}
+        if liq is not None and c in liq:
+            for k in ("hedge_pct_of_daily_volume", "front_month_median_daily_volume", "hedge_pct_of_open_interest"):
+                v[k] = round(float(liq.loc[k, c]), 4)
+        pos = _csv(f"volume_{c}_positioning.csv")
+        if pos is not None and len(pos):
+            v["mm_net_pct_oi"] = round(float(pos["mm_net_pct_oi"].iloc[-1]), 1)
+            v["cot_date"] = str(pos.index[-1])[:10]
+        vol[c] = v
     latest = {
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "as_of": as_of,
@@ -130,6 +142,7 @@ def build_docs(data, fwd, cepea_full, widget):
                        "fx_share_of_brl_rise": {c: round(float(p1.loc["fx_share_of_total", c]), 4)
                                                 for c in COMMODITIES} if p1 is not None else {}},
         "forward": fwd or {},
+        "volume": vol,
     }
     (DOCS / "data").mkdir(exist_ok=True)
     (DOCS / "data" / "latest.json").write_text(json.dumps(latest, indent=1, ensure_ascii=False))

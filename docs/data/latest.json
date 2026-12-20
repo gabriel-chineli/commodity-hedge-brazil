@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20 19:21 UTC",
+ "generated_utc": "2026-12-20 19:26 UTC",
  "as_of": {
   "futures": {
    "coffee": "2026-12-18",
@@ -226,7 +226,7 @@
      "delivery": "2029-01",
      "usc": 1201.5,
      "brl_bag": 150.47,
-     "volume": 2
+     "volume": 0
     },
     {
      "contract": "ZSK29",
@@ -275,6 +275,22 @@
    "vol_brl_now_ann": 0.2305,
    "vol_brl_longrun_ann": 0.2124,
    "n_scenarios": 2945
+  }
+ },
+ "volume": {
+  "coffee": {
+   "hedge_pct_of_daily_volume": 0.238,
+   "front_month_median_daily_volume": 14703.0,
+   "hedge_pct_of_open_interest": 0.0208,
+   "mm_net_pct_oi": 1.5,
+   "cot_date": "2026-12-16"
+  },
+  "soy": {
+   "hedge_pct_of_daily_volume": 0.0033,
+   "front_month_median_daily_volume": 121111.0,
+   "hedge_pct_of_open_interest": 0.0004,
+   "mm_net_pct_oi": 12.4,
+   "cot_date": "2026-12-16"
   }
  }
 }
