@@ -8,3 +8,6 @@ data/raw/
 data/processed/
 outputs/basis_*_daily.csv
 outputs/*_hedge_windows.csv
+
+# Daily robot outputs that carry third-party prices (the page gets them via docs/data/latest.json)
+outputs/forward_*.csv

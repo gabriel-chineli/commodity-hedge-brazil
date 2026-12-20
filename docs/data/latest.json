@@ -1,0 +1,280 @@
+{
+ "generated_utc": "2026-12-20 19:21 UTC",
+ "as_of": {
+  "futures": {
+   "coffee": "2026-12-18",
+   "soy": "2026-12-18"
+  },
+  "ptax": "2026-12-18",
+  "cepea": {
+   "coffee": "2026-12-18",
+   "soy": "2026-12-18"
+  }
+ },
+ "steps": {
+  "futures_ptax": "ok",
+  "part1": "ok",
+  "rolls": "ok",
+  "basis_hedge": "ok",
+  "volume": "ok",
+  "forward": "ok"
+ },
+ "historical": {
+  "variance_reduction": {
+   "coffee": {
+    "hedge_futures": 0.644,
+    "hedge_fut_fx": 0.7165
+   },
+   "soy": {
+    "hedge_futures": -0.008,
+    "hedge_fut_fx": 0.3258
+   }
+  },
+  "fx_share_of_brl_rise": {
+   "coffee": 0.5755,
+   "soy": 0.76
+  }
+ },
+ "forward": {
+  "coffee": {
+   "curve": [
+    {
+     "contract": "KCH27",
+     "delivery": "2027-03",
+     "usc": 287.25,
+     "brl_bag": 2158.48,
+     "volume": 20607
+    },
+    {
+     "contract": "KCK27",
+     "delivery": "2027-05",
+     "usc": 279.3,
+     "brl_bag": 2098.74,
+     "volume": 9057
+    },
+    {
+     "contract": "KCN27",
+     "delivery": "2027-07",
+     "usc": 273.15,
+     "brl_bag": 2052.53,
+     "volume": 2962
+    },
+    {
+     "contract": "KCU27",
+     "delivery": "2027-09",
+     "usc": 267.5,
+     "brl_bag": 2010.07,
+     "volume": 953
+    },
+    {
+     "contract": "KCZ27",
+     "delivery": "2027-12",
+     "usc": 261.7,
+     "brl_bag": 1966.49,
+     "volume": 490
+    },
+    {
+     "contract": "KCH28",
+     "delivery": "2028-03",
+     "usc": 256.85,
+     "brl_bag": 1930.04,
+     "volume": 237
+    }
+   ],
+   "fan_12m": {
+    "p5": 1177.76,
+    "p25": 1644.83,
+    "p50": 2066.26,
+    "p75": 2626.62,
+    "p95": 3703.16
+   },
+   "risk90": {
+    "unhedged": {
+     "std_brl": 2810373.0,
+     "p5_brl": -4124174.0,
+     "p95_brl": 5178188.0,
+     "cvar5_brl": -4736070.0,
+     "variance_reduction": 0.0
+    },
+    "hedge_futures": {
+     "std_brl": 2322023.0,
+     "p5_brl": -4023485.0,
+     "p95_brl": 3753730.0,
+     "cvar5_brl": -5172835.0,
+     "variance_reduction": 0.3173
+    },
+    "hedge_fut_fx": {
+     "std_brl": 1761884.0,
+     "p5_brl": -3226996.0,
+     "p95_brl": 2542571.0,
+     "cvar5_brl": -4666686.0,
+     "variance_reduction": 0.607
+    }
+   },
+   "spot_brl_bag": 1690.16,
+   "fut_brl_bag": 2098.7382649205406,
+   "usdbrl": 5.6807,
+   "contracts": 35,
+   "spot_date": "2026-12-18",
+   "fut_date": "2026-12-18",
+   "vol_brl_now_ann": 0.3537,
+   "vol_brl_longrun_ann": 0.3389,
+   "n_scenarios": 2947
+  },
+  "soy": {
+   "curve": [
+    {
+     "contract": "ZSF27",
+     "delivery": "2027-01",
+     "usc": 1271.25,
+     "brl_bag": 159.21,
+     "volume": 81547
+    },
+    {
+     "contract": "ZSH27",
+     "delivery": "2027-03",
+     "usc": 1269.0,
+     "brl_bag": 158.93,
+     "volume": 101896
+    },
+    {
+     "contract": "ZSK27",
+     "delivery": "2027-05",
+     "usc": 1274.25,
+     "brl_bag": 159.58,
+     "volume": 37629
+    },
+    {
+     "contract": "ZSN27",
+     "delivery": "2027-07",
+     "usc": 1278.75,
+     "brl_bag": 160.15,
+     "volume": 23764
+    },
+    {
+     "contract": "ZSQ27",
+     "delivery": "2027-08",
+     "usc": 1257.75,
+     "brl_bag": 157.52,
+     "volume": 4719
+    },
+    {
+     "contract": "ZSU27",
+     "delivery": "2027-09",
+     "usc": 1222.0,
+     "brl_bag": 153.04,
+     "volume": 4099
+    },
+    {
+     "contract": "ZSX27",
+     "delivery": "2027-11",
+     "usc": 1219.0,
+     "brl_bag": 152.67,
+     "volume": 12274
+    },
+    {
+     "contract": "ZSF28",
+     "delivery": "2028-01",
+     "usc": 1229.75,
+     "brl_bag": 154.01,
+     "volume": 684
+    },
+    {
+     "contract": "ZSH28",
+     "delivery": "2028-03",
+     "usc": 1229.5,
+     "brl_bag": 153.98,
+     "volume": 555
+    },
+    {
+     "contract": "ZSK28",
+     "delivery": "2028-05",
+     "usc": 1233.0,
+     "brl_bag": 154.42,
+     "volume": 119
+    },
+    {
+     "contract": "ZSN28",
+     "delivery": "2028-07",
+     "usc": 1238.0,
+     "brl_bag": 155.04,
+     "volume": 115
+    },
+    {
+     "contract": "ZSQ28",
+     "delivery": "2028-08",
+     "usc": 1226.0,
+     "brl_bag": 153.54,
+     "volume": 0
+    },
+    {
+     "contract": "ZSU28",
+     "delivery": "2028-09",
+     "usc": 1198.25,
+     "brl_bag": 150.07,
+     "volume": 0
+    },
+    {
+     "contract": "ZSX28",
+     "delivery": "2028-11",
+     "usc": 1191.5,
+     "brl_bag": 149.22,
+     "volume": 43
+    },
+    {
+     "contract": "ZSF29",
+     "delivery": "2029-01",
+     "usc": 1201.5,
+     "brl_bag": 150.47,
+     "volume": 2
+    },
+    {
+     "contract": "ZSK29",
+     "delivery": "2029-05",
+     "usc": 1208.0,
+     "brl_bag": 151.29,
+     "volume": 2
+    }
+   ],
+   "fan_12m": {
+    "p5": 108.23,
+    "p25": 134.54,
+    "p50": 157.49,
+    "p75": 184.57,
+    "p95": 233.14
+   },
+   "risk90": {
+    "unhedged": {
+     "std_brl": 213438.0,
+     "p5_brl": -294713.0,
+     "p95_brl": 407806.0,
+     "cvar5_brl": -375692.0,
+     "variance_reduction": 0.0
+    },
+    "hedge_futures": {
+     "std_brl": 231793.0,
+     "p5_brl": -312076.0,
+     "p95_brl": 398358.0,
+     "cvar5_brl": -397715.0,
+     "variance_reduction": -0.1794
+    },
+    "hedge_fut_fx": {
+     "std_brl": 151392.0,
+     "p5_brl": -267204.0,
+     "p95_brl": 251491.0,
+     "cvar5_brl": -325381.0,
+     "variance_reduction": 0.4969
+    }
+   },
+   "spot_brl_bag": 165.59,
+   "fut_brl_bag": 158.92701854751215,
+   "usdbrl": 5.6807,
+   "contracts": 4,
+   "spot_date": "2026-12-18",
+   "fut_date": "2026-12-18",
+   "vol_brl_now_ann": 0.2305,
+   "vol_brl_longrun_ann": 0.2124,
+   "n_scenarios": 2945
+  }
+ }
+}

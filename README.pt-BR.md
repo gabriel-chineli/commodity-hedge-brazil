@@ -106,6 +106,23 @@ Para cada data de início *t*, compra pelo preço CEPEA e vende em *T* = último
 - Precificar a perna de câmbio com DOL futuro / pontos de NDF reais, para o custo de carrego do hedge aparecer no resultado.
 - Incluir uma nova commodity (por exemplo, milho na B3 ou na CBOT) adicionando uma entrada em `src/config.py`.
 
+## Risco à frente e atualização diária
+
+A [página](https://gabriel-chineli.github.io/commodity-hedge-brazil/#risk) se reconstrói sozinha todo dia útil às 8h de Brasília com dados de D-1 (`.github/workflows/daily.yml` → `update.py`). A aba "Risco à frente" não é previsão de preço. Ela mostra:
+
+- **Curva de futuros:** todos os vencimentos listados de ICE KC / CBOT ZS (tickers por contrato do Yahoo, como `KCH27.NYB`), convertidos para R$/saca no PTAX de hoje. É o preço que um comprador consegue travar hoje para cada mês de entrega.
+- **Distribuição do resultado em 90 dias** para 10 mil sacas compradas hoje, sem hedge, só futuros e futuros + dólar: cada janela histórica de 90 dias desde 2015 aplicada aos preços de hoje, sem tendência e escalada pela volatilidade de hoje (EWMA, λ = 0,94, voltando à média com meia-vida de 3 meses). Um único fator de escala preserva o comportamento conjunto de físico, futuro e câmbio.
+- **Faixa de preço de 24 meses:** 10 mil caminhos por bootstrap em blocos de choques diários padronizados pela volatilidade.
+
+**Fontes do robô.** Futuros pelo chart API do Yahoo, PTAX pelo SGS do Banco Central (oficial), CEPEA D-1 pelo widget público do próprio CEPEA, que funciona mesmo com o site bloqueando o download automático do histórico. O histórico do CEPEA nunca entra no repositório: vai uma vez como secret do repositório e depois fica no cache privado do Actions, crescendo um valor por dia. Nada é commitado diariamente; a página é publicada como artefato do Pages.
+
+**Configuração única (dono do repositório):**
+1. Settings → Pages → Source: **GitHub Actions**.
+2. Com os dois `.xls` do CEPEA em `data/raw/`, rode `python -m src.cepea_live --seed-out` e salve a saída como secret `CEPEA_SEED` (Settings → Secrets and variables → Actions). Sem ele, a página continua atualizando futuros, PTAX e a curva, mas pula as partes que dependem do CEPEA.
+3. Actions → daily-update → Run workflow, uma vez.
+
+Localmente: `python update.py` roda o pipeline inteiro.
+
 ## Estrutura do repositório
 
 ```
@@ -121,11 +138,15 @@ commodity-hedge-brazil/
 │   ├── plots.py      gráficos da parte 1
 │   ├── basis.py      leitura do CEPEA, diferencial, sazonalidade, choques
 │   ├── hedge.py      simulação de 90 dias, hedge ratio, testes de robustez, v1 vs v2
-│   └── volume.py     posicionamento COT da CFTC, liquidez vs tamanho do hedge
+│   ├── volume.py     posicionamento COT da CFTC, liquidez vs tamanho do hedge
+│   ├── forward.py    curva de futuros, risco 90 dias à frente, faixa de 24 meses
+│   └── cepea_live.py CEPEA D-1 pelo widget oficial + histórico local
 ├── notebooks/
 │   └── analysis.ipynb
 ├── outputs/          gráficos, tabelas e notas dos achados
 ├── docs/             página de resumo visual (GitHub Pages)
+├── .github/workflows/daily.yml
+├── update.py
 └── run_part1.py
 ```
 
