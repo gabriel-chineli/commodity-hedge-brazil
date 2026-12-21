@@ -16,7 +16,8 @@ Steps (each one is isolated: a failing source never blocks the others):
      ok / stale / failed, and whether the page is showing older data because a source failed.
      Each run is appended to data/raw/run_log.csv (kept with the other archives), which is where
      "last successful update" comes from.
-  6. docs/: copies charts to docs/img and writes docs/data/latest.json for the page.
+  6. docs/: copies charts to docs/img, writes docs/data/latest.json for the page and the one-page
+     PDF summaries docs/one-pager-en.pdf / -pt.pdf from the same numbers.
 """
 from __future__ import annotations
 
@@ -293,6 +294,12 @@ def _integrity_summary(rep: dict | None) -> dict:
             "datasets": [{k: v for k, v in r.items() if k != "contract_list"} for r in rep["datasets"]]}
 
 
+@step("one_pager")
+def one_pager(latest):
+    from src import onepager
+    return [p.name for p in onepager.run(latest)]
+
+
 # ---- static values in docs/index.html (for readers without JavaScript: link previews, search engines)
 _MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September",
                   "October", "November", "December"],
@@ -400,6 +407,7 @@ def main(offline: bool = False) -> int:
     status = log_run(source_status(), rep)
     latest = build_docs(data, fwd, cepea, widget, status, rep)
     LOG["static_html"] = f"{bake_static(latest)} values written"
+    one_pager(latest)
     print(json.dumps({"as_of": latest["as_of"], "steps": LOG}, indent=1))
     return 1 if any(v.startswith("FAILED") for v in LOG.values()) else 0
 

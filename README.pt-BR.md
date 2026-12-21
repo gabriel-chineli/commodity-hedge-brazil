@@ -12,6 +12,8 @@ Uma empresa compra café ou soja no físico no Brasil e vende 90 dias depois: **
 
 **O risco é medido em % do valor da posição no início de cada janela.** Em reais, o café foi de cerca de R$ 450 a saca em 2015 para mais de R$ 2.000 em 2025, e a variância cresce com o quadrado do preço. Medido em reais, as janelas que começam em 2021 ou depois respondem por 97% da variância do café e 60% da soja, então um número "desde 2015" em reais é, na prática, um número de 2021 a 2026. Todos os resultados abaixo estão em % da posição, e também separados em 2015–2020 e 2021–2026.
 
+Um resumo de 1 página em PDF, refeito todo dia com os mesmos números: [Português](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-pt.pdf) · [English](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-en.pdf).
+
 A história completa está em [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb) (em inglês). Um resumo visual de uma página está em [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/?lang=pt).
 
 > **Leia antes: os dados de futuros são o ponto fraco.** Fontes gratuitas só guardam contratos ainda listados, então o hedge roda na série contínua do primeiro vencimento do Yahoo (`KC=F`, `ZS=F`), com o ajuste de rolagem feito neste projeto (v2). Essa série fica no contrato que está vencendo até o último dia de negociação: em **37% dos dias do café e 25% da soja** ela é o preço de um contrato que quase ninguém negocia, e só 1.154 das 2.848 janelas do café começam e terminam em dias líquidos. O ajuste de rolagem errou por 1,4 p.p. na única rolagem do café que dá para conferir (−6,2% estimado contra −4,8% real). Na soja, de julho a setembro o primeiro vencimento é de safra velha, que ninguém usaria para fazer hedge da soja brasileira. O robô diário agora salva todo dia o histórico completo de cada contrato listado (`src/listed_store.py`), então em cerca de um ano o projeto vai ter uma série própria e limpa, contrato a contrato. Até lá, trate os números como estimativas com alguns pontos de erro.
@@ -211,6 +213,7 @@ commodity-hedge-brazil/
 │   ├── listed_store.py  arquivo diário de todos os contratos futuros listados
 │   ├── cepea_live.py CEPEA D-1 pelo widget oficial + histórico local
 │   ├── carry.py      financiamento ao CDI, pontos a termo, caixa das chamadas de margem
+│   ├── onepager.py   resumo de 1 página em PDF (EN, PT) a partir do latest.json
 │   ├── integrity.py  checagens dos dados (buracos, duplicidades, escala, saltos, rolagens)
 │   └── persist.py    backup de data/raw/ em um repositório privado
 ├── tests/            testes unitários (pytest): unidades, contratos, nocional, resultado por perna, dados

@@ -12,6 +12,8 @@ A firm buys physical coffee or soybeans in Brazil and sells them 90 days later: 
 
 **Risk is measured as a % of the position value at the start of each window.** In reais, coffee went from about R$450 a saca in 2015 to over R$2,000 in 2025, and variance grows with the square of the price. Measured in BRL, windows starting in 2021 or later carry 97% of coffee's variance and 60% of soy's, so a BRL-based "since 2015" number is really a 2021–2026 number. Every result below is in % of position, and also shown separately for 2015–2020 and 2021–2026.
 
+A one-page PDF summary, rebuilt daily from the same numbers: [English](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-en.pdf) · [Português](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-pt.pdf).
+
 The story, end to end, is in [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb). A one-page visual summary is at [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/).
 
 > **Read this first: the futures data is the weak point.** Free sources only keep contracts that are still listed, so the hedge runs on Yahoo's continuous front-month series (`KC=F`, `ZS=F`), roll-adjusted by this project (v2). That series sits in the expiring contract until its last trading day: on **37% of coffee days and 25% of soy days** it is the price of a contract almost nobody trades, and only 1,154 of the 2,848 coffee windows start and end on liquid days. The roll adjustment was off by 1.4 pp on the one coffee roll that can be checked (−6.2% estimated vs −4.8% actual). For soy, July to September the front month is old crop, which nobody would use to hedge Brazilian beans. The daily robot now saves the full history of every listed contract every day (`src/listed_store.py`), so in about a year the project will have its own clean contract-by-contract series. Until then, treat the numbers as estimates with a few points of error.
@@ -211,6 +213,7 @@ commodity-hedge-brazil/
 │   ├── listed_store.py  daily archive of every listed futures contract
 │   ├── cepea_live.py CEPEA D-1 from the official widget + history store
 │   ├── carry.py      CDI financing, forward points, margin-call cash path
+│   ├── onepager.py   one-page PDF summary (EN, PT) from latest.json
 │   ├── integrity.py  data checks (gaps, duplicates, scale, jumps, rolls)
 │   └── persist.py    backup of data/raw/ to a private repository
 ├── tests/            unit tests (pytest): units, contracts, notional, P&L by leg, data checks

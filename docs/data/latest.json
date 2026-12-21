@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-21 01:35 UTC",
+ "generated_utc": "2026-12-21 01:40 UTC",
  "as_of": {
   "futures": {
    "coffee": "2026-12-18",
@@ -416,37 +416,37 @@
     {
      "contract": "ZSF27",
      "delivery": "2027-01",
-     "usc": 1285.0,
-     "brl_bag": 160.93,
-     "volume": 8225
+     "usc": 1287.0,
+     "brl_bag": 161.18,
+     "volume": 8593
     },
     {
      "contract": "ZSH27",
      "delivery": "2027-03",
-     "usc": 1282.75,
-     "brl_bag": 160.65,
-     "volume": 12255
+     "usc": 1285.0,
+     "brl_bag": 160.93,
+     "volume": 12586
     },
     {
      "contract": "ZSK27",
      "delivery": "2027-05",
-     "usc": 1288.75,
-     "brl_bag": 161.4,
-     "volume": 3875
+     "usc": 1290.5,
+     "brl_bag": 161.62,
+     "volume": 3918
     },
     {
      "contract": "ZSN27",
      "delivery": "2027-07",
-     "usc": 1293.0,
-     "brl_bag": 161.93,
-     "volume": 3075
+     "usc": 1293.75,
+     "brl_bag": 162.03,
+     "volume": 3217
     },
     {
      "contract": "ZSQ27",
      "delivery": "2027-08",
-     "usc": 1271.0,
-     "brl_bag": 159.18,
-     "volume": 286
+     "usc": 1270.5,
+     "brl_bag": 159.11,
+     "volume": 288
     },
     {
      "contract": "ZSU27",
@@ -458,9 +458,9 @@
     {
      "contract": "ZSX27",
      "delivery": "2027-11",
-     "usc": 1229.25,
-     "brl_bag": 153.95,
-     "volume": 1513
+     "usc": 1230.0,
+     "brl_bag": 154.04,
+     "volume": 1612
     },
     {
      "contract": "ZSF28",
@@ -510,6 +510,13 @@
      "usc": 1200.0,
      "brl_bag": 150.29,
      "volume": 13
+    },
+    {
+     "contract": "ZSF29",
+     "delivery": "2029-01",
+     "usc": 1201.5,
+     "brl_bag": 150.47,
+     "volume": 0
     },
     {
      "contract": "ZSK29",
@@ -577,9 +584,9 @@
   }
  },
  "status": {
-  "run_utc": "2026-12-21 01:35 UTC",
+  "run_utc": "2026-12-21 01:40 UTC",
   "ok": true,
-  "last_success_utc": "2026-12-21 01:35 UTC",
+  "last_success_utc": "2026-12-21 01:40 UTC",
   "failed_steps": [],
   "sources": {
    "futures_coffee": {
@@ -638,7 +645,7 @@
     "state": "ok"
    }
   },
-  "runs_logged": 7,
+  "runs_logged": 8,
   "failed_runs_last_30": 0
  },
  "integrity": {
