@@ -26,6 +26,7 @@ COMMODITIES = {
         "to_usd_per_bag": BAG_KG * LB_PER_KG / 100,          # 1.32277
         "contract_size": 37_500,                            # lb per contract
         "contract_unit": "lb",
+        "sacas": 10_000,                                    # simulated position (~600 t, ~R$17 mn at Dec 2026 prices)
     },
     "soy": {
         "name": "Soybeans (CBOT ZS)",
@@ -37,6 +38,7 @@ COMMODITIES = {
         "to_usd_per_bag": BAG_KG / SOY_BUSHEL_KG / 100,     # 0.0220462
         "contract_size": 5_000,                             # bu per contract
         "contract_unit": "bu",
+        "sacas": 1_000_000,                                 # 60,000 t = one Panamax cargo
     },
 }
 

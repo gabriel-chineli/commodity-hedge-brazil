@@ -68,9 +68,10 @@ def positioning(cot: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def liquidity(commodity: str, fut: pd.DataFrame, cot: pd.DataFrame, sacas: float = 10_000,
+def liquidity(commodity: str, fut: pd.DataFrame, cot: pd.DataFrame, sacas: float | None = None,
               lookback_days: int = 365) -> dict:
     """Hedge size vs the market, over the last `lookback_days`."""
+    sacas = sacas or COMMODITIES[commodity].get("sacas", 10_000)
     since = fut.index[-1] - pd.Timedelta(days=lookback_days)
     liquid = fut.loc[since:].query("~illiquid")["volume"]
     n_exact = contracts_for(sacas, commodity)
@@ -80,6 +81,7 @@ def liquidity(commodity: str, fut: pd.DataFrame, cot: pd.DataFrame, sacas: float
     sacas_per_contract = sacas / n_exact
     return {
         "commodity": commodity,
+        "sacas": sacas,
         "hedge_contracts": n,
         "front_month_median_daily_volume": adv,
         "hedge_pct_of_daily_volume": n / adv * 100,
@@ -87,7 +89,7 @@ def liquidity(commodity: str, fut: pd.DataFrame, cot: pd.DataFrame, sacas: float
         "hedge_pct_of_open_interest": n / oi * 100,
         "sacas_per_contract": sacas_per_contract,
         "sacas_at_10pct_of_daily_volume": 0.10 * adv * sacas_per_contract,
-        "days_to_hedge_10k_at_10pct_volume": n / (0.10 * adv),
+        "days_to_hedge_at_10pct_volume": n / (0.10 * adv),
         "illiquid_share_of_days_since_2015": float(fut.loc[START_DATE:, "illiquid"].mean() * 100),
         "window": f"{liquid.index[0].date()} to {liquid.index[-1].date()}",
     }
@@ -145,7 +147,7 @@ def plot(commodity: str, fut: pd.DataFrame, pos: pd.DataFrame, liq: dict):
     ax[0].plot(pos.index, pos["oi"] / 1e3, color=C_GREY, lw=1.4, label="Open interest, all months (CFTC)")
     ax[0].set_ylabel("Contracts, thousands")
     ax[0].yaxis.set_major_formatter(mtick.StrMethodFormatter("{x:,.0f}"))
-    ax[0].set_title(f"{TITLES.get(commodity, commodity)}: market size. A 10,000-saca hedge = "
+    ax[0].set_title(f"{TITLES.get(commodity, commodity)}: market size. A {liq['sacas']:,.0f}-saca hedge = "
                     f"{liq['hedge_contracts']} contracts = {liq["hedge_pct_of_daily_volume"]:.2g}% "
                     f"of a normal day's front-month volume", loc="left", fontsize=11)
     ax[0].legend(frameon=False, loc="upper right")

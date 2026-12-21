@@ -1,15 +1,24 @@
 """Part 3: does a short futures hedge reduce the risk of holding physical coffee/soy?
 
 Scenario: a Brazilian firm buys `sacas` of physical on day t and sells them on day t+90
-(calendar days). We run this for every possible start date and compare:
+(calendar days). Position size per commodity is in config (coffee 10,000 sacas, soy 1,000,000 =
+one Panamax cargo). We run this for every possible start date and compare:
 
   unhedged        P&L = sacas * (S_T - S_t)                      S = CEPEA spot, BRL/saca
   hedge_futures   + short N futures at t, bought back at T.      N = round(h * exact contracts)
                   Futures P&L is in USD and converted at PTAX on T, so FX risk stays open.
-  hedge_fut_fx    + short futures AND short the same USD notional (DOL/NDF), approximated as
-                  -h * sacas * (F_brl_T - F_brl_t). Ignores forward points (CDI - SOFR carry).
+  hedge_fut_fx    + short N futures AND short the USD notional of those N contracts (DOL/NDF),
+                  approximated as -(N / exact) * sacas * (F_brl_T - F_brl_t). Executable: whole
+                  contracts. Ignores forward points (CDI - SOFR carry).
+  hedge_fut_fx_exact  same with the fractional (theoretical) number of contracts.
 
 Whatever the hedge leaves is the change in basis (spot - futures in BRL).
+
+Risk is measured on the result as a % of the position value at the start of each window
+(columns *_pct). In BRL, the variance grows with the square of the price level, so coffee at
+R$2,000+/saca (2021-2026) would swamp 2015-2020 at R$450-600. Every headline number is the % version,
+and also reported separately for windows starting 2015-2020 and 2021-2026. The BRL version is
+kept in the summary (variance_reduction_brl) for comparison.
 
 v2 (roll fix): futures P&L uses the roll-adjusted series (`usc_adj`, see rolls.py), so the
 calendar spread on Yahoo's contract-switch days is no longer counted as hedge P&L. The FX leg
@@ -19,6 +28,7 @@ the old numbers for comparison.
 from __future__ import annotations
 
 import argparse
+from math import ceil, floor
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +42,14 @@ except ImportError:
     from pricing import contracts_for
 
 OUT = Path(__file__).resolve().parents[1] / "outputs"
+
+SPLIT = "2021-01-01"
+PERIODS = {"2015-2020": (None, SPLIT), "2021-2026": (SPLIT, None)}   # by window start date
+STRATS = ["unhedged", "hedge_futures", "hedge_fut_fx", "hedge_fut_fx_exact"]
+
+
+def default_sacas(commodity: str) -> float:
+    return COMMODITIES[commodity].get("sacas", 10_000)
 
 
 # column aliases used by the other modules -> names used here
@@ -58,13 +76,16 @@ def prepare_panel(df: pd.DataFrame, commodity: str) -> pd.DataFrame:
     return out
 
 
-def simulate(panel: pd.DataFrame, commodity: str, sacas: float = 10_000,
+def simulate(panel: pd.DataFrame, commodity: str, sacas: float | None = None,
              horizon_days: int = 90, hedge_ratio: float = 1.0,
-             round_contracts: bool = True) -> pd.DataFrame:
-    """One row per start date. All P&L in BRL, from the point of view of the stockholder."""
+             n_contracts: int | None = None) -> pd.DataFrame:
+    """One row per start date. P&L in BRL (from the stockholder's point of view) and in % of
+    the position value at the start (*_pct). n_contracts overrides the rounded contract count."""
     c = COMMODITIES[commodity]
-    n_exact = hedge_ratio * contracts_for(sacas, commodity)
-    n = round(n_exact) if round_contracts else n_exact
+    sacas = sacas or default_sacas(commodity)
+    n_full = contracts_for(sacas, commodity)            # exact contracts for a 1:1 hedge
+    n_exact = hedge_ratio * n_full
+    n = round(n_exact) if n_contracts is None else n_contracts
 
     idx = panel.index
     targets = idx + pd.Timedelta(days=horizon_days)
@@ -81,76 +102,144 @@ def simulate(panel: pd.DataFrame, commodity: str, sacas: float = 10_000,
     # FX move on the starting notional (real price at t). Equals d(F*PTAX) when there is no roll.
     d_fut_brl = k * (d_fut * end["ptax"] + start["fut_cents"] * (end["ptax"] - start["ptax"]))
     fut_pnl_usd = -n * c["contract_size"] * d_fut / 100.0
+    sacas_hedged = n / n_full * sacas                    # sacas covered by n whole contracts
+    notional = sacas * start["spot_brl"]
 
     res = pd.DataFrame({
+        "spot_start": start["spot_brl"],       # BRL/saca
+        "notional_brl": notional,              # position value at t
         "d_spot": d_spot,                      # BRL/saca
         "d_fut_brl": d_fut_brl,                # BRL/saca, futures + FX on notional
         "d_fut_usd_at_T": d_fut * k * end["ptax"],  # BRL/saca, USD futures move at PTAX_T
         "d_basis": d_spot - d_fut_brl,
         "unhedged": sacas * d_spot,
         "hedge_futures": sacas * d_spot + fut_pnl_usd * end["ptax"],
-        "hedge_fut_fx": sacas * d_spot - hedge_ratio * sacas * d_fut_brl,
+        "hedge_fut_fx": sacas * d_spot - sacas_hedged * d_fut_brl,
+        "hedge_fut_fx_exact": sacas * d_spot - n_exact * sacas / n_full * d_fut_brl,
     })
+    for col in STRATS:
+        res[f"{col}_pct"] = res[col] / notional
+    res["d_spot_pct"] = d_spot / start["spot_brl"]
+    res["d_fut_brl_pct"] = d_fut_brl / start["spot_brl"]
     res["end_date"] = panel.index[pos[valid]]
     res.attrs.update(commodity=commodity, sacas=sacas, contracts=n,
-                     contracts_exact=contracts_for(sacas, commodity), horizon_days=horizon_days)
+                     contracts_exact=n_full, horizon_days=horizon_days)
     return res
 
 
-def optimal_hedge_ratio(res: pd.DataFrame, x: str = "d_fut_brl") -> dict:
+def period(res: pd.DataFrame, name: str) -> pd.DataFrame:
+    lo, hi = PERIODS[name]
+    m = np.ones(len(res), dtype=bool)
+    if lo:
+        m &= res.index >= lo
+    if hi:
+        m &= res.index < hi
+    return res[m]
+
+
+def optimal_hedge_ratio(res: pd.DataFrame, pct: bool = True) -> dict:
     """Minimum-variance hedge ratio h* = cov(dS, dF) / var(dF) (OLS slope of dS on dF).
 
-    Variance reduction at h* equals R^2. Windows overlap (~63 trading days each), so the
-    hundreds of observations are far from independent: treat R^2/h* as point estimates;
-    OLS standard errors would be way too small.
+    pct=True (default) uses both moves as % of the spot price at the start of the window, so
+    every window weighs the same whatever the price level. Variance reduction at h* equals R^2.
+    Windows overlap (~63 trading days each), so the hundreds of observations are far from
+    independent: treat R^2/h* as point estimates; OLS standard errors would be way too small.
     """
-    y, xv = res["d_spot"], res[x]
+    y, xv = (res["d_spot_pct"], res["d_fut_brl_pct"]) if pct else (res["d_spot"], res["d_fut_brl"])
     h = np.cov(y, xv)[0, 1] / xv.var()
     r2 = np.corrcoef(y, xv)[0, 1] ** 2
     return {"h_star": h, "r2": r2, "n_windows": len(res),
             "approx_independent_windows": len(res) / 63}
 
 
-def variance_reduction(res: pd.DataFrame, col: str) -> float:
-    return 1 - res[col].var() / res["unhedged"].var()
+def variance_reduction(res: pd.DataFrame, col: str, pct: bool = True) -> float:
+    sfx = "_pct" if pct else ""
+    return 1 - res[col + sfx].var() / res["unhedged" + sfx].var()
 
 
 def summary(res: pd.DataFrame) -> pd.DataFrame:
     rows = {}
-    for col in ["unhedged", "hedge_futures", "hedge_fut_fx"]:
-        s = res[col]
+    for col in STRATS:
+        s, sp = res[col], res[col + "_pct"]
         rows[col] = {
+            "variance_reduction": variance_reduction(res, col) if col != "unhedged" else 0.0,
+            "variance_reduction_brl": variance_reduction(res, col, pct=False) if col != "unhedged" else 0.0,
+            "mean_pct": sp.mean(),
+            "std_pct": sp.std(),
+            "var_5pct_pct": sp.quantile(0.05),   # 5% worst 90-day outcome, % of position
+            "worst_pct": sp.min(),
             "mean_brl": s.mean(),
             "std_brl": s.std(),
-            "var_5pct_brl": s.quantile(0.05),   # 5% worst 90-day outcome
+            "var_5pct_brl": s.quantile(0.05),
             "worst_brl": s.min(),
-            "variance_reduction": variance_reduction(res, col) if col != "unhedged" else 0.0,
         }
     return pd.DataFrame(rows).T
 
 
-def ratio_curve(res: pd.DataFrame, sacas: float, ratios=np.linspace(0, 1.5, 31)) -> pd.Series:
-    """Variance reduction of the futures+FX hedge for each hedge ratio (shows 100% is not always best)."""
-    base = res["unhedged"].var()
-    return pd.Series({h: 1 - (sacas * (res["d_spot"] - h * res["d_fut_brl"])).var() / base
-                      for h in ratios}, name="variance_reduction")
+def by_period(res: pd.DataFrame) -> pd.DataFrame:
+    """Key numbers (in % of position) for the full sample and each period."""
+    rows = {}
+    for name, r in [("2015-2026", res)] + [(p, period(res, p)) for p in PERIODS]:
+        opt = optimal_hedge_ratio(r)
+        rows[name] = {
+            "windows": len(r),
+            "avg_spot_brl": r["spot_start"].mean(),
+            "std_unhedged_pct": r["unhedged_pct"].std(),
+            "std_hedged_pct": r["hedge_fut_fx_pct"].std(),
+            "vr_futures_only": variance_reduction(r, "hedge_futures"),
+            "vr_fut_fx": variance_reduction(r, "hedge_fut_fx"),
+            "vr_fut_fx_exact": variance_reduction(r, "hedge_fut_fx_exact"),
+            "h_star": opt["h_star"],
+            "vr_at_h_star": opt["r2"],
+            "mean_hedged_pct": r["hedge_fut_fx_pct"].mean(),
+        }
+    return pd.DataFrame(rows)
 
 
-def out_of_sample(panel: pd.DataFrame, commodity: str, split: str = "2021-01-01",
-                  sacas: float = 10_000) -> dict:
+def brl_weight_recent(res: pd.DataFrame, col: str = "unhedged") -> float:
+    """Share of the BRL variance (sum of squared deviations) that comes from windows starting in
+    2021 or later. Shows why a BRL-based variance cut is really a 2021-2026 number."""
+    dev2 = (res[col] - res[col].mean()) ** 2
+    return float(dev2[res.index >= SPLIT].sum() / dev2.sum())
+
+
+def ratio_curve(res: pd.DataFrame, ratios=np.linspace(0, 1.5, 31)) -> pd.Series:
+    """Variance reduction (% of position) of the futures+FX hedge for each hedge ratio
+    (shows 100% is not always best)."""
+    y, x = res["d_spot_pct"], res["d_fut_brl_pct"]
+    base = y.var()
+    return pd.Series({h: 1 - (y - h * x).var() / base for h in ratios}, name="variance_reduction")
+
+
+def out_of_sample(res: pd.DataFrame, split: str = SPLIT) -> dict:
     """Estimate h* on windows that END before `split`, apply it to windows that START after it.
-    Honest check: an in-sample h* always looks better than it will in real life."""
-    res = simulate(panel, commodity, sacas)
+    Honest check: an in-sample h* always looks better than it will in real life. In %, so the
+    test period's higher price level does not by itself change the comparison."""
     train = res[res["end_date"] < split]
     test = res[res.index >= split]
     h = optimal_hedge_ratio(train)["h_star"]
-    base = test["unhedged"].var()
-    vr = lambda hh: 1 - (sacas * (test["d_spot"] - hh * test["d_fut_brl"])).var() / base
+    y, x = test["d_spot_pct"], test["d_fut_brl_pct"]
+    vr = lambda hh: 1 - (y - hh * x).var() / y.var()
     return {"h_star_train": h, "vr_test_at_h_star": vr(h), "vr_test_at_1": vr(1.0),
             "train_windows": len(train), "test_windows": len(test)}
 
 
-def roll_robustness(panel: pd.DataFrame, commodity: str, sacas: float = 10_000,
+def rounding_check(panel: pd.DataFrame, commodity: str, sacas: float | None = None) -> pd.DataFrame:
+    """Theoretical (fractional) vs executable (whole contracts, rounded down / up / nearest)."""
+    n_full = contracts_for(sacas or default_sacas(commodity), commodity)
+    rows = {}
+    for tag, n in (("exact", None), ("floor", floor(n_full)), ("ceil", ceil(n_full)),
+                   ("nearest", round(n_full))):
+        r = simulate(panel, commodity, sacas, n_contracts=n)
+        col = "hedge_fut_fx_exact" if n is None else "hedge_fut_fx"
+        rows[tag] = {"contracts": n_full if n is None else n,
+                     "vr_fut_fx": variance_reduction(r, col),
+                     "vr_futures_only": variance_reduction(r, "hedge_futures") if n is not None else np.nan,
+                     "mean_hedged_pct": r[col + "_pct"].mean()}
+    return pd.DataFrame(rows).T
+
+
+def roll_robustness(panel: pd.DataFrame, commodity: str, sacas: float | None = None,
                     z: float = 4.0) -> dict:
     """v1 roll-jump check. Flag days where the Yahoo continuous futures moved > z rolling std
     (most are contract rolls, a few are real shocks like the July 2021 frost), drop every window
@@ -195,78 +284,95 @@ def _illiquid_days(commodity: str) -> pd.Series | None:
         return None
 
 
-def compare_versions(commodity: str, panel: pd.DataFrame, sacas: float = 10_000) -> pd.DataFrame:
-    """Key numbers with the raw Yahoo series (v1) vs the roll-adjusted series (v2)."""
+def compare_versions(commodity: str, panel: pd.DataFrame, sacas: float | None = None) -> pd.DataFrame:
+    """Key numbers with the raw Yahoo series (v1) vs the roll-adjusted series (v2), in % of position."""
     rows = {}
     for tag, p in (("v1_raw_yahoo", panel.drop(columns=["usc_adj"], errors="ignore")), ("v2_roll_adjusted", panel)):
         pp = prepare_panel(p, commodity)
         r = simulate(pp, commodity, sacas)
-        oos = out_of_sample(pp, commodity, sacas=sacas)
+        oos = out_of_sample(r)
+        opt = optimal_hedge_ratio(r)
         rows[tag] = {"vr_futures_only": variance_reduction(r, "hedge_futures"),
                      "vr_fut_fx_1to1": variance_reduction(r, "hedge_fut_fx"),
-                     "h_star": optimal_hedge_ratio(r)["h_star"],
-                     "vr_at_h_star": optimal_hedge_ratio(r)["r2"],
+                     "vr_fut_fx_1to1_brl": variance_reduction(r, "hedge_fut_fx", pct=False),
+                     "h_star": opt["h_star"],
+                     "vr_at_h_star": opt["r2"],
                      "oos_h_star_train": oos["h_star_train"],
                      "oos_vr_at_h_star": oos["vr_test_at_h_star"],
                      "oos_vr_at_1": oos["vr_test_at_1"],
-                     "std_hedged_brl": r["hedge_fut_fx"].std(),
-                     "mean_hedged_brl": r["hedge_fut_fx"].mean()}
+                     "std_hedged_pct": r["hedge_fut_fx_pct"].std(),
+                     "mean_hedged_pct": r["hedge_fut_fx_pct"].mean()}
     return pd.DataFrame(rows)
 
 
-def plot_all(res: pd.DataFrame, curve: pd.Series, opt: dict, tag: str) -> list[Path]:
+def plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: str) -> list[Path]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
     try:                       # shared style + colours from part 1
         from .plots import C_CMD as C_UN, C_FX as C_HG
     except ImportError:
         C_UN, C_HG = "#257de0", "#d62728"
 
     OUT.mkdir(exist_ok=True)
-    m = 1e6
+    pct = PercentFormatter(1.0, decimals=0)
     paths = []
+    size = f"{res.attrs['sacas']:,.0f} sacas"
 
     fig, ax = plt.subplots(figsize=(10, 4.5))
-    ax.plot(res.index, res["unhedged"] / m, lw=1, color=C_UN, label="Unhedged")
-    ax.plot(res.index, res["hedge_fut_fx"] / m, lw=1, color=C_HG, label="Futures + FX hedge (h=1)")
+    ax.plot(res.index, res["unhedged_pct"], lw=1, color=C_UN, label="Unhedged")
+    ax.plot(res.index, res["hedge_fut_fx_pct"], lw=1, color=C_HG,
+            label=f"Futures + FX hedge ({res.attrs['contracts']} contracts)")
     ax.axhline(0, color="grey", lw=0.6)
-    ax.set_ylabel("90-day result, BRL million")
-    ax.set_title(f"{tag}: 90-day result on {res.attrs['sacas']:,.0f} sacas, by start date")
+    ax.axvline(pd.Timestamp(SPLIT), color="grey", lw=0.8, ls=":")
+    ax.yaxis.set_major_formatter(pct)
+    ax.set_ylabel("90-day result, % of position value")
+    ax.set_title(f"{tag}: 90-day result on {size}, by start date")
     ax.legend(frameon=False)
     p = OUT / f"{tag}_pnl_timeseries.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    bins = np.linspace(res[["unhedged", "hedge_fut_fx"]].min().min() / m,
-                       res[["unhedged", "hedge_fut_fx"]].max().max() / m, 60)
-    ax.hist(res["unhedged"] / m, bins=bins, alpha=0.6, color=C_UN, label="Unhedged")
-    ax.hist(res["hedge_fut_fx"] / m, bins=bins, alpha=0.6, color=C_HG, label="Futures + FX hedge (h=1)")
-    ax.set_xlabel("90-day result, BRL million"); ax.set_ylabel("Start dates")
+    cols = ["unhedged_pct", "hedge_fut_fx_pct"]
+    bins = np.linspace(res[cols].min().min(), res[cols].max().max(), 60)
+    ax.hist(res["unhedged_pct"], bins=bins, alpha=0.6, color=C_UN, label="Unhedged")
+    ax.hist(res["hedge_fut_fx_pct"], bins=bins, alpha=0.6, color=C_HG, label="Futures + FX hedge")
+    ax.xaxis.set_major_formatter(pct)
+    ax.set_xlabel("90-day result, % of position value"); ax.set_ylabel("Start dates")
     ax.set_title(f"{tag}: distribution of outcomes"); ax.legend(frameon=False)
     p = OUT / f"{tag}_pnl_hist.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
 
     fig, ax = plt.subplots(figsize=(6, 6))
-    ax.scatter(res["d_fut_brl"], res["d_spot"], s=4, alpha=0.3, color=C_UN)
-    xs = np.linspace(res["d_fut_brl"].min(), res["d_fut_brl"].max(), 2)
-    ax.plot(xs, opt["h_star"] * xs + (res["d_spot"].mean() - opt["h_star"] * res["d_fut_brl"].mean()),
+    x, y = res["d_fut_brl_pct"], res["d_spot_pct"]
+    ax.scatter(x, y, s=4, alpha=0.3, color=C_UN)
+    xs = np.linspace(x.min(), x.max(), 2)
+    ax.plot(xs, opt["h_star"] * xs + (y.mean() - opt["h_star"] * x.mean()),
             color="black", lw=1.2, label=f"h* = {opt['h_star']:.2f}, R² = {opt['r2']:.2f}")
-    ax.set_xlabel("Δ futures, BRL/saca (90d)"); ax.set_ylabel("Δ CEPEA spot, BRL/saca (90d)")
+    ax.xaxis.set_major_formatter(pct); ax.yaxis.set_major_formatter(pct)
+    ax.set_xlabel("Δ futures in BRL, % of spot (90d)"); ax.set_ylabel("Δ CEPEA spot, % (90d)")
     ax.set_title(f"{tag}: optimal hedge ratio"); ax.legend(frameon=False)
     p = OUT / f"{tag}_hedge_ratio_scatter.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    ax.plot(curve.index, curve.values * 100, lw=2, color=C_UN)
-    ax.axvline(1.0, color="grey", ls="--", lw=0.8, label="100% hedge")
-    ax.axvline(opt["h_star"], color="black", lw=0.8, label=f"h* = {opt['h_star']:.2f}")
-    ax.set_xlabel("Hedge ratio"); ax.set_ylabel("Variance reduction, %")
+    styles = {"2015-2026": dict(lw=2.2, color=C_UN), "2015-2020": dict(lw=1.2, color="grey", ls="--"),
+              "2021-2026": dict(lw=1.2, color=C_HG, ls="--")}
+    for name, curve in curves.items():
+        ax.plot(curve.index, curve.values, label=name, **styles.get(name, {}))
+    ax.axvline(1.0, color="grey", ls=":", lw=0.8)
+    ax.axvline(opt["h_star"], color="black", lw=0.8, label=f"h* = {opt['h_star']:.2f} (2015-2026)")
+    ax.yaxis.set_major_formatter(pct)
+    lo = min(0, min(c.min() for c in curves.values()))
+    ax.set_ylim(max(lo, -0.5), None)
+    ax.set_xlabel("Hedge ratio"); ax.set_ylabel("Variance reduction")
     ax.set_title(f"{tag}: variance reduction by hedge ratio"); ax.legend(frameon=False)
     p = OUT / f"{tag}_ratio_curve.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
     return paths
 
 
-def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float = 10_000,
+def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float | None = None,
         horizon_days: int = 90, plot: bool = True, futures: str = "v2") -> dict:
     """futures="v2" uses roll-adjusted futures when the panel has `usc_adj`; "v1" ignores it."""
+    sacas = sacas or default_sacas(commodity)
     if panel is None:
         panel = pd.read_csv(OUT / f"basis_{commodity}_daily.csv", index_col=0, parse_dates=True)
     raw_panel = panel
@@ -276,42 +382,51 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float = 10_000
     res = simulate(panel, commodity, sacas, horizon_days)
     opt = optimal_hedge_ratio(res)
     summ = summary(res)
-    curve = ratio_curve(res, sacas)
-    oos = out_of_sample(panel, commodity, sacas=sacas)
+    periods = by_period(res)
+    curves = {"2015-2026": ratio_curve(res)} | {p: ratio_curve(period(res, p)) for p in PERIODS}
+    oos = out_of_sample(res)
+    rounding = rounding_check(panel, commodity, sacas)
     roll = roll_robustness(panel, commodity, sacas)
     ill = _illiquid_days(commodity)
     liq = liquidity_check(res, ill) if ill is not None else None
     versions = compare_versions(commodity, raw_panel, sacas) if "usc_adj" in raw_panel.columns else None
     basis_share = res["d_basis"].var() / res["d_spot"].var()
-    headline = (f"{commodity}: a 1:1 futures + FX hedge cut the variance of the 90-day result by "
-                f"{summ.loc['hedge_fut_fx', 'variance_reduction']:.0%} "
-                f"(futures only, FX left open: {summ.loc['hedge_futures', 'variance_reduction']:.0%}). "
+    weight = brl_weight_recent(res)
+    headline = (f"{commodity}: a futures + FX hedge ({res.attrs['contracts']} contracts) cut the variance "
+                f"of the 90-day result (% of position) by {summ.loc['hedge_fut_fx', 'variance_reduction']:.0%} "
+                f"(2015-2020: {periods.loc['vr_fut_fx', '2015-2020']:.0%}, "
+                f"2021-2026: {periods.loc['vr_fut_fx', '2021-2026']:.0%}; "
+                f"futures only, FX open: {summ.loc['hedge_futures', 'variance_reduction']:.0%}). "
                 f"What is left is basis risk. Minimum-variance ratio h* = {opt['h_star']:.2f}.")
     if plot:
-        plot_all(res, curve, opt, commodity)
+        plot_all(res, curves, opt, commodity)
         OUT.mkdir(exist_ok=True)
         res.to_csv(OUT / f"{commodity}_hedge_windows.csv")
         summ.to_csv(OUT / f"{commodity}_hedge_summary.csv")
+        periods.to_csv(OUT / f"{commodity}_hedge_periods.csv")
+        rounding.to_csv(OUT / f"{commodity}_hedge_rounding.csv")
         if versions is not None:
             versions.to_csv(OUT / f"{commodity}_hedge_v1_vs_v2.csv")
-    return {"results": res, "summary": summ, "optimal": opt, "curve": curve,
-            "out_of_sample": oos, "roll_check": roll,
-            "liquidity_check": liq, "versions": versions, "basis_var_share": basis_share, "headline": headline}
+    return {"results": res, "summary": summ, "periods": periods, "optimal": opt, "curve": curves["2015-2026"],
+            "curves": curves, "out_of_sample": oos, "rounding": rounding, "roll_check": roll,
+            "liquidity_check": liq, "versions": versions, "basis_var_share": basis_share,
+            "brl_variance_share_2021plus": weight, "headline": headline}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--commodity", choices=list(COMMODITIES), default="coffee")
-    ap.add_argument("--sacas", type=float, default=10_000)
+    ap.add_argument("--sacas", type=float, default=None, help="default: config (coffee 10k, soy 1 mn)")
     ap.add_argument("--days", type=int, default=90)
     ap.add_argument("--panel", help="CSV with CEPEA spot, futures (US cents) and PTAX; "
                                     "default outputs/basis_<commodity>_daily.csv from basis.py")
     a = ap.parse_args()
     panel = pd.read_csv(a.panel, index_col=0, parse_dates=True) if a.panel else None
     out = run(a.commodity, panel=panel, sacas=a.sacas, horizon_days=a.days)
-    pd.set_option("display.float_format", "{:,.2f}".format)
-    print(out["summary"]); print(out["optimal"]); print(out["out_of_sample"]); print(out["roll_check"])
-    print(out["liquidity_check"]); print(out["versions"])
+    pd.set_option("display.float_format", "{:,.4f}".format)
+    print(out["summary"]); print(out["periods"]); print(out["optimal"]); print(out["out_of_sample"])
+    print(out["rounding"]); print(out["roll_check"]); print(out["liquidity_check"]); print(out["versions"])
+    print(f"BRL variance share of windows starting 2021+: {out['brl_variance_share_2021plus']:.0%}")
     print(f"contracts used: {out['results'].attrs['contracts']} "
           f"(exact {out['results'].attrs['contracts_exact']:.2f})")
     print(out["headline"])

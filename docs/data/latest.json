@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20 19:26 UTC",
+ "generated_utc": "2026-12-21 00:35 UTC",
  "as_of": {
   "futures": {
    "coffee": "2026-12-18",
@@ -22,12 +22,48 @@
  "historical": {
   "variance_reduction": {
    "coffee": {
-    "hedge_futures": 0.644,
-    "hedge_fut_fx": 0.7165
+    "hedge_futures": 0.4573,
+    "hedge_fut_fx": 0.6854
    },
    "soy": {
-    "hedge_futures": -0.008,
-    "hedge_fut_fx": 0.3258
+    "hedge_futures": -0.0408,
+    "hedge_fut_fx": 0.4706
+   }
+  },
+  "by_period": {
+   "coffee": {
+    "2015-2026": {
+     "vr_fut_fx": 0.6854,
+     "vr_futures_only": 0.4573,
+     "h_star": 0.7056
+    },
+    "2015-2020": {
+     "vr_fut_fx": 0.4037,
+     "vr_futures_only": -0.3009,
+     "h_star": 0.5768
+    },
+    "2021-2026": {
+     "vr_fut_fx": 0.7643,
+     "vr_futures_only": 0.6952,
+     "h_star": 0.7714
+    }
+   },
+   "soy": {
+    "2015-2026": {
+     "vr_fut_fx": 0.4706,
+     "vr_futures_only": -0.0408,
+     "h_star": 0.808
+    },
+    "2015-2020": {
+     "vr_fut_fx": 0.5627,
+     "vr_futures_only": 0.0131,
+     "h_star": 0.8455
+    },
+    "2021-2026": {
+     "vr_fut_fx": 0.267,
+     "vr_futures_only": -0.1487,
+     "h_star": 0.6865
+    }
    }
   },
   "fx_share_of_brl_rise": {
@@ -104,11 +140,11 @@
      "variance_reduction": 0.3173
     },
     "hedge_fut_fx": {
-     "std_brl": 1761884.0,
-     "p5_brl": -3226996.0,
-     "p95_brl": 2542571.0,
-     "cvar5_brl": -4666686.0,
-     "variance_reduction": 0.607
+     "std_brl": 1741487.0,
+     "p5_brl": -3182677.0,
+     "p95_brl": 2499145.0,
+     "cvar5_brl": -4614183.0,
+     "variance_reduction": 0.616
     }
    },
    "spot_brl_bag": 1690.16,
@@ -222,13 +258,6 @@
      "volume": 43
     },
     {
-     "contract": "ZSF29",
-     "delivery": "2029-01",
-     "usc": 1201.5,
-     "brl_bag": 150.47,
-     "volume": 0
-    },
-    {
      "contract": "ZSK29",
      "delivery": "2029-05",
      "usc": 1208.0,
@@ -245,31 +274,31 @@
    },
    "risk90": {
     "unhedged": {
-     "std_brl": 213438.0,
-     "p5_brl": -294713.0,
-     "p95_brl": 407806.0,
-     "cvar5_brl": -375692.0,
+     "std_brl": 21343833.0,
+     "p5_brl": -29471294.0,
+     "p95_brl": 40780636.0,
+     "cvar5_brl": -37569190.0,
      "variance_reduction": 0.0
     },
     "hedge_futures": {
-     "std_brl": 231793.0,
-     "p5_brl": -312076.0,
-     "p95_brl": 398358.0,
-     "cvar5_brl": -397715.0,
-     "variance_reduction": -0.1794
+     "std_brl": 23973325.0,
+     "p5_brl": -31837672.0,
+     "p95_brl": 41568724.0,
+     "cvar5_brl": -41676102.0,
+     "variance_reduction": -0.2616
     },
     "hedge_fut_fx": {
-     "std_brl": 151392.0,
-     "p5_brl": -267204.0,
-     "p95_brl": 251491.0,
-     "cvar5_brl": -325381.0,
-     "variance_reduction": 0.4969
+     "std_brl": 15140057.0,
+     "p5_brl": -26719018.0,
+     "p95_brl": 25149892.0,
+     "cvar5_brl": -32541761.0,
+     "variance_reduction": 0.4968
     }
    },
    "spot_brl_bag": 165.59,
    "fut_brl_bag": 158.92701854751215,
    "usdbrl": 5.6807,
-   "contracts": 4,
+   "contracts": 441,
    "spot_date": "2026-12-18",
    "fut_date": "2026-12-18",
    "vol_brl_now_ann": 0.2305,
@@ -286,9 +315,9 @@
    "cot_date": "2026-12-16"
   },
   "soy": {
-   "hedge_pct_of_daily_volume": 0.0033,
+   "hedge_pct_of_daily_volume": 0.3641,
    "front_month_median_daily_volume": 121111.0,
-   "hedge_pct_of_open_interest": 0.0004,
+   "hedge_pct_of_open_interest": 0.0442,
    "mm_net_pct_oi": 12.4,
    "cot_date": "2026-12-16"
   }

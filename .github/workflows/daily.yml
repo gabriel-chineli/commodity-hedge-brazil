@@ -44,6 +44,13 @@ jobs:
           key: cepea-store-${{ github.run_id }}
           restore-keys: cepea-store-
 
+      - name: Restore listed-contract archive (private cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw/listed_*.csv
+          key: listed-store-${{ github.run_id }}
+          restore-keys: listed-store-
+
       - name: Seed CEPEA history from secret (no-op if the secret is not set)
         env:
           CEPEA_SEED: ${{ secrets.CEPEA_SEED }}
@@ -62,6 +69,13 @@ jobs:
         with:
           path: data/raw/cepea_*_store.csv
           key: cepea-store-${{ github.run_id }}
+
+      - name: Save listed-contract archive
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/raw/listed_*.csv
+          key: listed-store-${{ github.run_id }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

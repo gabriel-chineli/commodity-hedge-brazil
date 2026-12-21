@@ -8,7 +8,7 @@ This is NOT a price forecast. Two forward-looking views, refreshed every day:
    "projection". FX forward points are ignored (spot PTAX), same as hedge.py.
 
 2. Forward risk, volatility-scaled historical simulation:
-   - 90-day result of 10,000 sacas bought today: every historical 63-trading-day window
+   - 90-day result of the configured position (coffee 10,000 sacas, soy 1,000,000) bought today: every historical 63-trading-day window
      since 2015 of (futures USD, PTAX, CEPEA) log changes is applied to today's prices,
      demeaned (zero drift) and rescaled by one common factor = today's EWMA vol
      (lambda 0.94, mean-reverting to the long-run vol with a 3-month half-life) over the
@@ -151,7 +151,7 @@ def simulate_paths(r: pd.DataFrame, horizon: int, n: int = N_SIMS, seed: int = 7
     return z[idx] * sig[None, :, :]
 
 
-def forward_risk(commodity: str, prices: pd.DataFrame, cepea: pd.Series, sacas: float = 10_000,
+def forward_risk(commodity: str, prices: pd.DataFrame, cepea: pd.Series, sacas: float | None = None,
                  hedge_ratio: float = 1.0) -> tuple[pd.DataFrame, dict]:
     """90-day P&L (BRL) of buying `sacas` today, mirroring hedge.simulate.
 
@@ -161,6 +161,7 @@ def forward_risk(commodity: str, prices: pd.DataFrame, cepea: pd.Series, sacas: 
     joint behaviour of physical, futures and dollar intact, which is what drives hedge results.
     """
     c = COMMODITIES[commodity]
+    sacas = sacas or c.get("sacas", 10_000)
     r = daily_returns(prices, cepea)
     cols = list(r.columns)
     cum = r.rolling(H90).sum().shift(-(H90 - 1)).dropna()           # window starting at t
@@ -179,12 +180,13 @@ def forward_risk(commodity: str, prices: pd.DataFrame, cepea: pd.Series, sacas: 
     F0 = usc0 * c["to_usd_per_bag"] * fx0
     uscT, fxT = usc0 * g["r_cmd"], fx0 * g["r_fx"]
     ST, FT = S0 * g["r_spot"], uscT * c["to_usd_per_bag"] * fxT
-    n_ct = round(hedge_ratio * contracts_for(sacas, commodity))
+    n_full = contracts_for(sacas, commodity)
+    n_ct = round(hedge_ratio * n_full)                  # whole contracts; FX leg on their notional
 
     sims = pd.DataFrame({
         "unhedged": sacas * (ST - S0),
         "hedge_futures": sacas * (ST - S0) - n_ct * c["contract_size"] * (uscT - usc0) / 100 * fxT,
-        "hedge_fut_fx": sacas * (ST - S0) - hedge_ratio * sacas * (FT - F0),
+        "hedge_fut_fx": sacas * (ST - S0) - n_ct / n_full * sacas * (FT - F0),
     }, index=cum.index)
     stats = {}
     for col in sims:
@@ -195,7 +197,7 @@ def forward_risk(commodity: str, prices: pd.DataFrame, cepea: pd.Series, sacas: 
                       "variance_reduction": 1 - s.var() / sims["unhedged"].var()}
     ann = lambda v: round(float(np.sqrt(252 * v)), 4)
     meta = {"spot_brl_bag": S0, "fut_brl_bag": F0, "usc": usc0, "usdbrl": fx0,
-            "contracts": n_ct, "notional_brl": S0 * sacas, "n_scenarios": len(sims),
+            "contracts": n_ct, "sacas": sacas, "notional_brl": S0 * sacas, "n_scenarios": len(sims),
             "spot_date": str(cepea.index[-1].date()), "fut_date": str(prices.index[-1].date()),
             "vol_brl_now_ann": ann(var_now), "vol_brl_longrun_ann": ann(var_lr)}
     return sims, {"stats": stats, **meta}
@@ -250,10 +252,10 @@ def plot_pnl(commodity: str, sims: pd.DataFrame, meta: dict) -> Path:
     lo, hi = np.percentile(sims["unhedged"], [0.5, 99.5]) / 1e6
     bins = np.linspace(lo, hi, 80)
     ax.hist(sims["unhedged"] / 1e6, bins=bins, color=BLUE, alpha=0.55, label="Unhedged")
-    ax.hist(sims["hedge_fut_fx"] / 1e6, bins=bins, color=RED, alpha=0.55, label="Futures + dollar hedge, 1:1")
+    ax.hist(sims["hedge_fut_fx"] / 1e6, bins=bins, color=RED, alpha=0.55, label=f"Futures + dollar hedge, {meta['contracts']} contracts")
     for col, colr in (("unhedged", BLUE), ("hedge_fut_fx", RED)):
         ax.axvline(meta["stats"][col]["p5_brl"] / 1e6, color=colr, lw=1, ls="--")
-    ax.set_xlabel("90-day result for 10,000 sacas bought today, BRL million (dashed: 5% worst case)")
+    ax.set_xlabel(f"90-day result for {meta['sacas']:,.0f} sacas bought today, BRL million (dashed: 5% worst case)")
     ax.set_yticks([])
     ax.set_title(f"{TITLES[commodity]}: what the next 90 days could look like "
                  f"({meta['n_scenarios']:,} vol-scaled historical scenarios)",
