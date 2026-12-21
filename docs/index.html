@@ -243,6 +243,25 @@
   <p class="callout" data-l="en"><strong>Takeaway:</strong> hedge the dollar together with the exchange, and set a policy band of 75–100% instead of chasing the “optimal” ratio: out of sample it did no better than 1:1 for either commodity.</p>
   <p class="callout" data-l="pt"><strong>Conclusão:</strong> trave o dólar junto com a bolsa e use uma faixa de política de 75 a 100%, em vez de perseguir o ratio “ótimo”: fora da amostra ele não ganhou do 1:1 em nenhuma das duas.</p>
 
+  <h2 data-l="en">Carry and cash: what holding the hedge costs and needs</h2>
+  <h2 data-l="pt">Carrego e caixa: quanto custa e quanto exige manter o hedge</h2>
+  <p data-l="en">Two things the 90-day result above leaves out. <strong>Carry:</strong> the firm pays for the stock on day one and is paid only when it sells, so it finances the position at CDI: on average <span data-k="carry.coffee.financing_cost_mean_pct" data-f="pct1">2.5%</span> of its value per 90 days, which eats most of the average unhedged gain. Selling dollars forward instead of at spot earns the interest differential (CDI − US rate) on the dollar notional, which pays most of that back: cash and carry. <strong>Cash:</strong> futures settle every day. In a rally the short hedge pays margin calls daily, while the matching gain on the physical only turns into cash when the stock is sold. A hedge can be right and still drain the treasury first.</p>
+  <p data-l="pt">Duas coisas que o resultado de 90 dias acima deixa de fora. <strong>Carrego:</strong> a empresa paga o estoque no primeiro dia e só recebe quando vende, então financia a posição ao CDI: em média <span data-k="carry.coffee.financing_cost_mean_pct" data-f="pct1">2,5%</span> do valor por 90 dias, o que come a maior parte do ganho médio sem hedge. Vender dólar a termo em vez de à vista ganha o diferencial de juros (CDI − juro americano) sobre o nocional em dólar, o que devolve a maior parte disso: é o cash and carry. <strong>Caixa:</strong> futuro ajusta todo dia. Numa alta, o hedge vendido paga chamada de margem diariamente, enquanto o ganho equivalente no físico só vira dinheiro quando o estoque é vendido. O hedge pode estar certo e ainda assim secar o caixa antes.</p>
+  <table>
+    <thead><tr><th><span data-l="en">Per 90-day window, % of position value, 2015–2026</span><span data-l="pt">Por janela de 90 dias, % do valor da posição, 2015–2026</span></th><th class="n"><span data-l="en">Coffee</span><span data-l="pt">Café</span></th><th class="n"><span data-l="en">Soy</span><span data-l="pt">Soja</span></th></tr></thead>
+    <tbody>
+      <tr><td><span data-l="en">Financing the stock at CDI (average)</span><span data-l="pt">Financiamento do estoque ao CDI (média)</span></td><td class="n"><span data-k="carry.coffee.financing_mean_pct" data-f="pct1">−2.5%</span></td><td class="n"><span data-k="carry.soy.financing_mean_pct" data-f="pct1">−2.5%</span></td></tr>
+      <tr><td><span data-l="en">Forward points earned on the short dollar</span><span data-l="pt">Pontos a termo ganhos no dólar vendido</span></td><td class="n"><span data-k="carry.coffee.fwd_points_mean_pct" data-f="pct1">2.4%</span></td><td class="n"><span data-k="carry.soy.fwd_points_mean_pct" data-f="pct1">1.8%</span></td></tr>
+      <tr><td><span data-l="en">Average result, unhedged: before → after carry</span><span data-l="pt">Resultado médio sem hedge: antes → depois do carrego</span></td><td class="n"><span data-k="carry.coffee.mean_unhedged_pct" data-f="pct1">3.9%</span> → <span data-k="carry.coffee.mean_unhedged_net_pct" data-f="pct1">1.4%</span></td><td class="n"><span data-k="carry.soy.mean_unhedged_pct" data-f="pct1">2.5%</span> → <span data-k="carry.soy.mean_unhedged_net_pct" data-f="pct1">0.0%</span></td></tr>
+      <tr><td><span data-l="en">Average result, exchange + dollar hedge: before → after carry</span><span data-l="pt">Resultado médio com hedge bolsa + dólar: antes → depois do carrego</span></td><td class="n"><span data-k="carry.coffee.mean_hedged_pct" data-f="pct1">−0.3%</span> → <span data-k="carry.coffee.mean_hedged_net_pct" data-f="pct1">−0.4%</span></td><td class="n"><span data-k="carry.soy.mean_hedged_pct" data-f="pct1">0.0%</span> → <span data-k="carry.soy.mean_hedged_net_pct" data-f="pct1">−0.6%</span></td></tr>
+      <tr><td><span data-l="en">Variance removed by the hedge, net of carry</span><span data-l="pt">Variância eliminada pelo hedge, líquida de carrego</span></td><td class="n"><span data-k="carry.coffee.vr_fut_fx_net" data-f="pct">69%</span></td><td class="n"><span data-k="carry.soy.vr_fut_fx_net" data-f="pct">50%</span></td></tr>
+      <tr><td><span data-l="en">Cash out for margin calls before the sale: typical window (median)</span><span data-l="pt">Caixa para chamadas de margem antes da venda: janela típica (mediana)</span></td><td class="n"><span data-k="carry.coffee.margin_median_pct" data-f="pct">13%</span></td><td class="n"><span data-k="carry.soy.margin_median_pct" data-f="pct">7%</span></td></tr>
+      <tr><td><span data-l="en">… 1 window in 20 needed more than</span><span data-l="pt">… 1 janela em 20 precisou de mais de</span></td><td class="n"><span data-k="carry.coffee.margin_p95_pct" data-f="pct">50%</span></td><td class="n"><span data-k="carry.soy.margin_p95_pct" data-f="pct">23%</span></td></tr>
+      <tr><td><span data-l="en">… worst window</span><span data-l="pt">… pior janela</span></td><td class="n"><span data-k="carry.coffee.margin_max_pct" data-f="pct">82%</span> (<span data-k="carry.coffee.margin_max_brl" data-f="mn">R$13.4 mn</span>)</td><td class="n"><span data-k="carry.soy.margin_max_pct" data-f="pct">37%</span> (<span data-k="carry.soy.margin_max_brl" data-f="mn">R$55.2 mn</span>)</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span data-l="en">Rates fixed on the start date: CDI (Banco Central SGS 12) for 90 days and the 3-month US Treasury bill (Yahoo ^IRX) as the US rate. Coffee's dollar notional is ~1.23 times the position, because CEPEA arabica trades ~19% below ICE, so its forward points can exceed the financing cost. Margin calls: daily settlement of the ICE/CBOT contracts at each day's PTAX plus the dollar leg as a B3 dollar future; initial margin, fees and bid-ask are not included (no free history).</span><span data-l="pt">Taxas fixadas na data de início: CDI (SGS 12 do Banco Central) por 90 dias e o T-bill americano de 3 meses (Yahoo ^IRX) como juro em dólar. O nocional em dólar do café é ~1,23 vez a posição, porque o arábica CEPEA fica ~19% abaixo da ICE, então os pontos a termo podem superar o custo de financiamento. Chamadas de margem: ajuste diário dos contratos ICE/CBOT na PTAX de cada dia mais a perna de dólar como um futuro de dólar da B3; margem inicial, corretagem, emolumentos e bid-ask ficam de fora (não há histórico gratuito).</span></p>
+
   <h2 data-l="en">Where the BRL price came from</h2>
   <h2 data-l="pt">De onde veio o preço em reais</h2>
   <p data-l="en">BRL price = USD price × USD/BRL, so the change splits exactly into commodity and FX. In levels, the dollar did most of the lifting: between January 2015 (R$2.69) and December 2026 (R$5.68) it explains 58% of the rise in BRL coffee and 76% in BRL soy. In variance, which is what a hedge works on, the commodity leads (soy: CBOT 86%, dollar 50%, covariance −36%), and the two tend to offset each other (weekly correlation about −0.25), a partial natural hedge.</p>
@@ -262,13 +281,13 @@
   <p data-l="pt">Café: centavos de dólar/lb × 1,32277 × PTAX = R$/saca. Soja: centavos de dólar/bushel × 0,0220462 × PTAX. Diferencial = preço CEPEA − futuro convertido. Para cada data de início, compra pelo preço CEPEA e vende 90 dias depois; o hedge vende contratos futuros inteiros (e, na versão com câmbio, o nocional em dólar desses contratos) e recompra na saída. Cada resultado é dividido pelo valor da posição no início. O h* é a inclinação da regressão de Δfísico contra Δfuturo, os dois em % do preço físico inicial.</p>
   <ol class="lim" data-l="en">
     <li><strong>Roll adjustment (v2).</strong> Yahoo splices front contracts with no adjustment. v2 detects each contract switch and removes the calendar spread from the hedge P&amp;L (coffee 75% → 69%, soy 46% → 47% vs the raw series). See the data warning at the top.</li>
-    <li><strong>No carry.</strong> Ignores the cost of financing the stock at CDI and, on the other side, the forward points earned by selling dollars (CDI − SOFR). The FX leg is a proxy at spot PTAX; costs and margin calls are left out.</li>
+    <li><strong>Carry and costs.</strong> The risk numbers use spot PTAX for the dollar leg; carry (CDI financing, forward points) and margin calls are shown separately above. Initial margin, brokerage, exchange fees and bid-ask are not included: no free history.</li>
     <li><strong>Overlapping windows.</strong> ~2,850 start dates but only ~45 independent 90-day periods per commodity. Treat percentages as point estimates.</li>
     <li><strong>Timing mismatch.</strong> CEPEA, ICE/CBOT settle and PTAX (~13h Brasília) are not simultaneous.</li>
   </ol>
   <ol class="lim" data-l="pt">
     <li><strong>Ajuste de rolagem (v2).</strong> O Yahoo emenda os vencimentos sem ajuste. A v2 detecta cada troca de contrato e tira o spread entre vencimentos do resultado do hedge (café 75% → 69%, soja 46% → 47% contra a série bruta). Ver o aviso sobre os dados no topo.</li>
-    <li><strong>Sem carrego.</strong> Ignora o custo de financiar o estoque ao CDI e, do outro lado, os pontos a termo ganhos na venda de dólar (CDI − SOFR). A perna de dólar é uma aproximação pela PTAX à vista; custos e chamadas de margem ficam de fora.</li>
+    <li><strong>Carrego e custos.</strong> Os números de risco usam a PTAX à vista na perna de dólar; carrego (financiamento ao CDI, pontos a termo) e chamadas de margem aparecem à parte, acima. Margem inicial, corretagem, emolumentos e bid-ask não entram: não há histórico gratuito.</li>
     <li><strong>Janelas sobrepostas.</strong> São ~2.850 datas de início, mas só ~45 períodos de 90 dias independentes por commodity. Os percentuais são estimativas pontuais.</li>
     <li><strong>Descasamento de horário.</strong> CEPEA, fechamento da ICE/CBOT e PTAX (~13h de Brasília) não são simultâneos.</li>
   </ol>
@@ -301,6 +320,15 @@
   <figure class="narrow">
     <img src="img/coffee_ratio_curve.png" alt="Coffee: variance reduction by hedge ratio" loading="lazy">
     <figcaption><span data-l="en">Variance reduction by hedge ratio: full sample and each period.</span><span data-l="pt">Redução de variância por hedge ratio: amostra toda e cada período.</span></figcaption>
+  </figure>
+
+  <h2 data-l="en">Margin calls: right on the hedge, short of cash</h2>
+  <h2 data-l="pt">Chamada de margem: certo no hedge, sem caixa</h2>
+  <p data-l="en">In the 2021 frost a firm that bought coffee in mid-2021 and hedged had to put up to <span data-k="carry.coffee.margin_max_pct_2021 frost" data-f="pct">56%</span> of the position value (<span data-k="carry.coffee.margin_max_brl_2021 frost" data-f="mn">R$6.0 mn</span> on 10,000 sacas) into margin before it could sell the stock. In the 2024–25 rally the worst window reached <span data-k="carry.coffee.margin_max_pct_2024-25 rally" data-f="pct">82%</span> (<span data-k="carry.coffee.margin_max_brl_2024-25 rally" data-f="mn">R$13.4 mn</span>). The hedge did its job, the physical gained about as much, but that gain is stock, not cash, until the sale. Sizing a credit line for margin is part of the hedge.</p>
+  <p data-l="pt">Na geada de 2021, quem comprou café em meados de 2021 e fez hedge precisou depositar até <span data-k="carry.coffee.margin_max_pct_2021 frost" data-f="pct">56%</span> do valor da posição (<span data-k="carry.coffee.margin_max_brl_2021 frost" data-f="mn">R$ 6,0 mi</span> em 10 mil sacas) em margem antes de conseguir vender o estoque. Na alta de 2024–25, a pior janela chegou a <span data-k="carry.coffee.margin_max_pct_2024-25 rally" data-f="pct">82%</span> (<span data-k="carry.coffee.margin_max_brl_2024-25 rally" data-f="mn">R$ 13,4 mi</span>). O hedge fez o trabalho dele, o físico ganhou quase o mesmo, mas esse ganho é estoque, não dinheiro, até a venda. Dimensionar uma linha de crédito para a margem faz parte do hedge.</p>
+  <figure>
+    <img src="img/coffee_margin.png" alt="Coffee: largest cash outflow for margin calls before the stock is sold, by start date" loading="lazy">
+    <figcaption><span data-l="en">Red: largest cumulative cash outflow from daily settlement (ICE + dollar) before the sale, % of position. Blue: gain on the physical, received only at sale.</span><span data-l="pt">Vermelho: maior saída de caixa acumulada pelo ajuste diário (ICE + dólar) antes da venda, em % da posição. Azul: ganho no físico, recebido só na venda.</span></figcaption>
   </figure>
 
   <h2 data-l="en">Basis: a fixed quality discount, and the 2021 frost</h2>
@@ -353,6 +381,15 @@
   <figure class="narrow">
     <img src="img/soy_ratio_curve.png" alt="Soy: variance reduction by hedge ratio" loading="lazy">
     <figcaption><span data-l="en">Variance reduction by hedge ratio.</span><span data-l="pt">Redução de variância por hedge ratio.</span></figcaption>
+  </figure>
+
+  <h2 data-l="en">Margin calls on a cargo</h2>
+  <h2 data-l="pt">Chamada de margem num navio</h2>
+  <p data-l="en">On a 1 million saca cargo, the typical window needed <span data-k="carry.soy.margin_median_pct" data-f="pct">7%</span> of the position in margin before the sale, and the worst (start <span data-k="carry.soy.margin_max_date" data-f="date">11 December 2020</span>, the 2020–21 CBOT rally) <span data-k="carry.soy.margin_max_pct" data-f="pct">37%</span>, or <span data-k="carry.soy.margin_max_brl" data-f="mn">R$55.2 mn</span>.</p>
+  <p data-l="pt">Num navio de 1 milhão de sacas, a janela típica precisou de <span data-k="carry.soy.margin_median_pct" data-f="pct">7%</span> da posição em margem antes da venda, e a pior (início em <span data-k="carry.soy.margin_max_date" data-f="date">11 de dezembro de 2020</span>, a alta da CBOT de 2020–21) <span data-k="carry.soy.margin_max_pct" data-f="pct">37%</span>, ou <span data-k="carry.soy.margin_max_brl" data-f="mn">R$ 55,2 mi</span>.</p>
+  <figure>
+    <img src="img/soy_margin.png" alt="Soy: largest cash outflow for margin calls before the cargo is sold, by start date" loading="lazy">
+    <figcaption><span data-l="en">Red: largest cumulative cash outflow from daily settlement (CBOT + dollar) before the sale, % of position. Blue: gain on the physical, received only at sale.</span><span data-l="pt">Vermelho: maior saída de caixa acumulada pelo ajuste diário (CBOT + dólar) antes da venda, em % da posição. Azul: ganho no físico, recebido só na venda.</span></figcaption>
   </figure>
 
   <h2 data-l="en">Basis: a harvest cycle, and the 2022 crop failure</h2>
@@ -439,8 +476,8 @@
   <span data-l="en">Data: physical prices, Source: CEPEA/ESALQ-USP. Futures: Yahoo Finance (ICE KC=F, CBOT ZS=F). FX: PTAX, Banco Central do Brasil (SGS 1). <span class="asof-foot">Data through 18 December 2026.</span> Updated automatically every weekday. Code and full analysis:</span>
   <span data-l="pt">Dados: preços físicos, Fonte: CEPEA/ESALQ-USP. Futuros: Yahoo Finance (ICE KC=F, CBOT ZS=F). Câmbio: PTAX, Banco Central do Brasil (SGS 1). <span class="asof-foot">Dados até 18 de dezembro de 2026.</span> Atualizado automaticamente todo dia útil. Código e análise completa:</span>
   <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil">github.com/gabriel-chineli/commodity-hedge-brazil</a>.
-  <p data-l="en">Historical simulation for study. Not investment advice or a ready-to-use hedging strategy: it leaves out carry, transaction costs, margin and execution.</p>
-  <p data-l="pt">Simulação histórica feita para estudo. Não é recomendação de investimento nem estratégia de hedge pronta: deixa de fora carrego, custos de transação, margem e execução.</p>
+  <p data-l="en">Historical simulation for study. Not investment advice or a ready-to-use hedging strategy: carry and margin calls are estimated, but transaction costs, initial margin and execution are left out.</p>
+  <p data-l="pt">Simulação histórica feita para estudo. Não é recomendação de investimento nem estratégia de hedge pronta: carrego e chamadas de margem são estimados, mas custos de transação, margem inicial e execução ficam de fora.</p>
 </footer>
 
 <script>
@@ -522,6 +559,7 @@
       mn:   function (v) { return (v < 0 ? M : "") + (lang() === "pt" ? "R$\u00a0" + num(v / 1e6, 1) + "\u00a0mi" : "R$" + num(v / 1e6, 1) + "\u00a0mn"); },
       brl:  function (v) { return (lang() === "pt" ? "R$\u00a0" : "R$") + num(v, 2); },
       brl0: function (v) { return (lang() === "pt" ? "R$\u00a0" : "R$") + num(v, 0); },
+      pct1: function (v) { return (v < 0 ? M : "") + num(Math.abs(v) * 100, 1) + "%"; },
       pct2: function (v) { return num(v, v < 0.01 ? 3 : 2) + "%"; },
       int:  function (v) { return num(v, 0); },
       signed: function (v) { var pt = lang() === "pt"; return (v < 0 ? (pt ? "vendida em " : "short ") : (pt ? "comprada em " : "long ")) + num(v, 0) + "%"; }
@@ -554,6 +592,8 @@
       futures_coffee: ["ICE coffee (Yahoo KC=F)", "Café ICE (Yahoo KC=F)"],
       futures_soy: ["CBOT soy (Yahoo ZS=F)", "Soja CBOT (Yahoo ZS=F)"],
       ptax: ["PTAX (Banco Central)", "PTAX (Banco Central)"],
+      cdi: ["CDI (Banco Central)", "CDI (Banco Central)"],
+      usd_3m: ["3-month US T-bill (Yahoo ^IRX)", "T-bill americano de 3 meses (Yahoo ^IRX)"],
       cepea_coffee: ["CEPEA arabica", "CEPEA arábica"],
       cepea_soy: ["CEPEA soy Paranaguá", "CEPEA soja Paranaguá"],
       listed_coffee: ["Listed ICE contracts (archive)", "Contratos ICE listados (arquivo)"],

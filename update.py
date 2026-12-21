@@ -116,6 +116,14 @@ def basis_hedge(prices: dict[str, pd.DataFrame], cepea: dict[str, pd.Series]):
     return out
 
 
+@step("carry")
+def carry_margin(cepea: dict, offline: bool):
+    from src import carry
+    if not offline:                       # CDI (SGS 12) and the 3-month T-bill (^IRX), once
+        carry.fetch_cdi(refresh=True), carry.fetch_usd_rate(refresh=True)
+    return {c: carry.run(c)["summary"] for c in COMMODITIES if c in cepea}
+
+
 @step("volume")
 def volume():
     _optional_module("volume")
@@ -153,6 +161,8 @@ def source_status(run_day: str | None = None) -> dict:
     for c in COMMODITIES:
         src[f"futures_{c}"] = ("futures", _last_date(raw / f"futures_{c}_ohlcv.csv"), "futures_ptax")
     src["ptax"] = ("ptax", _last_date(raw / "ptax.csv"), "futures_ptax")
+    src["cdi"] = ("ptax", _last_date(raw / "cdi.csv"), "carry")
+    src["usd_3m"] = ("ptax", _last_date(raw / "usd_3m.csv"), "carry")
     for kind, step_name in (("cepea", "cepea_widget"), ("listed", "listed_contracts"), ("cftc", "volume")):
         for c in COMMODITIES:
             last = {"cepea": lambda: _cepea_last(c),
@@ -198,7 +208,7 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     img = DOCS / "img"
     img.mkdir(parents=True, exist_ok=True)
     keep = {p.name for p in img.glob("*.png")} | {f"forward_{c}_{k}.png" for c in COMMODITIES
-                                                  for k in ("outlook", "pnl")}
+                                                  for k in ("outlook", "pnl")} | {f"{c}_margin.png" for c in COMMODITIES}
     for name in keep:
         if (OUT / name).exists():
             shutil.copy2(OUT / name, img / name)
@@ -214,6 +224,12 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
         if pr is not None:
             periods[c] = {p: {k: round(float(pr.loc[k, p]), 4) for k in ("vr_fut_fx", "vr_futures_only", "h_star")}
                           for p in pr.columns}
+    carry_out = {}
+    for c in COMMODITIES:
+        cs = _csv(f"{c}_carry_summary.csv")
+        if cs is not None:
+            carry_out[c] = {k: (round(float(v), 4) if k != "margin_max_date" else v)
+                            for k, v in cs.iloc[:, 0].items()}
     p1 = _csv("part1_summary.csv")
     as_of = {"futures": {c: str(data[c].index[-1].date()) for c in COMMODITIES} if data else {},
              "ptax": str(data["usdbrl"].index[-1].date()) if data else None,
@@ -237,6 +253,7 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
         "historical": {"variance_reduction": hist, "by_period": periods,
                        "fx_share_of_brl_rise": {c: round(float(p1.loc["fx_share_of_total", c]), 4)
                                                 for c in COMMODITIES} if p1 is not None else {}},
+        "carry": carry_out,
         "forward": fwd or {},
         "volume": vol,
         "status": status or {},
@@ -280,6 +297,8 @@ def _fmt(v, f: str, lang: str) -> str | None:
         return sign + (f"R${nb}{num(v / 1e6, 1)}{nb}mi" if lang == "pt" else f"R${num(v / 1e6, 1)}{nb}mn")
     if f in ("brl", "brl0"):
         return ("R$" + nb if lang == "pt" else "R$") + num(v, 2 if f == "brl" else 0)
+    if f == "pct1":
+        return sign + num(round(abs(v) * 100, 1), 1) + "%"
     if f == "pct2":
         return num(v, 3 if v < 0.01 else 2) + "%"
     if f == "int":
@@ -341,6 +360,7 @@ def main(offline: bool = False) -> int:
             LOG[f"cepea_history_{c}"] = f"only {n} days: parts 2-3 and forward P&L skipped"
     if cepea:
         basis_hedge(prices, cepea)
+        carry_margin(cepea, offline)
     volume()
     fwd = risk_ahead(prices, cepea)
     rep = integrity_checks()

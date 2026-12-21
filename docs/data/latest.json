@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-21 01:22 UTC",
+ "generated_utc": "2026-12-21 01:28 UTC",
  "as_of": {
   "futures": {
    "coffee": "2026-12-18",
@@ -13,11 +13,10 @@
  },
  "steps": {
   "futures_ptax": "ok",
-  "cepea_widget": "ok",
-  "listed_contracts": "ok",
   "part1": "ok",
   "rolls": "ok",
   "basis_hedge": "ok",
+  "carry": "ok",
   "volume": "ok",
   "forward": "ok",
   "integrity": "ok"
@@ -72,6 +71,72 @@
   "fx_share_of_brl_rise": {
    "coffee": 0.5755,
    "soy": 0.7586
+  }
+ },
+ "carry": {
+  "coffee": {
+   "financing_mean_pct": -0.0245,
+   "financing_cost_mean_pct": 0.0245,
+   "fwd_points_mean_pct": 0.0235,
+   "cdi_annual_mean": 0.104,
+   "usd_notional_vs_position": 1.2307,
+   "mean_unhedged_pct": 0.039,
+   "mean_hedged_pct": -0.0034,
+   "mean_unhedged_net_pct": 0.0144,
+   "mean_hedged_net_pct": -0.0044,
+   "vr_fut_fx": 0.6854,
+   "vr_fut_fx_net": 0.6868,
+   "margin_median_pct": 0.1337,
+   "margin_p95_pct": 0.5008,
+   "margin_max_pct": 0.8234,
+   "margin_max_brl": 13446998.483,
+   "margin_max_date": "2024-11-12",
+   "margin_futures_only_p95_pct": 0.4595,
+   "margin_share_windows_any_call": 0.9333,
+   "mean_unhedged_net_pct_2015-2020": 0.0003,
+   "mean_hedged_net_pct_2015-2020": 0.0156,
+   "financing_mean_pct_2015-2020": -0.0214,
+   "fwd_points_mean_pct_2015-2020": 0.0238,
+   "mean_unhedged_net_pct_2021-2026": 0.0292,
+   "mean_hedged_net_pct_2021-2026": -0.0254,
+   "financing_mean_pct_2021-2026": -0.0278,
+   "fwd_points_mean_pct_2021-2026": 0.0232,
+   "margin_max_pct_2021 frost": 0.5614,
+   "margin_max_brl_2021 frost": 5967790.1667,
+   "margin_max_pct_2024-25 rally": 0.8234,
+   "margin_max_brl_2024-25 rally": 13446998.483
+  },
+  "soy": {
+   "financing_mean_pct": -0.0245,
+   "financing_cost_mean_pct": 0.0245,
+   "fwd_points_mean_pct": 0.0184,
+   "cdi_annual_mean": 0.1039,
+   "usd_notional_vs_position": 0.9497,
+   "mean_unhedged_pct": 0.0249,
+   "mean_hedged_pct": 0.0004,
+   "mean_unhedged_net_pct": 0.0004,
+   "mean_hedged_net_pct": -0.0058,
+   "vr_fut_fx": 0.4706,
+   "vr_fut_fx_net": 0.498,
+   "margin_median_pct": 0.0675,
+   "margin_p95_pct": 0.2303,
+   "margin_max_pct": 0.3727,
+   "margin_max_brl": 55229514.2437,
+   "margin_max_date": "2020-12-11",
+   "margin_futures_only_p95_pct": 0.2146,
+   "margin_share_windows_any_call": 0.9431,
+   "mean_unhedged_net_pct_2015-2020": 0.0248,
+   "mean_hedged_net_pct_2015-2020": 0.0034,
+   "financing_mean_pct_2015-2020": -0.0214,
+   "fwd_points_mean_pct_2015-2020": 0.0179,
+   "mean_unhedged_net_pct_2021-2026": -0.0252,
+   "mean_hedged_net_pct_2021-2026": -0.0154,
+   "financing_mean_pct_2021-2026": -0.0278,
+   "fwd_points_mean_pct_2021-2026": 0.0189,
+   "margin_max_pct_2021 frost": 0.2451,
+   "margin_max_brl_2021 frost": 39108653.4038,
+   "margin_max_pct_2024-25 rally": 0.1325,
+   "margin_max_brl_2024-25 rally": 18892594.35
   }
  },
  "forward": {
@@ -165,65 +230,65 @@
     {
      "contract": "ZSF27",
      "delivery": "2027-01",
-     "usc": 1282.25,
-     "brl_bag": 160.59,
-     "volume": 6013
+     "usc": 1285.0,
+     "brl_bag": 160.93,
+     "volume": 7219
     },
     {
      "contract": "ZSH27",
      "delivery": "2027-03",
-     "usc": 1280.5,
-     "brl_bag": 160.37,
-     "volume": 9759
+     "usc": 1282.75,
+     "brl_bag": 160.65,
+     "volume": 11060
     },
     {
      "contract": "ZSK27",
      "delivery": "2027-05",
-     "usc": 1286.25,
-     "brl_bag": 161.09,
-     "volume": 3198
+     "usc": 1288.5,
+     "brl_bag": 161.37,
+     "volume": 3751
     },
     {
      "contract": "ZSN27",
      "delivery": "2027-07",
-     "usc": 1290.0,
-     "brl_bag": 161.56,
-     "volume": 2397
+     "usc": 1293.0,
+     "brl_bag": 161.93,
+     "volume": 2766
     },
     {
      "contract": "ZSQ27",
      "delivery": "2027-08",
-     "usc": 1267.75,
-     "brl_bag": 158.77,
-     "volume": 198
+     "usc": 1271.25,
+     "brl_bag": 159.21,
+     "volume": 238
     },
     {
      "contract": "ZSU27",
      "delivery": "2027-09",
-     "usc": 1231.25,
-     "brl_bag": 154.2,
-     "volume": 290
+     "usc": 1233.75,
+     "brl_bag": 154.51,
+     "volume": 313
     },
     {
      "contract": "ZSX27",
      "delivery": "2027-11",
-     "usc": 1227.75,
-     "brl_bag": 153.76,
-     "volume": 1236
+     "usc": 1229.5,
+     "brl_bag": 153.98,
+     "volume": 1341
     },
     {
      "contract": "ZSF28",
      "delivery": "2028-01",
-     "usc": 1238.0,
-     "brl_bag": 155.04,
-     "volume": 100
+     "usc": 1240.0,
+     "brl_bag": 155.3,
+     "volume": 109
     },
     {
      "contract": "ZSH28",
      "delivery": "2028-03",
-     "usc": 1233.75,
-     "brl_bag": 154.51,
-     "volume": 7
+     "usc": 1239.0,
+     "brl_bag": 155.17,
+     "volume": 8
     },
     {
      "contract": "ZSK28",
@@ -256,16 +321,9 @@
     {
      "contract": "ZSX28",
      "delivery": "2028-11",
-     "usc": 1198.75,
-     "brl_bag": 150.13,
-     "volume": 6
-    },
-    {
-     "contract": "ZSF29",
-     "delivery": "2029-01",
-     "usc": 1201.5,
-     "brl_bag": 150.47,
-     "volume": 0
+     "usc": 1200.0,
+     "brl_bag": 150.29,
+     "volume": 13
     },
     {
      "contract": "ZSK29",
@@ -333,9 +391,9 @@
   }
  },
  "status": {
-  "run_utc": "2026-12-21 01:22 UTC",
+  "run_utc": "2026-12-21 01:28 UTC",
   "ok": true,
-  "last_success_utc": "2026-12-21 01:22 UTC",
+  "last_success_utc": "2026-12-21 01:28 UTC",
   "failed_steps": [],
   "sources": {
    "futures_coffee": {
@@ -343,22 +401,27 @@
     "lag_business_days": 1,
     "state": "ok"
    },
-   "cepea_coffee": {
-    "latest": "2026-12-18",
-    "lag_business_days": 1,
-    "state": "ok"
-   },
-   "listed_coffee": {
-    "latest": "2026-12-18",
-    "lag_business_days": 1,
-    "state": "ok"
-   },
-   "cftc_coffee": {
-    "latest": "2026-12-16",
-    "lag_business_days": 3,
-    "state": "ok"
-   },
    "futures_soy": {
+    "latest": "2026-12-18",
+    "lag_business_days": 1,
+    "state": "ok"
+   },
+   "ptax": {
+    "latest": "2026-12-18",
+    "lag_business_days": 1,
+    "state": "ok"
+   },
+   "cdi": {
+    "latest": "2026-12-17",
+    "lag_business_days": 2,
+    "state": "ok"
+   },
+   "usd_3m": {
+    "latest": "2026-12-17",
+    "lag_business_days": 2,
+    "state": "ok"
+   },
+   "cepea_coffee": {
     "latest": "2026-12-18",
     "lag_business_days": 1,
     "state": "ok"
@@ -368,23 +431,28 @@
     "lag_business_days": 1,
     "state": "ok"
    },
+   "listed_coffee": {
+    "latest": "2026-12-18",
+    "lag_business_days": 1,
+    "state": "ok"
+   },
    "listed_soy": {
     "latest": "2026-12-18",
     "lag_business_days": 1,
+    "state": "ok"
+   },
+   "cftc_coffee": {
+    "latest": "2026-12-16",
+    "lag_business_days": 3,
     "state": "ok"
    },
    "cftc_soy": {
     "latest": "2026-12-16",
     "lag_business_days": 3,
     "state": "ok"
-   },
-   "ptax": {
-    "latest": "2026-12-18",
-    "lag_business_days": 1,
-    "state": "ok"
    }
   },
-  "runs_logged": 1,
+  "runs_logged": 3,
   "failed_runs_last_30": 0
  },
  "integrity": {

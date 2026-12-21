@@ -40,6 +40,9 @@ A série contínua do Yahoo dá saltos quando troca de vencimento. A v1 contava 
 **7. Liquidez não é restrição; o posicionamento anda com o preço, mas não o prevê.**
 35 contratos de café são **0,24%** do volume de um dia normal do primeiro vencimento (mediana de 14,7 mil contratos nos últimos 12 meses) e 0,02% do contrato em aberto. 441 contratos de soja são **0,36%**. A 10% do volume diário, uma empresa conseguiria fazer hedge de cerca de **420 mil sacas de café em um dia**. Os dados da CFTC mostram o outro lado: produtores e tradings ficam vendidos de forma estrutural (fazem hedge), e os fundos alternam entre comprados e vendidos. A variação semanal da posição dos fundos anda com o preço (correlação de **0,62** no café e **0,63** na soja), mas o nível da posição quase não tem relação com o retorno das 13 semanas seguintes (**0,08** e **0,03**). O posicionamento mostra quem está no trade, não para onde o preço vai.
 
+**8. O carrego come a maior parte do ganho sem hedge, o dólar vendido devolve a maior parte, e a chamada de margem é a restrição de verdade.**
+Carregar o estoque por 90 dias ao CDI custou em média **2,5%** da posição (CDI médio de 10,4% ao ano; 2,8% por janela em 2021–2026), o que leva o resultado médio sem hedge do café de +3,9% para **+1,4%** e o da soja de +2,5% para **0,0%**. Vender o dólar a termo em vez de à vista ganha o diferencial CDI − juro americano sobre o nocional em dólar: **2,4%** no café (o nocional é 1,23 vez a posição, porque o CEPEA fica ~19% abaixo da ICE) e **1,8%** na soja. Líquido de carrego, a posição com hedge fica em média em −0,4% (café) e −0,6% (soja), e a redução de variância quase não muda (café 69%, soja 50% em vez de 47%, porque o CDI foi de 2% a 15% ao ano no período). O problema é o caixa: futuro e dólar vendidos ajustam todo dia, e o ganho no físico só vira dinheiro na venda. A janela típica do café precisou de **13%** da posição em margem antes da venda, 1 em 20 precisou de mais de **50%**, a geada de 2021 de **56%** (R$ 6,0 mi em 10 mil sacas) e a alta de 2024–25 de **82%** (R$ 13,4 mi). Soja: mediana de 7%, pior caso 37% (R$ 55 mi num navio, início em dezembro de 2020). Detalhes: `src/carry.py`, `outputs/<commodity>_carry_summary.csv`, `_carry_by_year.csv`.
+
 ### Tabela resumo (90 dias, datas de início de janeiro de 2015 a setembro de 2026, risco em % do valor da posição)
 
 | | Café | Soja |
@@ -107,14 +110,13 @@ Para cada data de início *t*, compra Q sacas pelo preço CEPEA (Q = 10 mil no c
 ## Limitações
 
 1. **Dados de futuros (ver o quadro no topo).** Sem dados de contratos vencidos, o hedge é simulado no contrato que o Yahoo carrega, rolado no último dia de negociação; um hedger de verdade rolaria antes, antes do first notice, e na soja não usaria o contrato de safra velha de julho a setembro. Cada salto estimado carrega o movimento real de um dia (erro de 1,4 p.p. na única rolagem do café que dá para conferir). Tirar as janelas que começam ou terminam num contrato vencendo sem liquidez muda a resposta em 1 a 2 p.p. O robô agora arquiva todo dia cada contrato listado (`data/raw/listed_<commodity>.csv`, no cache privado do Actions); uma fonte paga (arquivos de fechamento da bolsa, Barchart, Databento) resolveria hoje.
-2. **Sem carrego.** A simulação ignora o custo de carregar o estoque por 90 dias (financiamento ao CDI, armazenagem) e, do outro lado, o diferencial de juros ganho por quem vende dólar a termo (pontos do DOL/NDF, CDI − SOFR). A perna de dólar é uma aproximação pela PTAX à vista; custos de transação e chamadas de margem também ficam de fora.
+2. **Carrego e custos.** Carrego (financiamento ao CDI, pontos a termo com taxas fixadas na data de início; juro americano = T-bill de 3 meses, porque a SOFR só começa em 2018) e chamadas de margem (ajuste diário, perna de dólar como um futuro de dólar da B3) são estimados em `src/carry.py` e aparecem ao lado dos números de risco, que mantêm a perna de dólar na PTAX à vista. Margem inicial, corretagem, emolumentos, armazenagem e bid-ask não entram: não há histórico gratuito.
 3. **Janelas sobrepostas.** São ~2.850 datas de início, mas cada janela de 90 dias se sobrepõe às ~62 seguintes, então há cerca de 45 observações independentes por commodity. Os percentuais são estimativas pontuais.
 4. **Descasamento de horário.** O CEPEA é um indicador de fechamento do físico, ICE/CBOT fecham mais tarde e a PTAX sai por volta das 13h de Brasília. Isso adiciona ruído e reduz o R².
 
 ## Próximos passos
 
 - Com dados por contrato, simular o hedge no contrato realmente carregado, rolado um número fixo de dias antes do first notice.
-- Incluir o carrego: financiamento do estoque ao CDI contra os pontos a termo ganhos na venda de dólar (cash and carry).
 - Rodar o hedge de novo nos contratos arquivados quando houver um ano deles salvo.
 - Incluir uma nova commodity (por exemplo, milho na B3 ou na CBOT) adicionando uma entrada em `src/config.py`.
 
@@ -157,6 +159,7 @@ commodity-hedge-brazil/
 │   ├── forward.py    curva de futuros, risco 90 dias à frente, faixa de 24 meses
 │   ├── listed_store.py  arquivo diário de todos os contratos futuros listados
 │   ├── cepea_live.py CEPEA D-1 pelo widget oficial + histórico local
+│   ├── carry.py      financiamento ao CDI, pontos a termo, caixa das chamadas de margem
 │   ├── integrity.py  checagens dos dados (buracos, duplicidades, escala, saltos, rolagens)
 │   └── persist.py    backup de data/raw/ em um repositório privado
 ├── tests/            testes unitários (pytest): unidades, contratos, nocional, resultado por perna, dados
@@ -213,4 +216,4 @@ Preços físicos: **Fonte: CEPEA/ESALQ-USP** (Centro de Estudos Avançados em Ec
 
 ## Aviso
 
-Esta é uma simulação histórica feita para estudo. Não é recomendação de investimento nem uma estratégia de hedge pronta para executar: deixa de fora carrego, custos de transação, margem e execução, e a série de futuros é uma aproximação (ver Limitações).
+Esta é uma simulação histórica feita para estudo. Não é recomendação de investimento nem uma estratégia de hedge pronta para executar: carrego e chamadas de margem são estimados, mas custos de transação, margem inicial e execução ficam de fora, e a série de futuros é uma aproximação (ver Limitações).

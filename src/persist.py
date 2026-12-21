@@ -31,7 +31,7 @@ from .fetch import RAW
 
 # file pattern -> key columns (archives) or None (plain copy)
 ARCHIVES = {"listed_*.csv": ["date", "contract"], "cepea_*_store.csv": ["date"], "run_log.csv": ["run_utc"]}
-COPIES = ["futures_*_ohlcv.csv", "futures_*.csv", "ptax.csv", "cot_*.csv", "integrity_last.json"]
+COPIES = ["futures_*_ohlcv.csv", "futures_*.csv", "ptax.csv", "cdi.csv", "usd_3m.csv", "cot_*.csv", "integrity_last.json"]
 SUBDIR = "data"
 
 
