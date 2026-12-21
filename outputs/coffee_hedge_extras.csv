@@ -1,0 +1,11 @@
+,coffee
+brl_variance_share_2021plus,0.9716352505927196
+basis_var_share,0.2835415585416406
+contracts,35.0
+contracts_exact,35.27396192
+corr_futures_usd_90d,-0.18104673088105888
+oos_h_star_train,0.5489765970620336
+oos_vr_test_at_h_star,0.7632846077943473
+oos_vr_test_at_1,0.7594324382080961
+oos_train_windows,1399.0
+oos_test_windows,1392.0

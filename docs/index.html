@@ -86,6 +86,10 @@
   .callout { border-left: 3px solid var(--red); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; max-width: 760px; }
   ol.lim li { margin: 8px 0; max-width: 760px; }
   .note { font-size: 13px; color: var(--text2); }
+  dl.gloss { max-width: 760px; display: grid; grid-template-columns: 210px 1fr; gap: 10px 18px; font-size: 15px; }
+  dl.gloss dt { font-weight: 600; }
+  dl.gloss dd { margin: 0; color: var(--text2); }
+  @media (max-width: 760px) { dl.gloss { grid-template-columns: 1fr; gap: 2px; } dl.gloss dd { margin-bottom: 10px; } }
   .status { font-size: 13px; color: var(--text2); margin: 18px 0 0; max-width: 760px; }
   .status summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; }
   .status summary::-webkit-details-marker { display: none; }
@@ -193,8 +197,8 @@
     </div>
     <div class="tile">
       <p class="label"><span data-l="en">Coffee: share of the BRL variance from 2021–26 windows</span><span data-l="pt">Café: parte da variância em reais vinda das janelas de 2021–26</span></p>
-      <div class="value">97%</div>
-      <div class="sub"><span data-l="en">Why every number here is in % of position. Soy: 60%</span><span data-l="pt">Por isso todos os números aqui estão em % da posição. Soja: 60%</span></div>
+      <div class="value"><span data-k="historical.extras.coffee.brl_variance_share_2021plus" data-f="pct">97%</span></div>
+      <div class="sub"><span data-l="en">Why every number here is in % of position. Soy: <span data-k="historical.extras.soy.brl_variance_share_2021plus" data-f="pct">60%</span></span><span data-l="pt">Por isso todos os números aqui estão em % da posição. Soja: <span data-k="historical.extras.soy.brl_variance_share_2021plus" data-f="pct">60%</span></span></div>
     </div>
   </div>
 
@@ -209,19 +213,19 @@
     <div>
       <h3><span data-l="en">Coffee</span><span data-l="pt">Café</span></h3>
       <ul class="bars">
-        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:46%"></div></div><span class="num">46%</span></li>
-        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:69%"></div></div><span class="num">69%</span></li>
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" data-w="historical.variance_reduction.coffee.hedge_futures" style="width:46%"></div></div><span class="num"><span data-k="historical.variance_reduction.coffee.hedge_futures" data-f="pct">46%</span></span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" data-w="historical.variance_reduction.coffee.hedge_fut_fx" style="width:69%"></div></div><span class="num"><span data-k="historical.variance_reduction.coffee.hedge_fut_fx" data-f="pct">69%</span></span></li>
       </ul>
     </div>
     <div>
       <h3><span data-l="en">Soy</span><span data-l="pt">Soja</span></h3>
       <ul class="bars">
-        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">0%</span></li>
-        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:47%"></div></div><span class="num">47%</span></li>
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" data-w="historical.variance_reduction.soy.hedge_futures" style="width:0%"></div></div><span class="num"><span data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−4%</span></span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" data-w="historical.variance_reduction.soy.hedge_fut_fx" style="width:47%"></div></div><span class="num"><span data-k="historical.variance_reduction.soy.hedge_fut_fx" data-f="pct">47%</span></span></li>
       </ul>
     </div>
   </div>
-  <p class="axisnote"><span data-l="en">Reduction in the variance of the 90-day result (in % of position) vs unhedged, 2015–2026. Soy futures only: −4%, shown as 0. Gridlines every 25%.</span><span data-l="pt">Redução da variância do resultado de 90 dias (em % da posição) contra sem hedge, 2015–2026. Soja só futuros: −4%, mostrado como 0. Linhas de grade a cada 25%.</span></p>
+  <p class="axisnote"><span data-l="en">Reduction in the variance of the 90-day result (in % of position) vs unhedged, 2015–2026. Negative values (hedge added risk) are drawn as 0. Gridlines every 25%.</span><span data-l="pt">Redução da variância do resultado de 90 dias (em % da posição) contra sem hedge, 2015–2026. Valores negativos (hedge aumentou o risco) aparecem como 0. Linhas de grade a cada 25%.</span></p>
 
   <h2 data-l="en">Side by side</h2>
   <h2 data-l="pt">Lado a lado</h2>
@@ -230,13 +234,13 @@
     <tbody>
       <tr><td><span data-l="en">Physical vs exchange</span><span data-l="pt">Físico vs bolsa</span></td><td><span data-l="en">CEPEA arabica (São Paulo) vs ICE KC</span><span data-l="pt">Arábica CEPEA (São Paulo) vs ICE KC</span></td><td>CEPEA Paranaguá vs CBOT ZS</td></tr>
       <tr><td><span data-l="en">Position</span><span data-l="pt">Posição</span></td><td><span data-l="en">10,000 sacas: 35 contracts (37,500 lb each)</span><span data-l="pt">10 mil sacas: 35 contratos (37.500 lb cada)</span></td><td><span data-l="en">1,000,000 sacas: 441 contracts (5,000 bu each)</span><span data-l="pt">1 milhão de sacas: 441 contratos (5.000 bu cada)</span></td></tr>
-      <tr><td><span data-l="en">Std of 90-day result, unhedged</span><span data-l="pt">Desvio do resultado em 90 dias, sem hedge</span></td><td><span data-l="en">15.5% of position</span><span data-l="pt">15,5% da posição</span></td><td><span data-l="en">10.3% of position</span><span data-l="pt">10,3% da posição</span></td></tr>
-      <tr><td><span data-l="en">Variance cut, futures only</span><span data-l="pt">Redução, só futuros</span></td><td>46%</td><td><span data-l="en">None (−4%)</span><span data-l="pt">Nenhuma (−4%)</span></td></tr>
-      <tr><td><span data-l="en">Variance cut, futures + dollar</span><span data-l="pt">Redução, futuros + dólar</span></td><td><strong>69%</strong></td><td><strong>47%</strong></td></tr>
-      <tr><td><span data-l="en">… windows starting 2015–2020</span><span data-l="pt">… janelas de 2015–2020</span></td><td>40%</td><td>56%</td></tr>
-      <tr><td><span data-l="en">… windows starting 2021–2026</span><span data-l="pt">… janelas de 2021–2026</span></td><td>76%</td><td>27%</td></tr>
-      <tr><td><span data-l="en">Optimal ratio h* (in-sample)</span><span data-l="pt">Hedge ratio ótimo h* (na amostra)</span></td><td><span data-l="en">0.71</span><span data-l="pt">0,71</span></td><td><span data-l="en">0.81</span><span data-l="pt">0,81</span></td></tr>
-      <tr><td><span data-l="en">Out of sample 2021+: h* vs 1:1</span><span data-l="pt">Fora da amostra 2021+: h* vs 1:1</span></td><td>76% vs 76%</td><td>28% vs 27%</td></tr>
+      <tr><td><span data-l="en">Std of 90-day result, unhedged</span><span data-l="pt">Desvio do resultado em 90 dias, sem hedge</span></td><td><span data-k="historical.by_period.coffee.2015-2026.std_unhedged_pct" data-f="pct1">15.5%</span></td><td><span data-k="historical.by_period.soy.2015-2026.std_unhedged_pct" data-f="pct1">10.3%</span></td></tr>
+      <tr><td><span data-l="en">Variance cut, futures only</span><span data-l="pt">Redução, só futuros</span></td><td><span data-k="historical.variance_reduction.coffee.hedge_futures" data-f="pct">46%</span></td><td><span data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−4%</span></td></tr>
+      <tr><td><span data-l="en">Variance cut, futures + dollar</span><span data-l="pt">Redução, futuros + dólar</span></td><td><strong><span data-k="historical.variance_reduction.coffee.hedge_fut_fx" data-f="pct">69%</span></strong></td><td><strong><span data-k="historical.variance_reduction.soy.hedge_fut_fx" data-f="pct">47%</span></strong></td></tr>
+      <tr><td><span data-l="en">… windows starting 2015–2020</span><span data-l="pt">… janelas de 2015–2020</span></td><td><span data-k="historical.by_period.coffee.2015-2020.vr_fut_fx" data-f="pct">40%</span></td><td><span data-k="historical.by_period.soy.2015-2020.vr_fut_fx" data-f="pct">56%</span></td></tr>
+      <tr><td><span data-l="en">… windows starting 2021–2026</span><span data-l="pt">… janelas de 2021–2026</span></td><td><span data-k="historical.by_period.coffee.2021-2026.vr_fut_fx" data-f="pct">76%</span></td><td><span data-k="historical.by_period.soy.2021-2026.vr_fut_fx" data-f="pct">27%</span></td></tr>
+      <tr><td><span data-l="en">Optimal ratio h* (in-sample)</span><span data-l="pt">Hedge ratio ótimo h* (na amostra)</span></td><td><span data-k="historical.by_period.coffee.2015-2026.h_star" data-f="ratio">0.71</span></td><td><span data-k="historical.by_period.soy.2015-2026.h_star" data-f="ratio">0.81</span></td></tr>
+      <tr><td><span data-l="en">Out of sample 2021+: h* vs 1:1</span><span data-l="pt">Fora da amostra 2021+: h* vs 1:1</span></td><td><span data-k="historical.extras.coffee.oos_vr_test_at_h_star" data-f="pct">76%</span> vs <span data-k="historical.extras.coffee.oos_vr_test_at_1" data-f="pct">76%</span></td><td><span data-k="historical.extras.soy.oos_vr_test_at_h_star" data-f="pct">28%</span> vs <span data-k="historical.extras.soy.oos_vr_test_at_1" data-f="pct">27%</span></td></tr>
       <tr><td><span data-l="en">Basis level</span><span data-l="pt">Nível do diferencial</span></td><td><span data-l="en">~19% below ICE every year</span><span data-l="pt">~19% abaixo da ICE todo ano</span></td><td><span data-l="en">−3% to +13% by year</span><span data-l="pt">De −3% a +13% por ano</span></td></tr>
       <tr><td><span data-l="en">Basis seasonality</span><span data-l="pt">Sazonalidade do diferencial</span></td><td><span data-l="en">Small, ~5 pp</span><span data-l="pt">Pequena, ~5 p.p.</span></td><td><span data-l="en">Strong, ~11 pp</span><span data-l="pt">Forte, ~11 p.p.</span></td></tr>
     </tbody>
@@ -319,6 +323,33 @@
     <li><strong>Janelas sobrepostas.</strong> São ~2.850 datas de início, mas só ~45 períodos de 90 dias independentes por commodity. Os percentuais são estimativas pontuais.</li>
     <li><strong>Descasamento de horário.</strong> CEPEA, fechamento da ICE/CBOT e PTAX (~13h de Brasília) não são simultâneos.</li>
   </ol>
+
+  <h2 data-l="en" id="glossary">Glossary</h2>
+  <h2 data-l="pt">Glossário</h2>
+  <dl class="gloss" data-l="en">
+    <dt>Basis</dt><dd>Physical price in Brazil minus the exchange price converted to BRL per saca. It is the risk left after a perfect exchange + dollar hedge.</dd>
+    <dt>Hedge ratio, h*</dt><dd>How many units of futures to sell per unit of physical. h* is the ratio that minimises the variance of the hedged result: the slope of the physical move on the futures move.</dd>
+    <dt>Variance reduction</dt><dd>1 − variance of the hedged result ÷ variance of the unhedged result. 69% means the hedged result swings with about 56% of the original standard deviation (√0.31).</dd>
+    <dt>VaR 95%</dt><dd>Value at Risk: the loss that 1 window in 20 exceeded. Shown as a positive % of position.</dd>
+    <dt>Expected Shortfall (ES 95%)</dt><dd>The average loss in the worst 5% of windows: how bad the bad cases are, not just where they start.</dd>
+    <dt>Carry and forward points</dt><dd>Carry is the cost of holding the stock (financing at CDI). Forward points are what a dollar sold forward earns over spot: the gap between Brazilian and US interest rates.</dd>
+    <dt>Margin call</dt><dd>Futures settle gains and losses in cash every day. A short hedge pays when prices rise, before the physical is sold.</dd>
+    <dt>Open interest</dt><dd>Number of futures contracts still open at the end of the day. A measure of market size, unlike volume, which counts trades.</dd>
+    <dt>Contango and backwardation</dt><dd>Contango: later delivery months trade above the front month (normal when storage and financing cost money). Backwardation: the opposite, usually when supply is tight now.</dd>
+    <dt>PTAX and CEPEA</dt><dd>PTAX: the Banco Central's daily reference dollar rate. CEPEA/ESALQ: the reference physical price indicators for arabica coffee (São Paulo) and soy (Paranaguá).</dd>
+  </dl>
+  <dl class="gloss" data-l="pt">
+    <dt>Diferencial (basis)</dt><dd>Preço físico no Brasil menos o preço da bolsa convertido para reais por saca. É o risco que sobra depois de um hedge perfeito em bolsa + dólar.</dd>
+    <dt>Hedge ratio, h*</dt><dd>Quantas unidades de futuro vender por unidade de físico. O h* é o ratio que minimiza a variância do resultado com hedge: a inclinação da regressão do físico contra o futuro.</dd>
+    <dt>Redução de variância</dt><dd>1 − variância do resultado com hedge ÷ variância sem hedge. 69% quer dizer que o resultado com hedge oscila com cerca de 56% do desvio-padrão original (√0,31).</dd>
+    <dt>VaR 95%</dt><dd>Value at Risk: a perda que 1 janela em 20 superou. Mostrado como % positivo da posição.</dd>
+    <dt>Expected Shortfall (ES 95%)</dt><dd>A perda média nas 5% piores janelas: quão ruins são os casos ruins, não só onde eles começam.</dd>
+    <dt>Carrego e pontos a termo</dt><dd>Carrego é o custo de manter o estoque (financiamento ao CDI). Pontos a termo são o que o dólar vendido a termo ganha sobre o à vista: a diferença entre os juros do Brasil e dos EUA.</dd>
+    <dt>Chamada de margem</dt><dd>Futuros liquidam ganhos e perdas em dinheiro todo dia. Um hedge vendido paga quando o preço sobe, antes de o físico ser vendido.</dd>
+    <dt>Open interest (contratos em aberto)</dt><dd>Número de contratos futuros ainda abertos no fim do dia. Mede o tamanho do mercado, ao contrário do volume, que conta negócios.</dd>
+    <dt>Contango e backwardation</dt><dd>Contango: vencimentos mais longos acima do primeiro (normal quando estocar e financiar custa dinheiro). Backwardation: o contrário, em geral quando a oferta está apertada agora.</dd>
+    <dt>PTAX e CEPEA</dt><dd>PTAX: a taxa de referência do dólar do Banco Central. CEPEA/ESALQ: os indicadores de referência do preço físico do café arábica (São Paulo) e da soja (Paranaguá).</dd>
+  </dl>
 </section>
 </div>
 
@@ -326,9 +357,9 @@
 <div class="panel" role="tabpanel" id="panel-coffee" aria-labelledby="tab-coffee" hidden>
 <section>
   <div class="tiles">
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, ICE + dollar (1:1)</span><span data-l="pt">Variância eliminada, ICE + dólar (1:1)</span></p><div class="value">69%</div><div class="sub"><span data-l="en">2015–20: 40%, 2021–26: 76%. ICE alone: 46%</span><span data-l="pt">2015–20: 40%, 2021–26: 76%. Só ICE: 46%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, ICE + dollar (1:1)</span><span data-l="pt">Variância eliminada, ICE + dólar (1:1)</span></p><div class="value"><span data-k="historical.variance_reduction.coffee.hedge_fut_fx" data-f="pct">69%</span></div><div class="sub"><span data-l="en">2015–20: <span data-k="historical.by_period.coffee.2015-2020.vr_fut_fx" data-f="pct">40%</span>, 2021–26: <span data-k="historical.by_period.coffee.2021-2026.vr_fut_fx" data-f="pct">76%</span>. ICE alone: <span data-k="historical.variance_reduction.coffee.hedge_futures" data-f="pct">46%</span></span><span data-l="pt">2015–20: <span data-k="historical.by_period.coffee.2015-2020.vr_fut_fx" data-f="pct">40%</span>, 2021–26: <span data-k="historical.by_period.coffee.2021-2026.vr_fut_fx" data-f="pct">76%</span>. Só ICE: <span data-k="historical.variance_reduction.coffee.hedge_futures" data-f="pct">46%</span></span></div></div>
     <div class="tile"><p class="label"><span data-l="en">VaR 95%: 1 window in 20 lost more than</span><span data-l="pt">VaR 95%: 1 janela em 20 perdeu mais que</span></p><div class="value sm"><span data-k="historical.tail_risk.coffee.hedge_fut_fx.var95_pct" data-f="pct1">15.7%</span></div><div class="sub"><span data-l="en">of position value, hedged. Unhedged: <span data-k="historical.tail_risk.coffee.unhedged.var95_pct" data-f="pct1">19.5%</span></span><span data-l="pt">do valor da posição, com hedge. Sem hedge: <span data-k="historical.tail_risk.coffee.unhedged.var95_pct" data-f="pct1">19,5%</span></span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Optimal hedge ratio h*</span><span data-l="pt">Hedge ratio ótimo h*</span></p><div class="value"><span data-l="en">0.71</span><span data-l="pt">0,71</span></div><div class="sub"><span data-l="en">Out of sample: 76% vs 76% at 1:1</span><span data-l="pt">Fora da amostra: 76% vs 76% no 1:1</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Optimal hedge ratio h*</span><span data-l="pt">Hedge ratio ótimo h*</span></p><div class="value"><span data-k="historical.by_period.coffee.2015-2026.h_star" data-f="ratio">0.71</span></div><div class="sub"><span data-l="en">Out of sample: <span data-k="historical.extras.coffee.oos_vr_test_at_h_star" data-f="pct">76%</span> vs <span data-k="historical.extras.coffee.oos_vr_test_at_1" data-f="pct">76%</span> at 1:1</span><span data-l="pt">Fora da amostra: <span data-k="historical.extras.coffee.oos_vr_test_at_h_star" data-f="pct">76%</span> vs <span data-k="historical.extras.coffee.oos_vr_test_at_1" data-f="pct">76%</span> no 1:1</span></div></div>
     <div class="tile"><p class="label"><span data-l="en">CEPEA arabica vs ICE</span><span data-l="pt">Arábica CEPEA vs ICE</span></p><div class="value">−19%</div><div class="sub"><span data-l="en">Average basis, every year</span><span data-l="pt">Diferencial médio, todo ano</span></div></div>
   </div>
 
@@ -383,9 +414,9 @@
 <div class="panel" role="tabpanel" id="panel-soy" aria-labelledby="tab-soy" hidden>
 <section>
   <div class="tiles">
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT alone</span><span data-l="pt">Variância eliminada, só CBOT</span></p><div class="value"><span data-l="en">None</span><span data-l="pt">Nenhuma</span></div><div class="sub"><span data-l="en">−4%: slightly worse than unhedged</span><span data-l="pt">−4%: um pouco pior que sem hedge</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT + dollar (1:1)</span><span data-l="pt">Variância eliminada, CBOT + dólar (1:1)</span></p><div class="value">47%</div><div class="sub"><span data-l="en">2015–20: 56%, 2021–26: 27%</span><span data-l="pt">2015–20: 56%, 2021–26: 27%</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Correlation of CBOT and the dollar, 90 days</span><span data-l="pt">Correlação entre CBOT e dólar, 90 dias</span></p><div class="value"><span data-l="en">−0.39</span><span data-l="pt">−0,39</span></div><div class="sub"><span data-l="en">The natural hedge that CBOT alone removes</span><span data-l="pt">O hedge natural que só a CBOT tira</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT alone</span><span data-l="pt">Variância eliminada, só CBOT</span></p><div class="value"><span data-l="en">None</span><span data-l="pt">Nenhuma</span></div><div class="sub"><span data-l="en"><span data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−4%</span>: slightly worse than unhedged</span><span data-l="pt"><span data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−4%</span>: um pouco pior que sem hedge</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT + dollar (1:1)</span><span data-l="pt">Variância eliminada, CBOT + dólar (1:1)</span></p><div class="value"><span data-k="historical.variance_reduction.soy.hedge_fut_fx" data-f="pct">47%</span></div><div class="sub"><span data-l="en">2015–20: <span data-k="historical.by_period.soy.2015-2020.vr_fut_fx" data-f="pct">56%</span>, 2021–26: <span data-k="historical.by_period.soy.2021-2026.vr_fut_fx" data-f="pct">27%</span></span><span data-l="pt">2015–20: <span data-k="historical.by_period.soy.2015-2020.vr_fut_fx" data-f="pct">56%</span>, 2021–26: <span data-k="historical.by_period.soy.2021-2026.vr_fut_fx" data-f="pct">27%</span></span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Correlation of CBOT and the dollar, 90 days</span><span data-l="pt">Correlação entre CBOT e dólar, 90 dias</span></p><div class="value"><span data-k="historical.extras.soy.corr_futures_usd_90d" data-f="ratio">−0.39</span></div><div class="sub"><span data-l="en">The natural hedge that CBOT alone removes</span><span data-l="pt">O hedge natural que só a CBOT tira</span></div></div>
     <div class="tile"><p class="label"><span data-l="en">Paranaguá premium swing</span><span data-l="pt">Oscilação do prêmio de Paranaguá</span></p><div class="value"><span data-l="en">~11 pp</span><span data-l="pt">~11 p.p.</span></div><div class="sub"><span data-l="en">Harvest low to off-season high</span><span data-l="pt">Da mínima na colheita à máxima na entressafra</span></div></div>
   </div>
 
@@ -617,6 +648,10 @@
         var v = get(data, el.getAttribute("data-k")), f = fmt[el.getAttribute("data-f")];
         if (typeof v === "number" && f) el.textContent = f(v);
         else if (typeof v === "string" && el.getAttribute("data-f") === "date") el.textContent = day(v);
+      });
+      document.querySelectorAll("[data-w]").forEach(function (el) {
+        var v = get(data, el.getAttribute("data-w"));
+        if (typeof v === "number") el.style.width = Math.max(0, Math.min(1, v)) * 100 + "%";
       });
       var a = data.as_of || {}, fut = a.futures ? Object.values(a.futures).sort().pop() : null;
       var cep = a.cepea ? Object.values(a.cepea).sort().pop() : null;
