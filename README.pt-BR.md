@@ -4,49 +4,59 @@
 
 **Quanto risco de preço e de câmbio uma empresa brasileira corre ao comprar café ou soja, e quanto um hedge em bolsa reduz esse risco?**
 
-Uma empresa compra 10 mil sacas de 60 kg no mercado físico brasileiro e vende 90 dias depois. Rodei essa operação para cada dia útil de 2015 a dezembro de 2026 (cerca de 2.850 datas de início por commodity), com e sem hedge na ICE / CBOT e no dólar, usando dados reais do CEPEA, do Yahoo Finance, do Banco Central e da CFTC. O resultado dos futuros usa uma série ajustada pela rolagem (v2), então os saltos na troca de vencimento não contam como ganho ou perda do hedge.
+Uma empresa compra café ou soja no físico no Brasil e vende 90 dias depois: **10 mil sacas** de 60 kg de café, cerca de R$ 17 milhões no preço CEPEA de dezembro de 2026, e **1 milhão de sacas** de soja, um navio Panamax (60 mil toneladas). Rodei essa operação para cada dia útil de janeiro de 2015 a dezembro de 2026 (cerca de 2.850 datas de início por commodity), com e sem hedge na ICE / CBOT e no dólar, usando dados reais do CEPEA, do Yahoo Finance, do Banco Central e da CFTC.
 
-A história completa está em [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb) (em inglês). O resumo visual em uma página está em [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/).
+**O risco é medido em % do valor da posição no início de cada janela.** Em reais, o café foi de cerca de R$ 450 a saca em 2015 para mais de R$ 2.000 em 2025, e a variância cresce com o quadrado do preço. Medido em reais, as janelas que começam em 2021 ou depois respondem por 97% da variância do café e 60% da soja, então um número "desde 2015" em reais é, na prática, um número de 2021 a 2026. Todos os resultados abaixo estão em % da posição, e também separados em 2015–2020 e 2021–2026.
+
+A história completa está em [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb) (em inglês). Um resumo visual de uma página está em [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/?lang=pt).
+
+> **Leia antes: os dados de futuros são o ponto fraco.** Fontes gratuitas só guardam contratos ainda listados, então o hedge roda na série contínua do primeiro vencimento do Yahoo (`KC=F`, `ZS=F`), com o ajuste de rolagem feito neste projeto (v2). Essa série fica no contrato que está vencendo até o último dia de negociação: em **37% dos dias do café e 25% da soja** ela é o preço de um contrato que quase ninguém negocia, e só 1.154 das 2.848 janelas do café começam e terminam em dias líquidos. O ajuste de rolagem errou por 1,4 p.p. na única rolagem do café que dá para conferir (−6,2% estimado contra −4,8% real). Na soja, de julho a setembro o primeiro vencimento é de safra velha, que ninguém usaria para fazer hedge da soja brasileira. O robô diário agora salva todo dia o histórico completo de cada contrato listado (`src/listed_store.py`), então em cerca de um ano o projeto vai ter uma série própria e limpa, contrato a contrato. Até lá, trate os números como estimativas com alguns pontos de erro.
 
 ## Principais achados
 
-**1. Na soja, hedge na CBOT sem travar o dólar não reduz nada.**
-Vender futuros de soja na CBOT contra soja física em Paranaguá mudou a variância do resultado de 90 dias em **−1%**, ou seja, nenhuma redução. Com a perna de dólar junto, a redução vai a **33%**. O preço da soja em reais é CBOT × prêmio de Paranaguá × dólar. Desde 2015, o câmbio explica **76%** da alta do preço da soja em reais, então deixar o dólar aberto é deixar o principal fator sem proteção. Mesmo com as duas pernas, dois terços do risco ficam, porque o prêmio de Paranaguá tem ciclo próprio (colheita, demanda chinesa, quebra de safra de 2022).
+**1. Na soja, hedge na CBOT sem o dólar não reduz o risco, porque tira um hedge natural.**
+Vender CBOT contra soja física em Paranaguá **não reduz a variância** do resultado de 90 dias (−4%, ou seja, um pouco pior). Com a perna de dólar junto, a redução vai a **47%**. O motivo não é o dólar dominar o risco. Na variância, a CBOT é o fator maior do preço em reais (86% da variância semanal, o dólar 50%, e a covariância tira 36%). O ponto é que soja e dólar andam em direções opostas (correlação de −0,27 na semana e −0,39 em 90 dias): quando o real se desvaloriza, a CBOT tende a cair, então quem tem soja física em reais já tem um hedge natural parcial. Vender só a CBOT tira o risco da commodity, mas também tira esse amortecedor, e deixa o dólar e o prêmio de Paranaguá descobertos. O café mostra o mesmo mecanismo ao longo do tempo: em 2015–2020, quando ICE e dólar andaram em direções opostas (−0,32), só a ICE *piorou* o resultado (−30%); em 2021–2026, sem relação entre os dois (+0,07), só a ICE cortou 70% da variância.
 
-**2. No café, ICE + dólar tira cerca de 70% do risco.**
-O hedge 1:1 (35 contratos "C" da ICE mais o nocional em dólar) cortou **72%** da variância. Só a ICE já faz 64%. Os 5% piores resultados de 90 dias passaram de −R$ 3,1 mi para −R$ 2,0 mi. O que sobra é risco de diferencial, e ele cresce com o preço: os resultados com hedge eram pequenos até 2020 e chegam a ±R$ 5 mi por trimestre em 2025–26.
+**2. No café, ICE + dólar elimina cerca de dois terços do risco, mas depende do período.**
+Um hedge com 35 contratos "C" da ICE mais o nocional em dólar desses contratos cortou **69%** da variância do resultado de 90 dias em 2015–2026: **40%** em 2015–2020 e **76%** em 2021–2026. O desvio padrão do resultado caiu de 15,5% para 8,7% do valor da posição. O que sobra é risco de diferencial. Medido em reais, o corte seria 72%, que é basicamente o número de 2021–2026.
 
-**3. O hedge ratio "ótimo" não se sustenta fora da amostra.**
-A razão de mínima variância dá **0,73** no café e **0,69** na soja. No café há um motivo: o arábica CEPEA vale ~81% da ICE em reais, então um hedge de 100% fica acima do necessário. Mas, estimado em 2015–2020 e testado em 2021–2026, o h* foi um pouco melhor que o 1:1 no café (77% contra 73%) e não melhor na soja (20% contra 21%). Uma empresa deveria definir uma faixa de política (por exemplo, 75 a 100%), e não reotimizar a cada trimestre.
+**3. Na soja, o hedge funcionou melhor antes de 2021.**
+CBOT + dólar cortou **56%** da variância em 2015–2020 e só **27%** em 2021–2026, quando o prêmio de Paranaguá oscilou por conta própria (quebra de safra de 2022, safra recorde de 2023, demanda chinesa). No período todo: **47%**.
 
-**4. O diferencial se comporta de forma muito diferente em cada mercado.**
+**4. O hedge ratio "ótimo" não se sustenta fora da amostra.**
+O ratio de mínima variância (em %) é **0,71** no café e **0,81** na soja, e muda entre períodos (café 0,58 → 0,77, soja 0,85 → 0,69). Estimado em 2015–2020 e testado em 2021–2026, não ganhou de um hedge 1:1 simples: café 76% contra 76%, soja 28% contra 27%. Por que no café fica abaixo de 1: na mesa, o café físico é negociado como "NY mais diferencial" em centavos por libra, e o hedge é 1:1 em volume. O h* < 1 só diz que o desconto do café brasileiro contra NY abriu em reais quando NY subiu (ele se comporta mais como um percentual do que como um diferencial fixo), então o físico andou cerca de R$ 0,70 a 0,80 para cada R$ 1 do futuro. Uma empresa deveria definir uma faixa de política (por exemplo, 75% a 100%), e não reotimizar.
+
+**5. O diferencial se comporta de forma muito diferente em cada mercado.**
 
 | | Café (arábica CEPEA, São Paulo vs ICE KC) | Soja (CEPEA Paranaguá vs CBOT ZS) |
 |---|---|---|
-| Nível médio | ~19% **abaixo** da ICE todo ano (tipo inferior: natural brasileiro vs lavado) | De −3% a +13% por ano, em geral prêmio |
-| Sazonalidade (sem tendência) | Pequena, ~5 p.p. | Forte, ~11 p.p.: mínimo em mar–mai (colheita), máximo em set–out |
-| Choque | Geada de 2021: o choque foi no preço cheio. O diferencial abriu rápido em julho e depois normalizou. O hedge na ICE funcionou. | Quebra de 2022: o prêmio ficou em +6% durante a colheita, contra +2% normal. |
+| Nível médio | ~19% **abaixo** da ICE todo ano (qualidade inferior: arábica natural brasileiro vs arábica lavado) | De −3% a +13% por ano, em geral um prêmio |
+| Sazonalidade (sem tendência) | Pequena, ~5 p.p. | Forte, ~11 p.p.: mínima em mar–mai (colheita), máxima em set–out |
+| Choque | Geada de 2021: o choque foi no preço cheio. O diferencial abriu rápido em julho e depois voltou. O hedge na ICE funcionou. | Quebra de safra de 2022: o prêmio ficou em +6% durante a colheita, contra +2% normal. |
 
-**5. Corrigir a rolagem do Yahoo piorou o hedge do café, e esse é o número honesto.**
-A série contínua do Yahoo dá um salto quando troca de vencimento. A v1 contava esse salto como resultado do hedge; um hedger de verdade nunca ganha isso, porque carrega o contrato antigo até a rolagem e o novo depois. Tirando os saltos (v2), a redução de variância do café caiu de 78% para **72%** e o resultado médio com hedge foi de −R$ 66 mil para **−R$ 120 mil** a cada 90 dias. É o custo de rolar um hedge vendido numa curva invertida (contrato seguinte mais barato que o que vence), concentrado em 2023 e 2025–26, com o café em preço recorde. Na soja quase nada mudou (34% → 33%). Os dados também mostraram que o Yahoo fica no contrato que está vencendo até o último dia de negociação, então **37% dos dias do café e 25% da soja** na série bruta são preços de um contrato que quase ninguém negocia.
+**6. Corrigir a rolagem do Yahoo piorou o resultado do hedge no café, e esse é o número honesto.**
+A série contínua do Yahoo dá saltos quando troca de vencimento. A v1 contava esse salto como resultado do hedge; um hedger de verdade nunca ganha isso, porque fica no contrato antigo até a rolagem e no novo depois. Tirando os saltos (v2), a redução de variância do café caiu de 75% para **69%**. Os saltos não eram ruído aleatório: o café estava em contango até 2021 (a série saltava para cima em cada troca, uma perda falsa para quem está vendido) e invertido em 2023 e 2025–26 (um ganho falso), então eles coincidiam com os movimentos de preço que o hedge deveria compensar. A soja quase não mudou (46% → 47%).
 
-**6. Liquidez não é restrição; o posicionamento anda junto com o preço, mas não o prevê.**
-35 contratos de café são **0,24%** do volume diário normal do primeiro vencimento (mediana de 14,7 mil contratos nos últimos 12 meses) e 0,02% do contrato em aberto. 4 contratos de soja são 0,003%. Usando 10% do volume do dia, uma empresa conseguiria travar cerca de **420 mil sacas de café em um único dia**. Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam estruturalmente vendidos (hedgers), e os fundos alternam entre comprados e vendidos. A variação semanal da posição dos fundos anda junto com o preço (correlação **0,62** no café, **0,63** na soja), mas o nível da posição quase não tem relação com o retorno das 13 semanas seguintes (**0,08** e **0,03**). Posicionamento diz quem está no trade, não para onde o preço vai.
+**7. Liquidez não é restrição; o posicionamento anda com o preço, mas não o prevê.**
+35 contratos de café são **0,24%** do volume de um dia normal do primeiro vencimento (mediana de 14,7 mil contratos nos últimos 12 meses) e 0,02% do contrato em aberto. 441 contratos de soja são **0,36%**. A 10% do volume diário, uma empresa conseguiria fazer hedge de cerca de **420 mil sacas de café em um dia**. Os dados da CFTC mostram o outro lado: produtores e tradings ficam vendidos de forma estrutural (fazem hedge), e os fundos alternam entre comprados e vendidos. A variação semanal da posição dos fundos anda com o preço (correlação de **0,62** no café e **0,63** na soja), mas o nível da posição quase não tem relação com o retorno das 13 semanas seguintes (**0,08** e **0,03**). O posicionamento mostra quem está no trade, não para onde o preço vai.
 
-### Tabela resumo (10 mil sacas, 90 dias, 2015 → dez/2026)
+### Tabela resumo (90 dias, datas de início de janeiro de 2015 a setembro de 2026, risco em % do valor da posição)
 
 | | Café | Soja |
 |---|---|---|
-| Contratos no 1:1 | 35 ICE (exato 35,3) | 4 CBOT (exato 4,4) |
-| Desvio-padrão do resultado em 90 dias, sem hedge | R$ 2,09 mi | R$ 0,12 mi |
-| Redução de variância, só futuros (câmbio aberto) | **64%** | **−1%** |
-| Redução de variância, futuros + dólar, 1:1 | **72%** | **33%** |
-| Hedge ratio de mínima variância h* (na amostra) | 0,73 | 0,69 |
-| Fora da amostra, h* vs 1:1 (2021+) | 77% vs 73% | 20% vs 21% |
-| Só janelas que começam e terminam em dias líquidos | 75% | 33% |
-| Hedge como % do volume diário do 1º vencimento | 0,24% | 0,003% |
+| Posição | 10 mil sacas (~600 t) | 1 milhão de sacas (60 mil t, um Panamax) |
+| Contratos no 1:1 | 35 ICE (exato 35,27) | 441 CBOT (exato 440,9) |
+| Desvio do resultado em 90 dias, sem hedge | 15,5% (2015–20: 9,6%, 2021–26: 19,8%) | 10,3% (11,1%, 8,9%) |
+| Redução de variância, só futuros (câmbio aberto) | **46%** (2015–20: −30%, 2021–26: 70%) | **não reduz** (−4%; 1%, −15%) |
+| Redução de variância, futuros + dólar, contratos inteiros | **69%** (2015–20: 40%, 2021–26: 76%) | **47%** (2015–20: 56%, 2021–26: 27%) |
+| O mesmo, contratos fracionados (teórico) | 68% | 47% |
+| O mesmo, medido em reais em vez de % | 72% | 33% |
+| Hedge ratio de mínima variância h* (na amostra) | 0,71 (0,58, 0,77) | 0,81 (0,85, 0,69) |
+| Fora da amostra 2021–26: h* estimado em 2015–20 vs 1:1 | 76% vs 76% | 28% vs 27% |
+| Só janelas que começam e terminam em dias líquidos | 71% | 46% |
+| Hedge em % do volume diário do primeiro vencimento | 0,24% | 0,36% |
 
-v1 (série bruta do Yahoo) vs v2 (ajustada pela rolagem), redução de variância com futuros + dólar 1:1: café 78% → 72%, soja 34% → 33%. Comparação completa em `outputs/<commodity>_hedge_v1_vs_v2.csv`.
+Contratos inteiros contra fracionados: o hedge futuros + dólar usa contratos inteiros (35 no café, 441 na soja) e vende o nocional em dólar desses contratos. Arredondar o café para cima, 36 contratos, daria 66%; na soja dá o mesmo com 440 ou 441. Tabelas completas: `outputs/<commodity>_hedge_periods.csv`, `_hedge_rounding.csv`, `_hedge_v1_vs_v2.csv`.
 
 ![Resultado de 90 dias, café](outputs/coffee_pnl_timeseries.png)
 ![Resultado de 90 dias, soja](outputs/soy_pnl_timeseries.png)
@@ -69,7 +79,7 @@ Fontes gratuitas não guardam contratos vencidos (o Yahoo responde "delisted" pa
 - Café: centavos de dólar/lb × 1,32277 × PTAX = R$/saca (60 kg = 132,28 lb)
 - Soja: centavos de dólar/bushel × 0,0220462 × PTAX = R$/saca (60 kg = 2,2046 bu)
 
-Como preço em reais = preço em dólar × câmbio, a variação em log se divide exatamente entre uma parte da commodity e uma parte do câmbio (`outputs/02_decomposition_annual.png`). A correlação semanal entre commodity e câmbio é de cerca de −0,25 nas duas: quando o real se desvaloriza, o preço em dólar das exportações brasileiras tende a cair, o que funciona como um hedge natural parcial.
+Como preço em reais = preço em dólar × câmbio, a variação em log se divide exatamente entre uma parte da commodity e uma parte do câmbio (`outputs/02_decomposition_annual.png`). Em **nível**, entre janeiro de 2015 (dólar a R$ 2,69) e dezembro de 2026 (R$ 5,68), o câmbio explica 58% da alta do preço do café em reais e 76% da soja; a parcela depende do ponto de partida. Em **variância**, que é o que o hedge ataca, a commodity lidera: na soja, a CBOT explica 86% da variância semanal do preço em reais, o dólar 50%, e a covariância tira 36%. A correlação semanal entre commodity e câmbio é de cerca de −0,25 nas duas: quando o real se desvaloriza, o preço em dólar das exportações brasileiras tende a cair, o que funciona como um hedge natural parcial.
 
 **Parte 2. Diferencial (basis)** (`src/basis.py`)
 
@@ -77,12 +87,13 @@ Diferencial = preço CEPEA − futuro convertido para R$/saca, diário, só nas 
 
 **Parte 3. Simulação de hedge** (`src/hedge.py`)
 
-Para cada data de início *t*, compra pelo preço CEPEA e vende em *T* = último dia útil até *t* + 90.
+Para cada data de início *t*, compra Q sacas pelo preço CEPEA (Q = 10 mil no café, 1 milhão na soja, definido em `src/config.py`) e vende em *T* = último dia útil até *t* + 90.
 
-- Sem hedge: 10.000 × (S_T − S_t)
-- Só futuros: vende N contratos em *t* e recompra em *T*; o resultado em dólar é convertido pela PTAX de *T* (câmbio aberto)
-- Futuros + dólar: futuros mais a venda do nocional em dólar, o que deixa exatamente a variação do diferencial
-- h* = inclinação da regressão (MQO) de ΔS contra ΔF em R$/saca, o hedge ratio de mínima variância
+- Sem hedge: Q × (S_T − S_t)
+- Só futuros: vende N contratos inteiros em *t* e recompra em *T*; o resultado em dólar é convertido pela PTAX de *T* (câmbio aberto)
+- Futuros + dólar: os mesmos N contratos mais a venda do nocional em dólar desses contratos, o que deixa a variação do diferencial. A versão teórica, com contratos fracionados, aparece ao lado
+- **Métrica de risco:** cada resultado é dividido pelo valor da posição no início, Q × S_t, então uma janela de 2016 pesa o mesmo que uma de 2025. Reduções de variância, h* e o teste fora da amostra são todos calculados sobre esses resultados em %, para a amostra toda e para janelas que começam em 2015–2020 e em 2021–2026
+- h* = inclinação da regressão (MQO) de ΔS/S_t contra ΔF/S_t, o hedge ratio de mínima variância
 - Fora da amostra: h* estimado com janelas que terminam antes de 01/01/2021 e testado nas que começam depois
 - O resultado dos futuros usa a série com ajuste aditivo da rolagem; a perna de dólar usa o preço real do futuro como nocional
 - Checagem de liquidez: tira as janelas que começam ou terminam num dia em que a série está num contrato vencendo sem liquidez
@@ -95,15 +106,16 @@ Para cada data de início *t*, compra pelo preço CEPEA e vende em *T* = último
 
 ## Limitações
 
-1. **A correção da rolagem é uma aproximação (v2).** Sem dados de contratos vencidos, o hedge é simulado no contrato que o Yahoo carrega, rolado no último dia de negociação; um hedger de verdade rolaria antes, antes do first notice. Cada salto estimado carrega o movimento real de um dia (validado com erro de ~1,5 p.p. nos contratos ainda listados). Tirar as janelas que começam ou terminam num contrato vencendo sem liquidez muda a resposta em 0 a 3 p.p. Uma versão limpa precisa de dados pagos por contrato (arquivos de fechamento da bolsa, Barchart, Databento).
-2. **O hedge cambial é uma aproximação.** Vende o nocional em dólar pela PTAX à vista e ignora os pontos a termo do DOL/NDF (carrego CDI − SOFR), custos e chamadas de margem.
+1. **Dados de futuros (ver o quadro no topo).** Sem dados de contratos vencidos, o hedge é simulado no contrato que o Yahoo carrega, rolado no último dia de negociação; um hedger de verdade rolaria antes, antes do first notice, e na soja não usaria o contrato de safra velha de julho a setembro. Cada salto estimado carrega o movimento real de um dia (erro de 1,4 p.p. na única rolagem do café que dá para conferir). Tirar as janelas que começam ou terminam num contrato vencendo sem liquidez muda a resposta em 1 a 2 p.p. O robô agora arquiva todo dia cada contrato listado (`data/raw/listed_<commodity>.csv`, no cache privado do Actions); uma fonte paga (arquivos de fechamento da bolsa, Barchart, Databento) resolveria hoje.
+2. **Sem carrego.** A simulação ignora o custo de carregar o estoque por 90 dias (financiamento ao CDI, armazenagem) e, do outro lado, o diferencial de juros ganho por quem vende dólar a termo (pontos do DOL/NDF, CDI − SOFR). A perna de dólar é uma aproximação pela PTAX à vista; custos de transação e chamadas de margem também ficam de fora.
 3. **Janelas sobrepostas.** São ~2.850 datas de início, mas cada janela de 90 dias se sobrepõe às ~62 seguintes, então há cerca de 45 observações independentes por commodity. Os percentuais são estimativas pontuais.
 4. **Descasamento de horário.** O CEPEA é um indicador de fechamento do físico, ICE/CBOT fecham mais tarde e a PTAX sai por volta das 13h de Brasília. Isso adiciona ruído e reduz o R².
 
 ## Próximos passos
 
 - Com dados por contrato, simular o hedge no contrato realmente carregado, rolado um número fixo de dias antes do first notice.
-- Precificar a perna de câmbio com DOL futuro / pontos de NDF reais, para o custo de carrego do hedge aparecer no resultado.
+- Incluir o carrego: financiamento do estoque ao CDI contra os pontos a termo ganhos na venda de dólar (cash and carry).
+- Rodar o hedge de novo nos contratos arquivados quando houver um ano deles salvo.
 - Incluir uma nova commodity (por exemplo, milho na B3 ou na CBOT) adicionando uma entrada em `src/config.py`.
 
 ## Risco à frente e atualização diária
@@ -111,10 +123,10 @@ Para cada data de início *t*, compra pelo preço CEPEA e vende em *T* = último
 A [página](https://gabriel-chineli.github.io/commodity-hedge-brazil/#risk) se reconstrói sozinha todo dia útil às 8h de Brasília com dados de D-1 (`.github/workflows/daily.yml` → `update.py`). A aba "Risco à frente" não é previsão de preço. Ela mostra:
 
 - **Curva de futuros:** todos os vencimentos listados de ICE KC / CBOT ZS (tickers por contrato do Yahoo, como `KCH27.NYB`), convertidos para R$/saca no PTAX de hoje. É o preço que um comprador consegue travar hoje para cada mês de entrega.
-- **Distribuição do resultado em 90 dias** para 10 mil sacas compradas hoje, sem hedge, só futuros e futuros + dólar: cada janela histórica de 90 dias desde 2015 aplicada aos preços de hoje, sem tendência e escalada pela volatilidade de hoje (EWMA, λ = 0,94, voltando à média com meia-vida de 3 meses). Um único fator de escala preserva o comportamento conjunto de físico, futuro e câmbio.
+- **Distribuição do resultado em 90 dias** para a mesma posição comprada hoje (10 mil sacas de café, 1 milhão de soja), sem hedge, só futuros e futuros + dólar: cada janela histórica de 90 dias desde 2015 aplicada aos preços de hoje, sem tendência e escalada pela volatilidade de hoje (EWMA, λ = 0,94, voltando à média com meia-vida de 3 meses). Um único fator de escala preserva o comportamento conjunto de físico, futuro e câmbio.
 - **Faixa de preço de 24 meses:** 10 mil caminhos por bootstrap em blocos de choques diários padronizados pela volatilidade.
 
-**Fontes do robô.** Futuros pelo chart API do Yahoo, PTAX pelo SGS do Banco Central (oficial), CEPEA D-1 pelo widget público do próprio CEPEA, que funciona mesmo com o site bloqueando o download automático do histórico. O histórico do CEPEA nunca entra no repositório: vai uma vez como secret do repositório e depois fica no cache privado do Actions, crescendo um valor por dia. Nada é commitado diariamente; a página é publicada como artefato do Pages.
+**Fontes do robô.** Futuros pelo chart API do Yahoo, PTAX pelo SGS do Banco Central (oficial), CEPEA D-1 pelo widget público do próprio CEPEA, que funciona mesmo com o site bloqueando o download automático do histórico. O histórico do CEPEA nunca entra no repositório: vai uma vez como secret do repositório e depois fica no cache privado do Actions, crescendo um valor por dia. O mesmo cache guarda o arquivo de todos os contratos listados da ICE KC / CBOT ZS (`src/listed_store.py`): cada execução junta o histórico diário completo que o Yahoo ainda serve para cada vencimento listado, então os preços de um contrato ficam salvos depois que ele vence e some do Yahoo. Nada é commitado diariamente; a página é publicada como artefato do Pages.
 
 **Configuração única (dono do repositório):**
 1. Settings → Pages → Source: **GitHub Actions**.
@@ -140,6 +152,7 @@ commodity-hedge-brazil/
 │   ├── hedge.py      simulação de 90 dias, hedge ratio, testes de robustez, v1 vs v2
 │   ├── volume.py     posicionamento COT da CFTC, liquidez vs tamanho do hedge
 │   ├── forward.py    curva de futuros, risco 90 dias à frente, faixa de 24 meses
+│   ├── listed_store.py  arquivo diário de todos os contratos futuros listados
 │   └── cepea_live.py CEPEA D-1 pelo widget oficial + histórico local
 ├── notebooks/
 │   └── analysis.ipynb
@@ -191,3 +204,7 @@ Rode os comandos a partir da raiz do repositório.
 3. Depois rode as partes 2 e 3 como em "Como rodar".
 
 Preços físicos: **Fonte: CEPEA/ESALQ-USP** (Centro de Estudos Avançados em Economia Aplicada). Futuros vêm do Yahoo Finance, câmbio do Banco Central do Brasil e posições da Commodity Futures Trading Commission dos EUA. Todos os dados pertencem às respectivas fontes; este repositório publica apenas código, resultados agregados e gráficos.
+
+## Aviso
+
+Esta é uma simulação histórica feita para estudo. Não é recomendação de investimento nem uma estratégia de hedge pronta para executar: deixa de fora carrego, custos de transação, margem e execução, e a série de futuros é uma aproximação (ver Limitações).

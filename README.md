@@ -4,22 +4,29 @@
 
 **How much price and FX risk does a Brazilian firm carry when it buys coffee or soybeans, and how much of it does an exchange hedge remove?**
 
-A firm buys 10,000 sacas (60 kg bags) in the Brazilian physical market and sells them 90 days later. I ran that trade for every trading day from 2015 to December 2026 (about 2,850 start dates per commodity), with and without a hedge on ICE / CBOT and the dollar, using real CEPEA, Yahoo Finance, Banco Central and CFTC data. Futures P&L uses a roll-adjusted series (v2), so contract-switch gaps are not counted as hedge gains or losses.
+A firm buys physical coffee or soybeans in Brazil and sells them 90 days later: **10,000 sacas** (60 kg bags) of coffee, about R$17 mn at the December 2026 CEPEA price, and **1,000,000 sacas** of soy, one Panamax cargo (60,000 t). I ran that trade for every trading day from January 2015 to December 2026 (about 2,850 start dates per commodity), with and without a hedge on ICE / CBOT and the dollar, using real CEPEA, Yahoo Finance, Banco Central and CFTC data.
+
+**Risk is measured as a % of the position value at the start of each window.** In reais, coffee went from about R$450 a saca in 2015 to over R$2,000 in 2025, and variance grows with the square of the price. Measured in BRL, windows starting in 2021 or later carry 97% of coffee's variance and 60% of soy's, so a BRL-based "since 2015" number is really a 2021–2026 number. Every result below is in % of position, and also shown separately for 2015–2020 and 2021–2026.
 
 The story, end to end, is in [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb). A one-page visual summary is at [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/).
 
+> **Read this first: the futures data is the weak point.** Free sources only keep contracts that are still listed, so the hedge runs on Yahoo's continuous front-month series (`KC=F`, `ZS=F`), roll-adjusted by this project (v2). That series sits in the expiring contract until its last trading day: on **37% of coffee days and 25% of soy days** it is the price of a contract almost nobody trades, and only 1,154 of the 2,848 coffee windows start and end on liquid days. The roll adjustment was off by 1.4 pp on the one coffee roll that can be checked (−6.2% estimated vs −4.8% actual). For soy, July to September the front month is old crop, which nobody would use to hedge Brazilian beans. The daily robot now saves the full history of every listed contract every day (`src/listed_store.py`), so in about a year the project will have its own clean contract-by-contract series. Until then, treat the numbers as estimates with a few points of error.
+
 ## Key findings
 
-**1. For soy, a CBOT hedge without the dollar does nothing.**
-Shorting CBOT soybean futures against physical soy in Paranaguá cut the variance of the 90-day result by **−1%** (no reduction at all). Adding the dollar leg takes it to **33%**. The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Since 2015 the dollar explains **76%** of the rise in the BRL soy price, so leaving FX open leaves the main driver unhedged. Even with both legs, two thirds of the risk stays, because the Paranaguá premium has its own cycle (harvest, China demand, the 2022 crop failure).
+**1. For soy, a CBOT hedge without the dollar does not reduce risk, because it removes a natural hedge.**
+Shorting CBOT against physical soy in Paranaguá **does not reduce the variance** of the 90-day result (−4%, i.e. slightly worse). Adding the dollar leg cuts it by **47%**. The reason is not that the dollar dominates the risk. In variance, CBOT is the bigger driver of the BRL price (86% of weekly variance, the dollar 50%, the covariance −36%). The point is that soy and the dollar move in opposite directions (correlation −0.27 weekly, −0.39 over 90 days): when the real weakens, CBOT tends to fall, so physical soy priced in reais already carries a partial natural hedge. Selling CBOT alone removes the commodity risk but also that cushion, and leaves the dollar and the Paranaguá premium uncovered. Coffee shows the same mechanism over time: in 2015–2020, when ICE and the dollar moved against each other (−0.32), ICE alone made the result *worse* (−30%); in 2021–2026, with no link between the two (+0.07), ICE alone cut variance by 70%.
 
-**2. For coffee, ICE + dollar removes about 70% of the risk.**
-A 1:1 hedge (35 ICE "C" contracts plus the USD notional) cut the variance by **72%**. ICE alone already does 64%. The worst 5% of 90-day outcomes went from −R$3.1 mn to −R$2.0 mn. What is left is basis risk, and it grows with price: hedged results were small until 2020 and reach ±R$5 mn per quarter in 2025–26.
+**2. For coffee, ICE + dollar removes about two thirds of the risk, but it depends on the period.**
+A hedge with 35 ICE "C" contracts plus the USD notional of those contracts cut the variance of the 90-day result by **69%** over 2015–2026: **40%** in 2015–2020 and **76%** in 2021–2026. The standard deviation of the result went from 15.5% to 8.7% of the position value. What is left is basis risk. Measured in BRL the cut would read 72%, which is mostly the 2021–2026 number.
 
-**3. The "optimal" hedge ratio does not survive out of sample.**
-The minimum-variance ratio is **0.73** for coffee and **0.69** for soy. For coffee there is a reason: CEPEA arabica trades at ~81% of ICE in BRL, so a 100% hedge over-hedges. But fitted on 2015–2020 and tested on 2021–2026, h* did a bit better than 1:1 for coffee (77% vs 73%) and no better for soy (20% vs 21%). A firm should set a policy band (say 75–100%), not re-optimise.
+**3. For soy, the hedge worked better before 2021.**
+CBOT + dollar cut variance by **56%** in 2015–2020 and only **27%** in 2021–2026, when the Paranaguá premium swung on its own (2022 crop failure, record 2023 crop, China demand). Over the whole period: **47%**.
 
-**4. Basis behaves very differently in each market.**
+**4. The "optimal" hedge ratio does not survive out of sample.**
+The minimum-variance ratio (in % terms) is **0.71** for coffee and **0.81** for soy, and it moves between periods (coffee 0.58 → 0.77, soy 0.85 → 0.69). Fitted on 2015–2020 and tested on 2021–2026, it did no better than a plain 1:1 hedge: coffee 76% vs 76%, soy 28% vs 27%. Why coffee comes out below 1: on the desk, physical coffee is priced as "NY plus a differential" in cents per pound and hedged 1:1 in volume. h* < 1 just says the Brazilian discount to NY widened in reais when NY rose (it behaves more like a percentage than a fixed differential), so physical moved about R$0.7–0.8 for each R$1 of futures. A firm should set a policy band (say 75–100%), not re-optimise.
+
+**5. Basis behaves very differently in each market.**
 
 | | Coffee (CEPEA arabica, São Paulo vs ICE KC) | Soy (CEPEA Paranaguá vs CBOT ZS) |
 |---|---|---|
@@ -27,26 +34,29 @@ The minimum-variance ratio is **0.73** for coffee and **0.69** for soy. For coff
 | Seasonality (detrended) | Small, ~5 pp | Strong, ~11 pp: lowest Mar–May (harvest), highest Sep–Oct |
 | Shock | 2021 frost: shock was in the flat price. Basis widened briefly in July, then normalised. ICE hedge worked. | 2022 crop failure: premium stayed at +6% through the harvest vs +2% normal. |
 
-**5. Fixing the Yahoo roll made the coffee hedge look worse, which is the honest number.**
-Yahoo's continuous series jumps when it switches contract months. v1 counted that jump as hedge P&L; a real hedger never earns it, because they hold the old contract up to the roll and the new one after. Removing the jumps (v2) lowered coffee's variance cut from 78% to **72%** and the average hedged result from −R$66k to **−R$120k** per 90 days. That is the cost of rolling a short hedge on an inverted curve (next contract cheaper than the expiring one), concentrated in 2023 and 2025–26, when coffee was at record prices. Soy barely moved (34% → 33%). The data also showed that Yahoo stays in the expiring contract until its last trading day, so **37% of coffee days and 25% of soy days** in the raw series are prices of a contract almost nobody trades.
+**6. Fixing the Yahoo roll made the coffee hedge look worse, which is the honest number.**
+Yahoo's continuous series jumps when it switches contract months. v1 counted that jump as hedge P&L; a real hedger never earns it, because they hold the old contract up to the roll and the new one after. Removing the jumps (v2) lowered coffee's variance cut from 75% to **69%**. The jumps were not random noise: coffee was in contango until 2021 (the series jumped up at each switch, a fake loss for a short) and inverted in 2023 and 2025–26 (a fake gain), so they lined up with the price moves the hedge was supposed to offset. Soy barely moved (46% → 47%).
 
-**6. Liquidity is not a constraint; positioning moves with price but does not predict it.**
-35 coffee contracts are **0.24%** of a normal day's front-month volume (median 14.7k contracts in the last 12 months) and 0.02% of open interest. 4 soy contracts are 0.003%. At 10% of daily volume a firm could hedge about **420 thousand sacas of coffee in one day**. CFTC data shows the other side: producers and merchants are structurally net short (hedgers), funds swing between long and short. Weekly changes in fund positioning move with price (correlation **0.62** coffee, **0.63** soy), but the level of fund positioning has almost no link with the next 13 weeks of returns (**0.08** and **0.03**). Positioning tells you who is in the trade, not where the price goes.
+**7. Liquidity is not a constraint; positioning moves with price but does not predict it.**
+35 coffee contracts are **0.24%** of a normal day's front-month volume (median 14.7k contracts in the last 12 months) and 0.02% of open interest. 441 soy contracts are **0.36%**. At 10% of daily volume a firm could hedge about **420 thousand sacas of coffee in one day**. CFTC data shows the other side: producers and merchants are structurally net short (hedgers), funds swing between long and short. Weekly changes in fund positioning move with price (correlation **0.62** coffee, **0.63** soy), but the level of fund positioning has almost no link with the next 13 weeks of returns (**0.08** and **0.03**). Positioning tells you who is in the trade, not where the price goes.
 
-### Summary table (10,000 sacas, 90 days, 2015 → Dec 2026)
+### Summary table (90 days, start dates January 2015 → September 2026, risk in % of position value)
 
 | | Coffee | Soy |
 |---|---|---|
-| Contracts at 1:1 | 35 ICE (exact 35.3) | 4 CBOT (exact 4.4) |
-| Std of 90-day result, unhedged | R$ 2.09 mn | R$ 0.12 mn |
-| Variance cut, futures only (FX open) | **64%** | **−1%** |
-| Variance cut, futures + FX, 1:1 | **72%** | **33%** |
-| Minimum-variance ratio h* (in-sample) | 0.73 | 0.69 |
-| Out of sample, h* vs 1:1 (2021+) | 77% vs 73% | 20% vs 21% |
-| Only windows that start and end on liquid days | 75% | 33% |
-| Hedge as % of daily front-month volume | 0.24% | 0.003% |
+| Position | 10,000 sacas (~600 t) | 1,000,000 sacas (60,000 t, one Panamax) |
+| Contracts at 1:1 | 35 ICE (exact 35.27) | 441 CBOT (exact 440.9) |
+| Std of 90-day result, unhedged | 15.5% (2015–20: 9.6%, 2021–26: 19.8%) | 10.3% (11.1%, 8.9%) |
+| Variance cut, futures only (FX open) | **46%** (2015–20: −30%, 2021–26: 70%) | **does not reduce** (−4%; 1%, −15%) |
+| Variance cut, futures + FX, whole contracts | **69%** (2015–20: 40%, 2021–26: 76%) | **47%** (2015–20: 56%, 2021–26: 27%) |
+| Same, fractional contracts (theoretical) | 68% | 47% |
+| Same, measured in BRL instead of % | 72% | 33% |
+| Minimum-variance ratio h* (in-sample) | 0.71 (0.58, 0.77) | 0.81 (0.85, 0.69) |
+| Out of sample 2021–26: h* fitted on 2015–20 vs 1:1 | 76% vs 76% | 28% vs 27% |
+| Only windows that start and end on liquid days | 71% | 46% |
+| Hedge as % of daily front-month volume | 0.24% | 0.36% |
 
-v1 (raw Yahoo series) vs v2 (roll-adjusted), variance cut with futures + FX at 1:1: coffee 78% → 72%, soy 34% → 33%. Full comparison in `outputs/<commodity>_hedge_v1_vs_v2.csv`.
+Whole vs fractional contracts: the futures + FX hedge uses whole contracts (35 coffee, 441 soy) and sells the USD notional of those contracts. Rounding coffee up to 36 instead would give 66%; soy is the same at 440 or 441. Full tables: `outputs/<commodity>_hedge_periods.csv`, `_hedge_rounding.csv`, `_hedge_v1_vs_v2.csv`.
 
 ![Coffee 90-day result](outputs/coffee_pnl_timeseries.png)
 ![Soy 90-day result](outputs/soy_pnl_timeseries.png)
@@ -69,7 +79,7 @@ Free sources do not keep expired contracts (Yahoo returns "delisted" for `KCH25.
 - Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca (60 kg = 132.28 lb)
 - Soy: US cents/bu × 0.0220462 × PTAX = BRL/saca (60 kg = 2.2046 bu)
 
-Since BRL price = USD price × FX, the log change splits exactly into a commodity part and an FX part (`outputs/02_decomposition_annual.png`). Weekly correlation between commodity and FX is about −0.25 for both: when the real weakens, USD prices of Brazilian exports tend to fall, a partial natural hedge.
+Since BRL price = USD price × FX, the log change splits exactly into a commodity part and an FX part (`outputs/02_decomposition_annual.png`). In **levels**, between January 2015 (USD/BRL 2.69) and December 2026 (5.68), the dollar explains 58% of the rise in the BRL coffee price and 76% for soy; the share depends on the start date. In **variance**, which is what a hedge works on, the commodity leads: for soy, CBOT explains 86% of the weekly variance of the BRL price, the dollar 50%, and the covariance takes away 36%. Weekly correlation between commodity and FX is about −0.25 for both: when the real weakens, USD prices of Brazilian exports tend to fall, a partial natural hedge.
 
 **Part 2. Basis** (`src/basis.py`)
 
@@ -77,12 +87,13 @@ Basis = CEPEA spot − futures converted to BRL/saca, daily, inner join with no 
 
 **Part 3. Hedge simulation** (`src/hedge.py`)
 
-For each start date *t*, buy at CEPEA spot, sell at *T* = last trading day on or before *t* + 90.
+For each start date *t*, buy Q sacas at CEPEA spot (Q = 10,000 coffee, 1,000,000 soy, set in `src/config.py`), sell at *T* = last trading day on or before *t* + 90.
 
-- Unhedged: 10,000 × (S_T − S_t)
-- Futures only: short N contracts at *t*, buy back at *T*; P&L in USD converted at PTAX_T (FX open)
-- Futures + FX: futures plus a short USD notional, which leaves exactly the change in basis
-- h* = OLS slope of ΔS on ΔF (BRL/saca), the minimum-variance hedge ratio
+- Unhedged: Q × (S_T − S_t)
+- Futures only: short N whole contracts at *t*, buy back at *T*; P&L in USD converted at PTAX_T (FX open)
+- Futures + FX: the same N contracts plus a short USD notional of those contracts, which leaves the change in basis. The theoretical version with fractional contracts is reported next to it
+- **Risk metric:** each result is divided by the position value at the start, Q × S_t, so a window in 2016 and one in 2025 weigh the same. Variance cuts, h* and the out-of-sample test are all computed on these % results, for the full sample and for windows starting 2015–2020 and 2021–2026
+- h* = OLS slope of ΔS/S_t on ΔF/S_t, the minimum-variance hedge ratio
 - Out-of-sample: h* fitted on windows ending before 2021-01-01, tested on windows starting after
 - Futures P&L uses the additive roll-adjusted series; the FX leg uses the real futures price as notional
 - Liquidity check: drop windows that start or end on a day when the series sits in an illiquid expiring contract
@@ -95,15 +106,16 @@ For each start date *t*, buy at CEPEA spot, sell at *T* = last trading day on or
 
 ## Limitations
 
-1. **Roll fix is an approximation (v2).** Without expired-contract data the hedge is simulated in whatever contract Yahoo holds, rolled on its last trading day; a real hedger would roll earlier, before first notice. Each roll gap estimate carries one day's real move (validated within ~1.5 pp on the contracts still listed). Dropping windows that start or end in an illiquid expiring contract moves the answer by 0–3 pp. A clean version needs paid contract-level data (exchange end-of-day files, Barchart, Databento).
-2. **FX hedge is a proxy.** It shorts the USD notional at spot PTAX and ignores DOL/NDF forward points (CDI − SOFR carry), transaction costs and margin calls.
+1. **Futures data (see the box at the top).** Without expired-contract data the hedge is simulated in whatever contract Yahoo holds, rolled on its last trading day; a real hedger would roll earlier, before first notice, and for soy would not use the July–September old-crop contract. Each roll gap estimate carries one day's real move (1.4 pp off on the one coffee roll that can be checked). Dropping windows that start or end in an illiquid expiring contract moves the answer by 1–2 pp. The robot now archives every listed contract daily (`data/raw/listed_<commodity>.csv`, kept in the private Actions cache); a paid source (exchange end-of-day files, Barchart, Databento) would fix it today.
+2. **No carry.** The simulation ignores the cost of holding the stock for 90 days (financing at CDI, storage) and, on the other side, the interest differential earned by selling dollars forward (DOL/NDF forward points, CDI − SOFR). The FX leg is a proxy at spot PTAX; transaction costs and margin calls are also left out.
 3. **Overlapping windows.** ~2,850 start dates, but each 90-day window overlaps the next ~62, so there are roughly 45 independent observations per commodity. Treat the percentages as point estimates.
 4. **Timing mismatch.** CEPEA is a closing physical indicator, ICE/CBOT settle later, PTAX is fixed around 13h Brasília. This adds noise and lowers R².
 
 ## Next steps
 
 - With contract-level data, simulate the hedge in the contract actually held, rolled a fixed number of days before first notice.
-- Price the FX leg with real DOL futures / NDF forward points so the carry cost of hedging shows up in the result.
+- Add carry: financing the stock at CDI against the forward points earned on the short dollar (cash and carry).
+- Rerun the hedge on the archived listed contracts once a year of them is saved.
 - Add a new commodity (e.g. corn, B3 or CBOT) by adding one entry to `src/config.py`.
 
 ## Risk ahead and daily update
@@ -111,10 +123,10 @@ For each start date *t*, buy at CEPEA spot, sell at *T* = last trading day on or
 The [web page](https://gabriel-chineli.github.io/commodity-hedge-brazil/#risk) rebuilds itself every weekday at 08:00 Brasília with D-1 data (`.github/workflows/daily.yml` → `update.py`). Its "Risk ahead" tab is not a price forecast. It shows:
 
 - **Futures curve:** every listed ICE KC / CBOT ZS contract month (Yahoo per-contract tickers such as `KCH27.NYB`), converted to BRL/saca at today's PTAX. That is the price a buyer can lock today for each delivery month.
-- **90-day result distribution** for 10,000 sacas bought today, unhedged, futures only and futures + dollar: every historical 90-day window since 2015 applied to today's prices, with zero drift and scaled by today's volatility (EWMA, λ = 0.94, mean-reverting with a 3-month half-life). One common scale factor keeps the joint behaviour of physical, futures and FX intact.
+- **90-day result distribution** for the same position bought today (10,000 sacas of coffee, 1,000,000 of soy), unhedged, futures only and futures + dollar: every historical 90-day window since 2015 applied to today's prices, with zero drift and scaled by today's volatility (EWMA, λ = 0.94, mean-reverting with a 3-month half-life). One common scale factor keeps the joint behaviour of physical, futures and FX intact.
 - **24-month price band:** 10,000 block-bootstrapped paths of volatility-standardised daily shocks.
 
-**Data sources in the robot.** Futures from the Yahoo chart API, PTAX from Banco Central SGS (official), CEPEA D-1 from CEPEA's own public widget, which works even though the site blocks scripted downloads of the full history. The CEPEA history never enters the repo: it travels once as a repository secret and then lives in the private Actions cache, growing by one value a day. Nothing is committed daily; the page is deployed as a Pages artifact.
+**Data sources in the robot.** Futures from the Yahoo chart API, PTAX from Banco Central SGS (official), CEPEA D-1 from CEPEA's own public widget, which works even though the site blocks scripted downloads of the full history. The CEPEA history never enters the repo: it travels once as a repository secret and then lives in the private Actions cache, growing by one value a day. The same cache keeps the archive of every listed ICE KC / CBOT ZS contract (`src/listed_store.py`): each run merges the full daily history Yahoo still serves for each listed month, so a contract's prices survive after it expires and Yahoo drops it. Nothing is committed daily; the page is deployed as a Pages artifact.
 
 **One-time setup (repo owner):**
 1. Settings → Pages → Source: **GitHub Actions**.
@@ -140,6 +152,7 @@ commodity-hedge-brazil/
 │   ├── hedge.py      90-day simulation, hedge ratio, robustness checks, v1 vs v2
 │   ├── volume.py     CFTC COT positioning, liquidity vs hedge size
 │   ├── forward.py    futures curve, forward 90-day risk, 24-month band
+│   ├── listed_store.py  daily archive of every listed futures contract
 │   └── cepea_live.py CEPEA D-1 from the official widget + history store
 ├── notebooks/
 │   └── analysis.ipynb
@@ -191,3 +204,7 @@ Run commands from the repository root.
 3. Then run parts 2 and 3 as in "How to run".
 
 Physical price data: **Source: CEPEA/ESALQ-USP** (Centro de Estudos Avançados em Economia Aplicada). Futures prices are from Yahoo Finance, exchange rates from the Banco Central do Brasil and positions from the U.S. Commodity Futures Trading Commission. All data belongs to its respective sources; this repository only publishes code, aggregated results and charts.
+
+## Disclaimer
+
+This is a historical simulation built for study. It is not investment advice or a ready-to-use hedging strategy: it leaves out carry, transaction costs, margin and execution, and the futures series is an approximation (see Limitations).

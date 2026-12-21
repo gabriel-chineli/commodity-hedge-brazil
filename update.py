@@ -6,6 +6,8 @@
 Steps (each one is isolated: a failing source never blocks the others):
   1. Futures (Yahoo chart API) and PTAX (Banco Central SGS 1), D-1.
   2. CEPEA D-1 from the official widget, appended to data/raw/cepea_<c>_store.csv.
+     Every listed futures contract (full daily history) merged into data/raw/listed_<c>.csv,
+     so expired contracts are kept once Yahoo drops them (src/listed_store.py).
   3. Part 1 (BRL per saca), rolls (v2, if present), part 2 (basis), part 3 (hedge), volume.
      Parts 2-3 need the CEPEA history: skipped, keeping the last published results,
      when fewer than MIN_CEPEA_DAYS are available.
@@ -57,6 +59,12 @@ def refresh_market(offline: bool):
 @step("cepea_widget")
 def refresh_cepea():
     return {c: str(cepea_live.update_store(c).index[-1].date()) for c in COMMODITIES}
+
+
+@step("listed_contracts")
+def archive_listed():
+    from src import listed_store
+    return {c: listed_store.update(c) for c in COMMODITIES}
 
 
 @step("part1")
@@ -118,6 +126,12 @@ def build_docs(data, fwd, cepea_full, widget):
         s = _csv(f"{c}_hedge_summary.csv")
         if s is not None:
             hist[c] = {k: round(float(s.loc[k, "variance_reduction"]), 4) for k in ("hedge_futures", "hedge_fut_fx")}
+    periods = {}
+    for c in COMMODITIES:
+        pr = _csv(f"{c}_hedge_periods.csv")
+        if pr is not None:
+            periods[c] = {p: {k: round(float(pr.loc[k, p]), 4) for k in ("vr_fut_fx", "vr_futures_only", "h_star")}
+                          for p in pr.columns}
     p1 = _csv("part1_summary.csv")
     as_of = {"futures": {c: str(data[c].index[-1].date()) for c in COMMODITIES} if data else {},
              "ptax": str(data["usdbrl"].index[-1].date()) if data else None,
@@ -138,7 +152,7 @@ def build_docs(data, fwd, cepea_full, widget):
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "as_of": as_of,
         "steps": LOG,
-        "historical": {"variance_reduction": hist,
+        "historical": {"variance_reduction": hist, "by_period": periods,
                        "fx_share_of_brl_rise": {c: round(float(p1.loc["fx_share_of_total", c]), 4)
                                                 for c in COMMODITIES} if p1 is not None else {}},
         "forward": fwd or {},
@@ -149,11 +163,80 @@ def build_docs(data, fwd, cepea_full, widget):
     return latest
 
 
+# ---- static values in docs/index.html (for readers without JavaScript: link previews, search engines)
+_MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                  "October", "November", "December"],
+           "pt": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
+                  "outubro", "novembro", "dezembro"]}
+
+
+def _fmt(v, f: str, lang: str) -> str | None:
+    """Python mirror of the page's JS formatters (same output, so the JS refresh changes nothing)."""
+    M, nb = "\u2212", "\u00a0"
+
+    def num(x, dec):
+        t = f"{abs(x):,.{dec}f}"
+        return t.translate(str.maketrans(",.", ".,")) if lang == "pt" else t
+    if f == "date" and isinstance(v, str):
+        y, m, d = (int(x) for x in v[:10].split("-"))
+        return f"{d} de {_MONTHS['pt'][m - 1]} de {y}" if lang == "pt" else f"{d} {_MONTHS['en'][m - 1]} {y}"
+    if not isinstance(v, (int, float)):
+        return None
+    sign = M if v < 0 else ""
+    if f == "pct":
+        return sign + num(round(v * 100), 0) + "%"
+    if f == "mn":
+        return sign + (f"R${nb}{num(v / 1e6, 1)}{nb}mi" if lang == "pt" else f"R${num(v / 1e6, 1)}{nb}mn")
+    if f in ("brl", "brl0"):
+        return ("R$" + nb if lang == "pt" else "R$") + num(v, 2 if f == "brl" else 0)
+    if f == "pct2":
+        return num(v, 3 if v < 0.01 else 2) + "%"
+    if f == "int":
+        return num(v, 0)
+    if f == "signed":
+        word = ("vendida em " if lang == "pt" else "short ") if v < 0 else ("comprada em " if lang == "pt" else "long ")
+        return word + num(v, 0) + "%"
+    return None
+
+
+def bake_static(latest: dict, path: Path | None = None) -> int:
+    """Write the latest values into every [data-k] element of docs/index.html. Elements inside a
+    Portuguese paragraph/span get Portuguese formatting, the rest English (the default language)."""
+    import re
+    path = path or DOCS / "index.html"
+    html = path.read_text()
+    pat = re.compile(r'<(\w+)([^>]*?)\sdata-k="([^"]+)"\s+data-f="([^"]+)"([^>]*)>([^<]*)</\1>')
+    n = 0
+
+    def lang_at(pos: int) -> str:
+        opened = [m for m in re.finditer(r'<(p|span|h2|div|li)\b[^>]*\sdata-l="(en|pt)"', html[:pos])]
+        for m in reversed(opened):
+            tag = m.group(1)
+            if html.count(f"<{tag}", m.start(), pos) - html.count(f"</{tag}>", m.start(), pos) > 0:
+                return m.group(2)
+        return "en"
+
+    def sub(m):
+        nonlocal n
+        v = latest
+        for k in m.group(3).split("."):
+            v = v.get(k) if isinstance(v, dict) else None
+        txt = _fmt(v, m.group(4), lang_at(m.start()))
+        if txt is None:
+            return m.group(0)
+        n += 1
+        return f'<{m.group(1)}{m.group(2)} data-k="{m.group(3)}" data-f="{m.group(4)}"{m.group(5)}>{txt}</{m.group(1)}>'
+    html = pat.sub(sub, html)
+    path.write_text(html)
+    return n
+
+
 def main(offline: bool = False) -> int:
     data = refresh_market(offline)
     if data is None:
         data = load_all(refresh=False)  # fall back to the cache
     widget = None if offline else refresh_cepea()
+    listed = None if offline else archive_listed()
     part1()
     rolls()
     prices = {c: forward.prices_for(c, data["usdbrl"]) for c in COMMODITIES}
@@ -170,6 +253,7 @@ def main(offline: bool = False) -> int:
     volume()
     fwd = risk_ahead(prices, cepea)
     latest = build_docs(data, fwd, cepea, widget)
+    LOG["static_html"] = f"{bake_static(latest)} values written"
     print(json.dumps({"as_of": latest["as_of"], "steps": LOG}, indent=1))
     return 1 if any(v.startswith("FAILED") for v in LOG.values()) else 0
 

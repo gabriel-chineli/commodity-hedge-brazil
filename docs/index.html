@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hedging coffee and soy in Brazil: how much risk does an exchange hedge remove?</title>
-<meta name="description" content="10,000 sacas, 90 days, every start date since 2015: price and FX risk of a Brazilian coffee and soy buyer, and what an ICE/CBOT + dollar hedge removes.">
+<meta name="description" content="Coffee and soy bought in Brazil and sold 90 days later, every start date since 2015: price and FX risk as % of the position, and what an ICE/CBOT + dollar hedge removes (coffee 69%, soy 47%).">
 <script>
   // Set theme and language before first paint (no flash).
   (function () {
@@ -139,8 +139,8 @@
   <p class="kicker"><span data-l="en">Commodity risk · Brazil · 2015 – 2026</span><span data-l="pt">Risco de commodities · Brasil · 2015 – 2026</span></p>
   <h1 data-l="en">How much price and FX risk does a Brazilian coffee or soy buyer carry, and how much does an exchange hedge remove?</h1>
   <h1 data-l="pt">Quanto risco de preço e de câmbio corre quem compra café ou soja no Brasil, e quanto um hedge em bolsa reduz esse risco?</h1>
-  <p class="lede" data-l="en">A firm buys 10,000 sacas (60 kg bags) of physical coffee or soy and sells them 90 days later. I ran that trade for every trading day since 2015, about 2,850 times per commodity, unhedged and hedged on ICE / CBOT and the dollar, with CEPEA, Yahoo Finance and Banco Central data.</p>
-  <p class="lede" data-l="pt">Uma empresa compra 10 mil sacas de 60 kg de café ou soja no físico e vende 90 dias depois. Rodei essa operação para cada dia útil desde 2015, cerca de 2.850 vezes por commodity, sem hedge e com hedge na ICE / CBOT e no dólar, com dados do CEPEA, Yahoo Finance e Banco Central.</p>
+  <p class="lede" data-l="en">A firm buys physical coffee (10,000 sacas of 60 kg) or soy (1,000,000 sacas, one Panamax cargo) and sells it 90 days later. I ran that trade for every trading day since 2015, about 2,850 times per commodity, unhedged and hedged on ICE / CBOT and the dollar, with CEPEA, Yahoo Finance and Banco Central data. Risk is measured as a % of the position value, so 2016 and 2025 weigh the same.</p>
+  <p class="lede" data-l="pt">Uma empresa compra café (10 mil sacas de 60 kg) ou soja (1 milhão de sacas, um navio Panamax) no físico e vende 90 dias depois. Rodei essa operação para cada dia útil desde 2015, cerca de 2.850 vezes por commodity, sem hedge e com hedge na ICE / CBOT e no dólar, com dados do CEPEA, Yahoo Finance e Banco Central. O risco é medido em % do valor da posição, então 2016 e 2025 pesam o mesmo.</p>
   <div class="links">
     <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil"><span data-l="en">Code on GitHub</span><span data-l="pt">Código no GitHub</span></a>
     <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/notebooks/analysis.ipynb"><span data-l="en">Full notebook</span><span data-l="pt">Notebook completo (em inglês)</span></a>
@@ -163,47 +163,50 @@
   <div class="tiles">
     <div class="tile">
       <p class="label"><span data-l="en">Coffee: variance removed by ICE + dollar hedge</span><span data-l="pt">Café: variância eliminada pelo hedge ICE + dólar</span></p>
-      <div class="value" data-k="historical.variance_reduction.coffee.hedge_fut_fx" data-f="pct">72%</div>
-      <div class="sub"><span data-l="en">35 ICE contracts, 1:1</span><span data-l="pt">35 contratos ICE, 1:1</span></div>
+      <div class="value" data-k="historical.variance_reduction.coffee.hedge_fut_fx" data-f="pct">69%</div>
+      <div class="sub"><span data-l="en">35 ICE contracts. 2015–20: <span data-k="historical.by_period.coffee.2015-2020.vr_fut_fx" data-f="pct">40%</span>, 2021–26: <span data-k="historical.by_period.coffee.2021-2026.vr_fut_fx" data-f="pct">76%</span></span><span data-l="pt">35 contratos ICE. 2015–20: <span data-k="historical.by_period.coffee.2015-2020.vr_fut_fx" data-f="pct">40%</span>, 2021–26: <span data-k="historical.by_period.coffee.2021-2026.vr_fut_fx" data-f="pct">76%</span></span></div>
     </div>
     <div class="tile">
       <p class="label"><span data-l="en">Soy: variance removed by CBOT + dollar hedge</span><span data-l="pt">Soja: variância eliminada pelo hedge CBOT + dólar</span></p>
-      <div class="value" data-k="historical.variance_reduction.soy.hedge_fut_fx" data-f="pct">33%</div>
-      <div class="sub"><span data-l="en">4 CBOT contracts, 1:1</span><span data-l="pt">4 contratos CBOT, 1:1</span></div>
+      <div class="value" data-k="historical.variance_reduction.soy.hedge_fut_fx" data-f="pct">47%</div>
+      <div class="sub"><span data-l="en">441 CBOT contracts. 2015–20: <span data-k="historical.by_period.soy.2015-2020.vr_fut_fx" data-f="pct">56%</span>, 2021–26: <span data-k="historical.by_period.soy.2021-2026.vr_fut_fx" data-f="pct">27%</span></span><span data-l="pt">441 contratos CBOT. 2015–20: <span data-k="historical.by_period.soy.2015-2020.vr_fut_fx" data-f="pct">56%</span>, 2021–26: <span data-k="historical.by_period.soy.2021-2026.vr_fut_fx" data-f="pct">27%</span></span></div>
     </div>
     <div class="tile">
       <p class="label"><span data-l="en">Soy: variance removed by CBOT alone</span><span data-l="pt">Soja: variância eliminada só com CBOT</span></p>
-      <div class="value" data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−1%</div>
-      <div class="sub"><span data-l="en">No reduction without the dollar leg</span><span data-l="pt">Nenhuma redução sem a perna de dólar</span></div>
+      <div class="value"><span data-l="en">None</span><span data-l="pt">Nenhuma</span></div>
+      <div class="sub"><span data-l="en">Slightly worse (<span data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−4%</span>): selling CBOT alone removes the dollar's natural hedge</span><span data-l="pt">Um pouco pior (<span data-k="historical.variance_reduction.soy.hedge_futures" data-f="pct">−4%</span>): vender só CBOT tira o hedge natural do dólar</span></div>
     </div>
     <div class="tile">
-      <p class="label"><span data-l="en">Soy: share of the BRL price rise since 2015 that came from the dollar</span><span data-l="pt">Soja: parte da alta do preço em reais desde 2015 que veio do dólar</span></p>
-      <div class="value">76%</div>
-      <div class="sub"><span data-l="en">Coffee: 58%</span><span data-l="pt">Café: 58%</span></div>
+      <p class="label"><span data-l="en">Coffee: share of the BRL variance from 2021–26 windows</span><span data-l="pt">Café: parte da variância em reais vinda das janelas de 2021–26</span></p>
+      <div class="value">97%</div>
+      <div class="sub"><span data-l="en">Why every number here is in % of position. Soy: 60%</span><span data-l="pt">Por isso todos os números aqui estão em % da posição. Soja: 60%</span></div>
     </div>
   </div>
 
+  <p class="callout" data-l="en"><strong>Read this first: the futures data is the weak point.</strong> Free sources only keep listed contracts, so the hedge runs on Yahoo's continuous front month, roll-adjusted here. On 37% of coffee days and 25% of soy days that series is the price of an expiring contract almost nobody trades, the roll estimate was 1.4 pp off on the one coffee roll that can be checked, and in July–September the soy front month is old crop. The daily robot now archives every listed contract, so in about a year there will be a clean contract-by-contract series. Treat the numbers as estimates with a few points of error.</p>
+  <p class="callout" data-l="pt"><strong>Leia antes: os dados de futuros são o ponto fraco.</strong> Fontes gratuitas só guardam contratos listados, então o hedge roda na série contínua do primeiro vencimento do Yahoo, com ajuste de rolagem feito aqui. Em 37% dos dias do café e 25% da soja essa série é o preço de um contrato vencendo que quase ninguém negocia, o ajuste errou 1,4 p.p. na única rolagem do café que dá para conferir, e de julho a setembro o primeiro vencimento da soja é de safra velha. O robô diário agora arquiva todos os contratos listados, então em cerca de um ano vai existir uma série limpa, contrato a contrato. Trate os números como estimativas com alguns pontos de erro.</p>
+
   <h2 data-l="en">Same hedge, very different result</h2>
   <h2 data-l="pt">Mesmo hedge, resultados muito diferentes</h2>
-  <p data-l="en">The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Hedging only CBOT leaves the dollar, the biggest driver, wide open, and the premium moves on its own. For coffee the ICE leg does most of the work by itself.</p>
-  <p data-l="pt">O preço da soja em reais é CBOT × prêmio de Paranaguá × dólar. Fazer hedge só na CBOT deixa o dólar, o maior fator, totalmente aberto, e o prêmio se move por conta própria. No café, a perna da ICE faz quase todo o trabalho sozinha.</p>
+  <p data-l="en">Soy and the dollar move in opposite directions (correlation −0.27 weekly, −0.39 over 90 days): when the real weakens, CBOT tends to fall. So physical soy priced in reais already carries a partial natural hedge. Selling CBOT alone removes the commodity risk but also that cushion, and leaves the dollar and the Paranaguá premium uncovered. Coffee shows the same thing over time: in 2015–20, when ICE and the dollar offset each other, ICE alone made the result worse (−30%); in 2021–26, with no link between them, ICE alone cut 70%.</p>
+  <p data-l="pt">Soja e dólar andam em direções opostas (correlação de −0,27 na semana e −0,39 em 90 dias): quando o real se desvaloriza, a CBOT tende a cair. Então quem tem soja física em reais já tem um hedge natural parcial. Vender só a CBOT tira o risco da commodity, mas também tira esse amortecedor, e deixa o dólar e o prêmio de Paranaguá descobertos. O café mostra o mesmo ao longo do tempo: em 2015–20, quando ICE e dólar se compensavam, só a ICE piorou o resultado (−30%); em 2021–26, sem relação entre os dois, só a ICE cortou 70%.</p>
   <div class="compare">
     <div>
       <h3><span data-l="en">Coffee</span><span data-l="pt">Café</span></h3>
       <ul class="bars">
-        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:64%"></div></div><span class="num">64%</span></li>
-        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:72%"></div></div><span class="num">72%</span></li>
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:46%"></div></div><span class="num">46%</span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:69%"></div></div><span class="num">69%</span></li>
       </ul>
     </div>
     <div>
       <h3><span data-l="en">Soy</span><span data-l="pt">Soja</span></h3>
       <ul class="bars">
-        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">−1%</span></li>
-        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:33%"></div></div><span class="num">33%</span></li>
+        <li><span><span data-l="en">Futures only</span><span data-l="pt">Só futuros</span></span><div class="track"><div class="fill fut" style="width:0%"></div></div><span class="num">0%</span></li>
+        <li><span><span data-l="en">Futures + dollar</span><span data-l="pt">Futuros + dólar</span></span><div class="track"><div class="fill fx" style="width:47%"></div></div><span class="num">47%</span></li>
       </ul>
     </div>
   </div>
-  <p class="axisnote"><span data-l="en">Reduction in the variance of the 90-day result vs unhedged. Gridlines every 25%.</span><span data-l="pt">Redução da variância do resultado de 90 dias contra sem hedge. Linhas de grade a cada 25%.</span></p>
+  <p class="axisnote"><span data-l="en">Reduction in the variance of the 90-day result (in % of position) vs unhedged, 2015–2026. Soy futures only: −4%, shown as 0. Gridlines every 25%.</span><span data-l="pt">Redução da variância do resultado de 90 dias (em % da posição) contra sem hedge, 2015–2026. Soja só futuros: −4%, mostrado como 0. Linhas de grade a cada 25%.</span></p>
 
   <h2 data-l="en">Side by side</h2>
   <h2 data-l="pt">Lado a lado</h2>
@@ -211,23 +214,25 @@
     <thead><tr><th></th><th><span data-l="en">Coffee</span><span data-l="pt">Café</span></th><th><span data-l="en">Soy</span><span data-l="pt">Soja</span></th></tr></thead>
     <tbody>
       <tr><td><span data-l="en">Physical vs exchange</span><span data-l="pt">Físico vs bolsa</span></td><td><span data-l="en">CEPEA arabica (São Paulo) vs ICE KC</span><span data-l="pt">Arábica CEPEA (São Paulo) vs ICE KC</span></td><td>CEPEA Paranaguá vs CBOT ZS</td></tr>
-      <tr><td><span data-l="en">Contracts for 10,000 sacas</span><span data-l="pt">Contratos para 10 mil sacas</span></td><td><span data-l="en">35 (37,500 lb each)</span><span data-l="pt">35 (37.500 lb cada)</span></td><td><span data-l="en">4 (5,000 bu each)</span><span data-l="pt">4 (5.000 bu cada)</span></td></tr>
-      <tr><td><span data-l="en">Std of 90-day result, unhedged</span><span data-l="pt">Desvio do resultado em 90 dias, sem hedge</span></td><td><span data-l="en">R$ 2.09 mn</span><span data-l="pt">R$ 2,09 mi</span></td><td><span data-l="en">R$ 0.12 mn</span><span data-l="pt">R$ 0,12 mi</span></td></tr>
-      <tr><td><span data-l="en">Variance cut, futures only</span><span data-l="pt">Redução, só futuros</span></td><td>64%</td><td>−1%</td></tr>
-      <tr><td><span data-l="en">Variance cut, futures + dollar</span><span data-l="pt">Redução, futuros + dólar</span></td><td>72%</td><td>33%</td></tr>
-      <tr><td><span data-l="en">Optimal ratio h* (in-sample)</span><span data-l="pt">Hedge ratio ótimo h* (na amostra)</span></td><td><span data-l="en">0.73</span><span data-l="pt">0,73</span></td><td><span data-l="en">0.69</span><span data-l="pt">0,69</span></td></tr>
-      <tr><td><span data-l="en">Out of sample 2021+: h* vs 1:1</span><span data-l="pt">Fora da amostra 2021+: h* vs 1:1</span></td><td>77% vs 73%</td><td>20% vs 21%</td></tr>
+      <tr><td><span data-l="en">Position</span><span data-l="pt">Posição</span></td><td><span data-l="en">10,000 sacas: 35 contracts (37,500 lb each)</span><span data-l="pt">10 mil sacas: 35 contratos (37.500 lb cada)</span></td><td><span data-l="en">1,000,000 sacas: 441 contracts (5,000 bu each)</span><span data-l="pt">1 milhão de sacas: 441 contratos (5.000 bu cada)</span></td></tr>
+      <tr><td><span data-l="en">Std of 90-day result, unhedged</span><span data-l="pt">Desvio do resultado em 90 dias, sem hedge</span></td><td><span data-l="en">15.5% of position</span><span data-l="pt">15,5% da posição</span></td><td><span data-l="en">10.3% of position</span><span data-l="pt">10,3% da posição</span></td></tr>
+      <tr><td><span data-l="en">Variance cut, futures only</span><span data-l="pt">Redução, só futuros</span></td><td>46%</td><td><span data-l="en">None (−4%)</span><span data-l="pt">Nenhuma (−4%)</span></td></tr>
+      <tr><td><span data-l="en">Variance cut, futures + dollar</span><span data-l="pt">Redução, futuros + dólar</span></td><td><strong>69%</strong></td><td><strong>47%</strong></td></tr>
+      <tr><td><span data-l="en">… windows starting 2015–2020</span><span data-l="pt">… janelas de 2015–2020</span></td><td>40%</td><td>56%</td></tr>
+      <tr><td><span data-l="en">… windows starting 2021–2026</span><span data-l="pt">… janelas de 2021–2026</span></td><td>76%</td><td>27%</td></tr>
+      <tr><td><span data-l="en">Optimal ratio h* (in-sample)</span><span data-l="pt">Hedge ratio ótimo h* (na amostra)</span></td><td><span data-l="en">0.71</span><span data-l="pt">0,71</span></td><td><span data-l="en">0.81</span><span data-l="pt">0,81</span></td></tr>
+      <tr><td><span data-l="en">Out of sample 2021+: h* vs 1:1</span><span data-l="pt">Fora da amostra 2021+: h* vs 1:1</span></td><td>76% vs 76%</td><td>28% vs 27%</td></tr>
       <tr><td><span data-l="en">Basis level</span><span data-l="pt">Nível do diferencial</span></td><td><span data-l="en">~19% below ICE every year</span><span data-l="pt">~19% abaixo da ICE todo ano</span></td><td><span data-l="en">−3% to +13% by year</span><span data-l="pt">De −3% a +13% por ano</span></td></tr>
       <tr><td><span data-l="en">Basis seasonality</span><span data-l="pt">Sazonalidade do diferencial</span></td><td><span data-l="en">Small, ~5 pp</span><span data-l="pt">Pequena, ~5 p.p.</span></td><td><span data-l="en">Strong, ~11 pp</span><span data-l="pt">Forte, ~11 p.p.</span></td></tr>
     </tbody>
   </table>
-  <p class="callout" data-l="en"><strong>Takeaway:</strong> hedge the dollar together with the exchange, and set a policy band of 75–100% instead of chasing the “optimal” ratio: out of sample it beat 1:1 by only 4 pp for coffee and not at all for soy.</p>
-  <p class="callout" data-l="pt"><strong>Conclusão:</strong> trave o dólar junto com a bolsa e use uma faixa de política de 75 a 100%, em vez de perseguir o ratio “ótimo”: fora da amostra ele ganhou do 1:1 por só 4 p.p. no café e nada na soja.</p>
+  <p class="callout" data-l="en"><strong>Takeaway:</strong> hedge the dollar together with the exchange, and set a policy band of 75–100% instead of chasing the “optimal” ratio: out of sample it did no better than 1:1 for either commodity.</p>
+  <p class="callout" data-l="pt"><strong>Conclusão:</strong> trave o dólar junto com a bolsa e use uma faixa de política de 75 a 100%, em vez de perseguir o ratio “ótimo”: fora da amostra ele não ganhou do 1:1 em nenhuma das duas.</p>
 
   <h2 data-l="en">Where the BRL price came from</h2>
   <h2 data-l="pt">De onde veio o preço em reais</h2>
-  <p data-l="en">BRL price = USD price × USD/BRL, so the change splits exactly into commodity and FX. Since 2015 the dollar did most of the lifting. Year to year, though, the two tend to offset each other (weekly correlation about −0.25), a partial natural hedge.</p>
-  <p data-l="pt">Preço em reais = preço em dólar × câmbio, então a variação se divide exatamente entre commodity e câmbio. Desde 2015, o dólar fez a maior parte da alta. Ano a ano, porém, os dois tendem a se compensar (correlação semanal de cerca de −0,25), um hedge natural parcial.</p>
+  <p data-l="en">BRL price = USD price × USD/BRL, so the change splits exactly into commodity and FX. In levels, the dollar did most of the lifting: between January 2015 (R$2.69) and December 2026 (R$5.68) it explains 58% of the rise in BRL coffee and 76% in BRL soy. In variance, which is what a hedge works on, the commodity leads (soy: CBOT 86%, dollar 50%, covariance −36%), and the two tend to offset each other (weekly correlation about −0.25), a partial natural hedge.</p>
+  <p data-l="pt">Preço em reais = preço em dólar × câmbio, então a variação se divide exatamente entre commodity e câmbio. Em nível, o dólar fez a maior parte da alta: entre janeiro de 2015 (R$ 2,69) e dezembro de 2026 (R$ 5,68), ele explica 58% da alta do café em reais e 76% da soja. Na variância, que é o que o hedge ataca, a commodity lidera (soja: CBOT 86%, dólar 50%, covariância −36%), e os dois tendem a se compensar (correlação semanal de cerca de −0,25), um hedge natural parcial.</p>
   <figure>
     <img src="img/02_decomposition_annual.png" alt="Yearly change in BRL price split into commodity (blue) and FX (red)" loading="lazy">
     <figcaption><span data-l="en">Yearly change in the BRL price, split into commodity (blue) and FX (red).</span><span data-l="pt">Variação anual do preço em reais, dividida entre commodity (azul) e câmbio (vermelho).</span></figcaption>
@@ -239,17 +244,17 @@
 
   <h2 data-l="en">Method and limitations</h2>
   <h2 data-l="pt">Método e limitações</h2>
-  <p data-l="en">Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca. Soy: US cents/bu × 0.0220462 × PTAX. Basis = CEPEA spot − converted futures. For each start date, buy at CEPEA spot and sell 90 days later; the hedge shorts futures (and, in the FX version, the same USD notional) and buys back at exit. h* is the OLS slope of Δspot on Δfutures.</p>
-  <p data-l="pt">Café: centavos de dólar/lb × 1,32277 × PTAX = R$/saca. Soja: centavos de dólar/bushel × 0,0220462 × PTAX. Diferencial = preço CEPEA − futuro convertido. Para cada data de início, compra pelo preço CEPEA e vende 90 dias depois; o hedge vende futuros (e, na versão com câmbio, o mesmo nocional em dólar) e recompra na saída. O h* é a inclinação da regressão de Δfísico contra Δfuturo.</p>
+  <p data-l="en">Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca. Soy: US cents/bu × 0.0220462 × PTAX. Basis = CEPEA spot − converted futures. For each start date, buy at CEPEA spot and sell 90 days later; the hedge shorts whole futures contracts (and, in the FX version, the USD notional of those contracts) and buys back at exit. Each result is divided by the position value at the start. h* is the OLS slope of Δspot on Δfutures, both in % of the starting spot price.</p>
+  <p data-l="pt">Café: centavos de dólar/lb × 1,32277 × PTAX = R$/saca. Soja: centavos de dólar/bushel × 0,0220462 × PTAX. Diferencial = preço CEPEA − futuro convertido. Para cada data de início, compra pelo preço CEPEA e vende 90 dias depois; o hedge vende contratos futuros inteiros (e, na versão com câmbio, o nocional em dólar desses contratos) e recompra na saída. Cada resultado é dividido pelo valor da posição no início. O h* é a inclinação da regressão de Δfísico contra Δfuturo, os dois em % do preço físico inicial.</p>
   <ol class="lim" data-l="en">
-    <li><strong>Roll adjustment (v2).</strong> Yahoo splices front contracts with no adjustment. v2 detects each contract switch and removes the calendar spread from the hedge P&amp;L (coffee 78% → 72%, soy 34% → 33% vs the raw series). Free sources do not keep expired contracts, so the error per roll is about one day’s move.</li>
-    <li><strong>FX hedge is a proxy.</strong> Ignores DOL/NDF forward points (CDI − SOFR carry), costs and margin calls.</li>
+    <li><strong>Roll adjustment (v2).</strong> Yahoo splices front contracts with no adjustment. v2 detects each contract switch and removes the calendar spread from the hedge P&amp;L (coffee 75% → 69%, soy 46% → 47% vs the raw series). See the data warning at the top.</li>
+    <li><strong>No carry.</strong> Ignores the cost of financing the stock at CDI and, on the other side, the forward points earned by selling dollars (CDI − SOFR). The FX leg is a proxy at spot PTAX; costs and margin calls are left out.</li>
     <li><strong>Overlapping windows.</strong> ~2,850 start dates but only ~45 independent 90-day periods per commodity. Treat percentages as point estimates.</li>
     <li><strong>Timing mismatch.</strong> CEPEA, ICE/CBOT settle and PTAX (~13h Brasília) are not simultaneous.</li>
   </ol>
   <ol class="lim" data-l="pt">
-    <li><strong>Ajuste de rolagem (v2).</strong> O Yahoo emenda os vencimentos sem ajuste. A v2 detecta cada troca de contrato e tira o spread entre vencimentos do resultado do hedge (café 78% → 72%, soja 34% → 33% contra a série bruta). Fontes gratuitas não guardam contratos vencidos, então o erro por rolagem é de cerca de um dia de variação.</li>
-    <li><strong>O hedge cambial é uma aproximação.</strong> Ignora os pontos a termo do DOL/NDF (carrego CDI − SOFR), custos e chamadas de margem.</li>
+    <li><strong>Ajuste de rolagem (v2).</strong> O Yahoo emenda os vencimentos sem ajuste. A v2 detecta cada troca de contrato e tira o spread entre vencimentos do resultado do hedge (café 75% → 69%, soja 46% → 47% contra a série bruta). Ver o aviso sobre os dados no topo.</li>
+    <li><strong>Sem carrego.</strong> Ignora o custo de financiar o estoque ao CDI e, do outro lado, os pontos a termo ganhos na venda de dólar (CDI − SOFR). A perna de dólar é uma aproximação pela PTAX à vista; custos e chamadas de margem ficam de fora.</li>
     <li><strong>Janelas sobrepostas.</strong> São ~2.850 datas de início, mas só ~45 períodos de 90 dias independentes por commodity. Os percentuais são estimativas pontuais.</li>
     <li><strong>Descasamento de horário.</strong> CEPEA, fechamento da ICE/CBOT e PTAX (~13h de Brasília) não são simultâneos.</li>
   </ol>
@@ -260,28 +265,28 @@
 <div class="panel" role="tabpanel" id="panel-coffee" aria-labelledby="tab-coffee" hidden>
 <section>
   <div class="tiles">
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, ICE + dollar (1:1)</span><span data-l="pt">Variância eliminada, ICE + dólar (1:1)</span></p><div class="value">72%</div><div class="sub"><span data-l="en">ICE alone: 64%</span><span data-l="pt">Só ICE: 64%</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Worst 5% of 90-day results</span><span data-l="pt">5% piores resultados em 90 dias</span></p><div class="value sm"><span data-l="en">−R$2.0 mn</span><span data-l="pt">−R$ 2,0 mi</span></div><div class="sub"><span data-l="en">Unhedged: −R$3.1 mn</span><span data-l="pt">Sem hedge: −R$ 3,1 mi</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Optimal hedge ratio h*</span><span data-l="pt">Hedge ratio ótimo h*</span></p><div class="value"><span data-l="en">0.73</span><span data-l="pt">0,73</span></div><div class="sub"><span data-l="en">Out of sample: 77% vs 73% at 1:1</span><span data-l="pt">Fora da amostra: 77% vs 73% no 1:1</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, ICE + dollar (1:1)</span><span data-l="pt">Variância eliminada, ICE + dólar (1:1)</span></p><div class="value">69%</div><div class="sub"><span data-l="en">2015–20: 40%, 2021–26: 76%. ICE alone: 46%</span><span data-l="pt">2015–20: 40%, 2021–26: 76%. Só ICE: 46%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Worst 5% of 90-day results</span><span data-l="pt">5% piores resultados em 90 dias</span></p><div class="value sm"><span data-l="en">−15.7%</span><span data-l="pt">−15,7%</span></div><div class="sub"><span data-l="en">of position value. Unhedged: −19.5%</span><span data-l="pt">do valor da posição. Sem hedge: −19,5%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Optimal hedge ratio h*</span><span data-l="pt">Hedge ratio ótimo h*</span></p><div class="value"><span data-l="en">0.71</span><span data-l="pt">0,71</span></div><div class="sub"><span data-l="en">Out of sample: 76% vs 76% at 1:1</span><span data-l="pt">Fora da amostra: 76% vs 76% no 1:1</span></div></div>
     <div class="tile"><p class="label"><span data-l="en">CEPEA arabica vs ICE</span><span data-l="pt">Arábica CEPEA vs ICE</span></p><div class="value">−19%</div><div class="sub"><span data-l="en">Average basis, every year</span><span data-l="pt">Diferencial médio, todo ano</span></div></div>
   </div>
 
-  <h2 data-l="en">ICE + dollar removes about 70% of the risk</h2>
-  <h2 data-l="pt">ICE + dólar elimina cerca de 70% do risco</h2>
-  <p data-l="en">Shorting 35 ICE “C” contracts plus the USD notional cut the variance of the 90-day result by 72%. What is left is basis risk, and it grows with the price level: hedged results were small until 2020 and reach ±R$5 mn per quarter in 2025–26.</p>
-  <p data-l="pt">Vender 35 contratos “C” da ICE mais o nocional em dólar cortou 72% da variância do resultado de 90 dias. O que sobra é risco de diferencial, e ele cresce com o nível de preço: os resultados com hedge eram pequenos até 2020 e chegam a ±R$ 5 mi por trimestre em 2025–26.</p>
+  <h2 data-l="en">ICE + dollar removes about two thirds of the risk</h2>
+  <h2 data-l="pt">ICE + dólar elimina cerca de dois terços do risco</h2>
+  <p data-l="en">Shorting 35 ICE “C” contracts plus the USD notional of those contracts cut the variance of the 90-day result by 69%: 40% in 2015–20 and 76% in 2021–26. In 2015–20 the dollar and ICE offset each other, so the physical price in reais was already partly hedged and ICE alone made things worse (−30%). What is left after the hedge is basis risk. Measured in reais instead of % the cut reads 72%, but 97% of that BRL variance comes from 2021–26, when coffee was 3–4 times more expensive.</p>
+  <p data-l="pt">Vender 35 contratos “C” da ICE mais o nocional em dólar desses contratos cortou 69% da variância do resultado de 90 dias: 40% em 2015–20 e 76% em 2021–26. Em 2015–20 o dólar e a ICE se compensavam, então o preço físico em reais já estava parcialmente protegido e só a ICE piorou o resultado (−30%). O que sobra depois do hedge é risco de diferencial. Medido em reais em vez de %, o corte seria 72%, mas 97% dessa variância em reais vem de 2021–26, quando o café estava 3 a 4 vezes mais caro.</p>
   <figure>
     <img src="img/coffee_pnl_timeseries.png" alt="Coffee: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
-    <figcaption><span data-l="en">90-day result on 10,000 sacas by start date. Blue: unhedged. Red: ICE + dollar hedge.</span><span data-l="pt">Resultado de 90 dias em 10 mil sacas por data de início. Azul: sem hedge. Vermelho: hedge ICE + dólar.</span></figcaption>
+    <figcaption><span data-l="en">90-day result on 10,000 sacas by start date, % of position value. Blue: unhedged. Red: ICE + dollar hedge. Dotted line: 2021.</span><span data-l="pt">Resultado de 90 dias em 10 mil sacas por data de início, em % do valor da posição. Azul: sem hedge. Vermelho: hedge ICE + dólar. Linha pontilhada: 2021.</span></figcaption>
   </figure>
 
-  <h2 data-l="en">Why the optimal ratio is about 0.73</h2>
-  <h2 data-l="pt">Por que o ratio ótimo fica perto de 0,73</h2>
-  <p data-l="en">CEPEA arabica trades at about 81% of ICE in BRL. If that discount is a roughly fixed percentage, physical moves about R$0.8 for each R$1 of futures, so a 100% hedge over-hedges. But the curve is flat between 0.6 and 1.0, and the ratio fitted on 2015–20 (0.55) gave 77% on 2021+, only 4 pp more than a plain 1:1 (73%).</p>
-  <p data-l="pt">O arábica CEPEA vale cerca de 81% da ICE em reais. Se esse desconto é um percentual mais ou menos fixo, o físico anda cerca de R$ 0,80 para cada R$ 1 do futuro, então um hedge de 100% fica acima do necessário. Mas a curva é plana entre 0,6 e 1,0, e o ratio estimado em 2015–20 (0,55) deu 77% em 2021+, só 4 p.p. acima do 1:1 simples (73%).</p>
+  <h2 data-l="en">Why the optimal ratio is below 1</h2>
+  <h2 data-l="pt">Por que o ratio ótimo fica abaixo de 1</h2>
+  <p data-l="en">On the desk, physical coffee is priced as “NY plus a differential” in cents per pound and hedged 1:1 in volume. The regression gives 0.71 because the Brazilian discount to NY widened in reais when NY rose: it behaves more like a percentage (CEPEA ≈ 81% of ICE) than a fixed differential, so physical moved about R$0.7–0.8 for each R$1 of futures. The ratio is not stable (0.58 in 2015–20, 0.77 in 2021–26), and the one fitted on 2015–20 gave 76% on 2021+, the same as a plain 1:1.</p>
+  <p data-l="pt">Na mesa, o café físico é negociado como “NY mais diferencial” em centavos por libra, e o hedge é 1:1 em volume. A regressão dá 0,71 porque o desconto do café brasileiro contra NY abriu em reais quando NY subiu: ele se comporta mais como um percentual (CEPEA ≈ 81% da ICE) do que como um diferencial fixo, então o físico andou cerca de R$ 0,70 a 0,80 para cada R$ 1 do futuro. O ratio não é estável (0,58 em 2015–20, 0,77 em 2021–26), e o estimado em 2015–20 deu 76% em 2021+, o mesmo que o 1:1 simples.</p>
   <figure class="narrow">
     <img src="img/coffee_ratio_curve.png" alt="Coffee: variance reduction by hedge ratio" loading="lazy">
-    <figcaption><span data-l="en">Variance reduction by hedge ratio.</span><span data-l="pt">Redução de variância por hedge ratio.</span></figcaption>
+    <figcaption><span data-l="en">Variance reduction by hedge ratio: full sample and each period.</span><span data-l="pt">Redução de variância por hedge ratio: amostra toda e cada período.</span></figcaption>
   </figure>
 
   <h2 data-l="en">Basis: a fixed quality discount, and the 2021 frost</h2>
@@ -298,8 +303,8 @@
   </figure>
   <h2 data-l="en">Volume and positioning: the market absorbs the hedge easily</h2>
   <h2 data-l="pt">Volume e posicionamento: o mercado absorve o hedge com folga</h2>
-  <p data-l="en">35 ICE contracts are <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0.24%</strong> of a normal day's front-month volume (median <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">–</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Weekly changes in fund positioning move with price (correlation 0.62), but the level of positioning barely says anything about the next 13 weeks (0.08). It shows who is in the trade, not where price goes. Latest CFTC report (<span data-k="volume.coffee.cot_date" data-f="date">–</span>): funds net <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">–</span> of open interest.</p>
-  <p data-l="pt">35 contratos da ICE são <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0,24%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">–</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. A variação semanal da posição dos fundos anda junto com o preço (correlação de 0,62), mas o nível da posição quase não diz nada sobre as 13 semanas seguintes (0,08). Mostra quem está no trade, não para onde o preço vai. Último relatório da CFTC (<span data-k="volume.coffee.cot_date" data-f="date">–</span>): fundos com posição líquida <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">–</span> do open interest.</p>
+  <p data-l="en">35 ICE contracts are <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0.24%</strong> of a normal day's front-month volume (median <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">14,703</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Weekly changes in fund positioning move with price (correlation 0.62), but the level of positioning barely says anything about the next 13 weeks (0.08). It shows who is in the trade, not where price goes. Latest CFTC report (<span data-k="volume.coffee.cot_date" data-f="date">16 December 2026</span>): funds net <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">long 2%</span> of open interest.</p>
+  <p data-l="pt">35 contratos da ICE são <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0,24%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">14.703</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. A variação semanal da posição dos fundos anda junto com o preço (correlação de 0,62), mas o nível da posição quase não diz nada sobre as 13 semanas seguintes (0,08). Mostra quem está no trade, não para onde o preço vai. Último relatório da CFTC (<span data-k="volume.coffee.cot_date" data-f="date">16 de dezembro de 2026</span>): fundos com posição líquida <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">comprada em 2%</span> do open interest.</p>
   <figure>
     <img src="img/volume_coffee.png" alt="Coffee: front-month volume and open interest, and net positions by trader type" loading="lazy">
     <figcaption><span data-l="en">Top: front-month daily volume and open interest (CFTC). Bottom: net long as % of open interest, funds (red) vs producers and merchants (blue). Weekly, updated by the daily robot.</span><span data-l="pt">Em cima: volume diário do primeiro vencimento e open interest (CFTC). Embaixo: posição líquida em % do open interest, fundos (vermelho) vs produtores e tradings (azul). Semanal, atualizado pelo robô diário.</span></figcaption>
@@ -312,25 +317,25 @@
 <div class="panel" role="tabpanel" id="panel-soy" aria-labelledby="tab-soy" hidden>
 <section>
   <div class="tiles">
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT alone</span><span data-l="pt">Variância eliminada, só CBOT</span></p><div class="value">−1%</div><div class="sub"><span data-l="en">No reduction</span><span data-l="pt">Nenhuma redução</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT + dollar (1:1)</span><span data-l="pt">Variância eliminada, CBOT + dólar (1:1)</span></p><div class="value">33%</div><div class="sub"><span data-l="en">Two thirds of the risk stays</span><span data-l="pt">Dois terços do risco ficam</span></div></div>
-    <div class="tile"><p class="label"><span data-l="en">BRL price rise since 2015 from the dollar</span><span data-l="pt">Alta do preço em reais desde 2015 vinda do dólar</span></p><div class="value">76%</div><div class="sub"><span data-l="en">Coffee: 58%</span><span data-l="pt">Café: 58%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT alone</span><span data-l="pt">Variância eliminada, só CBOT</span></p><div class="value"><span data-l="en">None</span><span data-l="pt">Nenhuma</span></div><div class="sub"><span data-l="en">−4%: slightly worse than unhedged</span><span data-l="pt">−4%: um pouco pior que sem hedge</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Variance removed, CBOT + dollar (1:1)</span><span data-l="pt">Variância eliminada, CBOT + dólar (1:1)</span></p><div class="value">47%</div><div class="sub"><span data-l="en">2015–20: 56%, 2021–26: 27%</span><span data-l="pt">2015–20: 56%, 2021–26: 27%</span></div></div>
+    <div class="tile"><p class="label"><span data-l="en">Correlation of CBOT and the dollar, 90 days</span><span data-l="pt">Correlação entre CBOT e dólar, 90 dias</span></p><div class="value"><span data-l="en">−0.39</span><span data-l="pt">−0,39</span></div><div class="sub"><span data-l="en">The natural hedge that CBOT alone removes</span><span data-l="pt">O hedge natural que só a CBOT tira</span></div></div>
     <div class="tile"><p class="label"><span data-l="en">Paranaguá premium swing</span><span data-l="pt">Oscilação do prêmio de Paranaguá</span></p><div class="value"><span data-l="en">~11 pp</span><span data-l="pt">~11 p.p.</span></div><div class="sub"><span data-l="en">Harvest low to off-season high</span><span data-l="pt">Da mínima na colheita à máxima na entressafra</span></div></div>
   </div>
 
-  <h2 data-l="en">A CBOT hedge without the dollar does nothing</h2>
-  <h2 data-l="pt">Hedge na CBOT sem o dólar não reduz nada</h2>
-  <p data-l="en">The BRL price of soy is CBOT × Paranaguá premium × USD/BRL. Shorting 4 CBOT contracts against physical soy changed the variance of the 90-day result by −1%. Adding the dollar leg takes it to 33%. The rest is the Paranaguá premium, which has its own cycle: harvest, China demand, crop failures.</p>
-  <p data-l="pt">O preço da soja em reais é CBOT × prêmio de Paranaguá × dólar. Vender 4 contratos da CBOT contra a soja física mudou a variância do resultado de 90 dias em −1%. Com a perna de dólar, a redução vai a 33%. O resto é o prêmio de Paranaguá, que tem ciclo próprio: colheita, demanda chinesa, quebras de safra.</p>
+  <h2 data-l="en">A CBOT hedge without the dollar does not reduce risk</h2>
+  <h2 data-l="pt">Hedge na CBOT sem o dólar não reduz o risco</h2>
+  <p data-l="en">It is not that the dollar dominates: in variance CBOT is the bigger driver of the BRL soy price (86% vs 50% for the dollar). The point is that the two move in opposite directions (−0.39 over 90 days). When the real weakens, CBOT tends to fall, so physical soy in reais is already partly hedged. Shorting 441 CBOT contracts against a 1 million saca cargo removes the commodity risk and that cushion with it, leaving the dollar and the Paranaguá premium open: the variance of the 90-day result does not go down (−4%). Adding the dollar leg cuts it by 47%: 56% in 2015–20, only 27% in 2021–26, when the premium swung on its own (2022 crop failure, record 2023 crop, China demand).</p>
+  <p data-l="pt">Não é que o dólar domine: na variância, a CBOT é o fator maior do preço da soja em reais (86% contra 50% do dólar). O ponto é que os dois andam em direções opostas (−0,39 em 90 dias). Quando o real se desvaloriza, a CBOT tende a cair, então a soja física em reais já está parcialmente protegida. Vender 441 contratos da CBOT contra um navio de 1 milhão de sacas tira o risco da commodity e esse amortecedor junto, e deixa o dólar e o prêmio de Paranaguá abertos: a variância do resultado de 90 dias não cai (−4%). Com a perna de dólar, a redução vai a 47%: 56% em 2015–20 e só 27% em 2021–26, quando o prêmio oscilou por conta própria (quebra de 2022, safra recorde de 2023, demanda chinesa).</p>
   <figure>
     <img src="img/soy_pnl_timeseries.png" alt="Soy: 90-day result by start date, unhedged in blue and futures plus FX hedge in red" loading="lazy">
-    <figcaption><span data-l="en">90-day result on 10,000 sacas by start date. Blue: unhedged. Red: CBOT + dollar hedge.</span><span data-l="pt">Resultado de 90 dias em 10 mil sacas por data de início. Azul: sem hedge. Vermelho: hedge CBOT + dólar.</span></figcaption>
+    <figcaption><span data-l="en">90-day result on 1,000,000 sacas by start date, % of position value. Blue: unhedged. Red: CBOT + dollar hedge. Dotted line: 2021.</span><span data-l="pt">Resultado de 90 dias em 1 milhão de sacas por data de início, em % do valor da posição. Azul: sem hedge. Vermelho: hedge CBOT + dólar. Linha pontilhada: 2021.</span></figcaption>
   </figure>
 
   <h2 data-l="en">The optimal ratio is unstable</h2>
   <h2 data-l="pt">O ratio ótimo é instável</h2>
-  <p data-l="en">In sample the minimum-variance ratio is 0.69. Fitted on 2015–20 it came out at 1.02, and on 2021+ that ratio cut 20% of the variance, no better than the 21% of a plain 1:1 hedge.</p>
-  <p data-l="pt">Na amostra toda, o ratio de mínima variância é 0,69. Estimado em 2015–20, ele deu 1,02, e em 2021+ esse ratio cortou 20% da variância, sem ganho sobre os 21% do 1:1 simples.</p>
+  <p data-l="en">In sample the minimum-variance ratio is 0.81 (0.85 in 2015–20, 0.69 in 2021–26). Fitted on 2015–20 it came out at 0.96, and on 2021+ that ratio cut 28% of the variance, about the same as the 27% of a plain 1:1 hedge.</p>
+  <p data-l="pt">Na amostra toda, o ratio de mínima variância é 0,81 (0,85 em 2015–20, 0,69 em 2021–26). Estimado em 2015–20, ele deu 0,96, e em 2021+ esse ratio cortou 28% da variância, quase o mesmo que os 27% do 1:1 simples.</p>
   <figure class="narrow">
     <img src="img/soy_ratio_curve.png" alt="Soy: variance reduction by hedge ratio" loading="lazy">
     <figcaption><span data-l="en">Variance reduction by hedge ratio.</span><span data-l="pt">Redução de variância por hedge ratio.</span></figcaption>
@@ -350,8 +355,8 @@
   </figure>
   <h2 data-l="en">Volume and positioning: the market absorbs the hedge easily</h2>
   <h2 data-l="pt">Volume e posicionamento: o mercado absorve o hedge com folga</h2>
-  <p data-l="en">4 CBOT contracts are <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0.003%</strong> of a normal day's front-month volume (median <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">–</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Fund flows move with price (0.63) but do not predict the next 13 weeks (0.03). Latest CFTC report (<span data-k="volume.soy.cot_date" data-f="date">–</span>): funds net <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">–</span> of open interest.</p>
-  <p data-l="pt">4 contratos da CBOT são <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0,003%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">–</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. O fluxo dos fundos anda com o preço (0,63), mas não prevê as 13 semanas seguintes (0,03). Último relatório da CFTC (<span data-k="volume.soy.cot_date" data-f="date">–</span>): fundos com posição líquida <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">–</span> do open interest.</p>
+  <p data-l="en">441 CBOT contracts are <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0.36%</strong> of a normal day's front-month volume (median <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121,111</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Fund flows move with price (0.63) but do not predict the next 13 weeks (0.03). Latest CFTC report (<span data-k="volume.soy.cot_date" data-f="date">16 December 2026</span>): funds net <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">long 12%</span> of open interest.</p>
+  <p data-l="pt">441 contratos da CBOT são <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0,36%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121.111</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. O fluxo dos fundos anda com o preço (0,63), mas não prevê as 13 semanas seguintes (0,03). Último relatório da CFTC (<span data-k="volume.soy.cot_date" data-f="date">16 de dezembro de 2026</span>): fundos com posição líquida <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">comprada em 12%</span> do open interest.</p>
   <figure>
     <img src="img/volume_soy.png" alt="Soy: front-month volume and open interest, and net positions by trader type" loading="lazy">
     <figcaption><span data-l="en">Top: front-month daily volume and open interest (CFTC). Bottom: net long as % of open interest, funds (red) vs producers and merchants (blue). Weekly, updated by the daily robot.</span><span data-l="pt">Em cima: volume diário do primeiro vencimento e open interest (CFTC). Embaixo: posição líquida em % do open interest, fundos (vermelho) vs produtores e tradings (azul). Semanal, atualizado pelo robô diário.</span></figcaption>
@@ -366,20 +371,20 @@
   <p class="note" id="asof"><span data-l="en">Data through 18 December 2026.</span><span data-l="pt">Dados até 18 de dezembro de 2026.</span></p>
   <h2 data-l="en">What the market prices in, and how wide the next 90 days can swing</h2>
   <h2 data-l="pt">O que o mercado já precifica, e quanto os próximos 90 dias podem oscilar</h2>
-  <p data-l="en">This is not a price forecast. It shows two things as of today: the futures curve, which is the price a buyer can lock for each delivery month, and the range of 90-day results for 10,000 sacas bought today, unhedged and hedged. The page rebuilds itself every weekday from D-1 data: ICE/CBOT, PTAX from Banco Central and the CEPEA indicator.</p>
-  <p data-l="pt">Isto não é uma previsão de preço. Mostra duas coisas na data de hoje: a curva de futuros, que é o preço que um comprador consegue travar para cada mês de entrega, e a faixa de resultados em 90 dias para 10 mil sacas compradas hoje, com e sem hedge. A página se atualiza sozinha todo dia útil com dados de D-1: ICE/CBOT, PTAX do Banco Central e indicador CEPEA.</p>
+  <p data-l="en">This is not a price forecast. It shows two things as of today: the futures curve, which is the price a buyer can lock for each delivery month, and the range of 90-day results for the same positions bought today (10,000 sacas of coffee, 1,000,000 of soy), unhedged and hedged. The page rebuilds itself every weekday from D-1 data: ICE/CBOT, PTAX from Banco Central and the CEPEA indicator.</p>
+  <p data-l="pt">Isto não é uma previsão de preço. Mostra duas coisas na data de hoje: a curva de futuros, que é o preço que um comprador consegue travar para cada mês de entrega, e a faixa de resultados em 90 dias para as mesmas posições compradas hoje (10 mil sacas de café, 1 milhão de soja), com e sem hedge. A página se atualiza sozinha todo dia útil com dados de D-1: ICE/CBOT, PTAX do Banco Central e indicador CEPEA.</p>
   <table>
-    <thead><tr><th><span data-l="en">10,000 sacas bought today, next 90 days</span><span data-l="pt">10 mil sacas compradas hoje, próximos 90 dias</span></th><th class="n"><span data-l="en">Coffee</span><span data-l="pt">Café</span></th><th class="n"><span data-l="en">Soy</span><span data-l="pt">Soja</span></th></tr></thead>
+    <thead><tr><th><span data-l="en">Bought today (coffee 10,000 sacas, soy 1,000,000), next 90 days</span><span data-l="pt">Compra hoje (café 10 mil sacas, soja 1 milhão), próximos 90 dias</span></th><th class="n"><span data-l="en">Coffee</span><span data-l="pt">Café</span></th><th class="n"><span data-l="en">Soy</span><span data-l="pt">Soja</span></th></tr></thead>
     <tbody>
-      <tr><td><span data-l="en">Physical price today (CEPEA, BRL/saca)</span><span data-l="pt">Preço físico hoje (CEPEA, R$/saca)</span></td><td class="n" data-k="forward.coffee.spot_brl_bag" data-f="brl">–</td><td class="n" data-k="forward.soy.spot_brl_bag" data-f="brl">–</td></tr>
-      <tr><td><span data-l="en">Futures today (ICE/CBOT front month, BRL/saca)</span><span data-l="pt">Futuro hoje (1º vencimento ICE/CBOT, R$/saca)</span></td><td class="n" data-k="forward.coffee.fut_brl_bag" data-f="brl">–</td><td class="n" data-k="forward.soy.fut_brl_bag" data-f="brl">–</td></tr>
-      <tr><td><span data-l="en">5% worst case, unhedged</span><span data-l="pt">5% piores casos, sem hedge</span></td><td class="n" data-k="forward.coffee.risk90.unhedged.p5_brl" data-f="mn">–</td><td class="n" data-k="forward.soy.risk90.unhedged.p5_brl" data-f="mn">–</td></tr>
-      <tr><td><span data-l="en">5% worst case, exchange only (dollar open)</span><span data-l="pt">5% piores casos, só bolsa (dólar aberto)</span></td><td class="n" data-k="forward.coffee.risk90.hedge_futures.p5_brl" data-f="mn">–</td><td class="n" data-k="forward.soy.risk90.hedge_futures.p5_brl" data-f="mn">–</td></tr>
-      <tr><td><span data-l="en">5% worst case, exchange + dollar</span><span data-l="pt">5% piores casos, bolsa + dólar</span></td><td class="n" data-k="forward.coffee.risk90.hedge_fut_fx.p5_brl" data-f="mn">–</td><td class="n" data-k="forward.soy.risk90.hedge_fut_fx.p5_brl" data-f="mn">–</td></tr>
-      <tr><td><span data-l="en">Variance removed, exchange + dollar</span><span data-l="pt">Variância eliminada, bolsa + dólar</span></td><td class="n" data-k="forward.coffee.risk90.hedge_fut_fx.variance_reduction" data-f="pct">–</td><td class="n" data-k="forward.soy.risk90.hedge_fut_fx.variance_reduction" data-f="pct">–</td></tr>
-      <tr><td><span data-l="en">Volatility today (BRL futures, annualised)</span><span data-l="pt">Volatilidade hoje (futuro em R$, anualizada)</span></td><td class="n" data-k="forward.coffee.vol_brl_now_ann" data-f="pct">–</td><td class="n" data-k="forward.soy.vol_brl_now_ann" data-f="pct">–</td></tr>
-      <tr><td><span data-l="en">Long-run volatility since 2015</span><span data-l="pt">Volatilidade média desde 2015</span></td><td class="n" data-k="forward.coffee.vol_brl_longrun_ann" data-f="pct">–</td><td class="n" data-k="forward.soy.vol_brl_longrun_ann" data-f="pct">–</td></tr>
-      <tr><td><span data-l="en">Futures 12 months out, 90% range (BRL/saca)</span><span data-l="pt">Futuro daqui a 12 meses, faixa de 90% (R$/saca)</span></td><td class="n"><span data-k="forward.coffee.fan_12m.p5" data-f="brl0">–</span> – <span data-k="forward.coffee.fan_12m.p95" data-f="brl0">–</span></td><td class="n"><span data-k="forward.soy.fan_12m.p5" data-f="brl0">–</span> – <span data-k="forward.soy.fan_12m.p95" data-f="brl0">–</span></td></tr>
+      <tr><td><span data-l="en">Physical price today (CEPEA, BRL/saca)</span><span data-l="pt">Preço físico hoje (CEPEA, R$/saca)</span></td><td class="n" data-k="forward.coffee.spot_brl_bag" data-f="brl">R$1,690.16</td><td class="n" data-k="forward.soy.spot_brl_bag" data-f="brl">R$165.59</td></tr>
+      <tr><td><span data-l="en">Futures today (ICE/CBOT front month, BRL/saca)</span><span data-l="pt">Futuro hoje (1º vencimento ICE/CBOT, R$/saca)</span></td><td class="n" data-k="forward.coffee.fut_brl_bag" data-f="brl">R$2,098.74</td><td class="n" data-k="forward.soy.fut_brl_bag" data-f="brl">R$158.93</td></tr>
+      <tr><td><span data-l="en">5% worst case, unhedged</span><span data-l="pt">5% piores casos, sem hedge</span></td><td class="n" data-k="forward.coffee.risk90.unhedged.p5_brl" data-f="mn">−R$4.1 mn</td><td class="n" data-k="forward.soy.risk90.unhedged.p5_brl" data-f="mn">−R$29.5 mn</td></tr>
+      <tr><td><span data-l="en">5% worst case, exchange only (dollar open)</span><span data-l="pt">5% piores casos, só bolsa (dólar aberto)</span></td><td class="n" data-k="forward.coffee.risk90.hedge_futures.p5_brl" data-f="mn">−R$4.0 mn</td><td class="n" data-k="forward.soy.risk90.hedge_futures.p5_brl" data-f="mn">−R$31.8 mn</td></tr>
+      <tr><td><span data-l="en">5% worst case, exchange + dollar</span><span data-l="pt">5% piores casos, bolsa + dólar</span></td><td class="n" data-k="forward.coffee.risk90.hedge_fut_fx.p5_brl" data-f="mn">−R$3.2 mn</td><td class="n" data-k="forward.soy.risk90.hedge_fut_fx.p5_brl" data-f="mn">−R$26.7 mn</td></tr>
+      <tr><td><span data-l="en">Variance removed, exchange + dollar</span><span data-l="pt">Variância eliminada, bolsa + dólar</span></td><td class="n" data-k="forward.coffee.risk90.hedge_fut_fx.variance_reduction" data-f="pct">62%</td><td class="n" data-k="forward.soy.risk90.hedge_fut_fx.variance_reduction" data-f="pct">50%</td></tr>
+      <tr><td><span data-l="en">Volatility today (BRL futures, annualised)</span><span data-l="pt">Volatilidade hoje (futuro em R$, anualizada)</span></td><td class="n" data-k="forward.coffee.vol_brl_now_ann" data-f="pct">35%</td><td class="n" data-k="forward.soy.vol_brl_now_ann" data-f="pct">23%</td></tr>
+      <tr><td><span data-l="en">Long-run volatility since 2015</span><span data-l="pt">Volatilidade média desde 2015</span></td><td class="n" data-k="forward.coffee.vol_brl_longrun_ann" data-f="pct">34%</td><td class="n" data-k="forward.soy.vol_brl_longrun_ann" data-f="pct">21%</td></tr>
+      <tr><td><span data-l="en">Futures 12 months out, 90% range (BRL/saca)</span><span data-l="pt">Futuro daqui a 12 meses, faixa de 90% (R$/saca)</span></td><td class="n"><span data-k="forward.coffee.fan_12m.p5" data-f="brl0">R$1,178</span> – <span data-k="forward.coffee.fan_12m.p95" data-f="brl0">R$3,703</span></td><td class="n"><span data-k="forward.soy.fan_12m.p5" data-f="brl0">R$108</span> – <span data-k="forward.soy.fan_12m.p95" data-f="brl0">R$233</span></td></tr>
     </tbody>
   </table>
 
@@ -420,6 +425,8 @@
   <span data-l="en">Data: physical prices, Source: CEPEA/ESALQ-USP. Futures: Yahoo Finance (ICE KC=F, CBOT ZS=F). FX: PTAX, Banco Central do Brasil (SGS 1). <span class="asof-foot">Data through 18 December 2026.</span> Updated automatically every weekday. Code and full analysis:</span>
   <span data-l="pt">Dados: preços físicos, Fonte: CEPEA/ESALQ-USP. Futuros: Yahoo Finance (ICE KC=F, CBOT ZS=F). Câmbio: PTAX, Banco Central do Brasil (SGS 1). <span class="asof-foot">Dados até 18 de dezembro de 2026.</span> Atualizado automaticamente todo dia útil. Código e análise completa:</span>
   <a href="https://github.com/gabriel-chineli/commodity-hedge-brazil">github.com/gabriel-chineli/commodity-hedge-brazil</a>.
+  <p data-l="en">Historical simulation for study. Not investment advice or a ready-to-use hedging strategy: it leaves out carry, transaction costs, margin and execution.</p>
+  <p data-l="pt">Simulação histórica feita para estudo. Não é recomendação de investimento nem estratégia de hedge pronta: deixa de fora carrego, custos de transação, margem e execução.</p>
 </footer>
 
 <script>
