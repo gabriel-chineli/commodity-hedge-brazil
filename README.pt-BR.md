@@ -128,10 +128,13 @@ A [página](https://gabriel-chineli.github.io/commodity-hedge-brazil/#risk) se r
 
 **Fontes do robô.** Futuros pelo chart API do Yahoo, PTAX pelo SGS do Banco Central (oficial), CEPEA D-1 pelo widget público do próprio CEPEA, que funciona mesmo com o site bloqueando o download automático do histórico. O histórico do CEPEA nunca entra no repositório: vai uma vez como secret do repositório e depois fica no cache privado do Actions, crescendo um valor por dia. O mesmo cache guarda o arquivo de todos os contratos listados da ICE KC / CBOT ZS (`src/listed_store.py`): cada execução junta o histórico diário completo que o Yahoo ainda serve para cada vencimento listado, então os preços de um contrato ficam salvos depois que ele vence e some do Yahoo. Nada é commitado diariamente; a página é publicada como artefato do Pages.
 
+**Persistência, integridade e status dos dados.** O cache do Actions pode ser apagado (7 dias sem uso, limite de 10 GB), e o arquivo de contratos listados não pode ser baixado de novo depois que um contrato vence. Por isso cada execução também copia `data/raw/` para um repositório **privado** de backup (`src/persist.py`): restaurado e combinado linha a linha antes da atualização, salvo depois, com um commit por dia e uma tag `snapshot-AAAA-MM` por mês. Os arquivos são combinados por união, então um cache perdido nunca encolhe o backup. Depois da atualização, `src/integrity.py` confere cada série: valores ausentes, datas duplicadas ou em fim de semana, buracos no calendário, preços não positivos, variações de um dia grandes demais para serem reais, mudanças de escala e saltos grandes na rolagem; um erro marca a execução como falha. A página mostra, por fonte, a data mais recente e se ela está em dia, atrasada ou com falha (nesse caso mantém o último dado bom e avisa), além da última atualização completa, a partir de um log de execuções guardado junto com os dados. A barra intradiária ao vivo do Yahoo e as barras de domingo à noite são descartadas no download, então todo preço é de fechamento.
+
 **Configuração única (dono do repositório):**
 1. Settings → Pages → Source: **GitHub Actions**.
 2. Com os dois `.xls` do CEPEA em `data/raw/`, rode `python -m src.cepea_live --seed-out` e salve a saída como secret `CEPEA_SEED` (Settings → Secrets and variables → Actions). Sem ele, a página continua atualizando futuros, PTAX e a curva, mas pula as partes que dependem do CEPEA.
-3. Actions → daily-update → Run workflow, uma vez.
+3. Backup privado: crie um repositório **privado** (por exemplo `commodity-hedge-data`) com um primeiro commit, um token fine-grained com Contents read/write só nesse repositório, e adicione a variável `DATA_REPO` = `dono/nome` e o secret `DATA_REPO_TOKEN` (Settings → Secrets and variables → Actions). Sem eles a execução avisa e o arquivo fica só no cache.
+4. Actions → daily-update → Run workflow, uma vez.
 
 Localmente: `python update.py` roda o pipeline inteiro.
 
@@ -153,7 +156,10 @@ commodity-hedge-brazil/
 │   ├── volume.py     posicionamento COT da CFTC, liquidez vs tamanho do hedge
 │   ├── forward.py    curva de futuros, risco 90 dias à frente, faixa de 24 meses
 │   ├── listed_store.py  arquivo diário de todos os contratos futuros listados
-│   └── cepea_live.py CEPEA D-1 pelo widget oficial + histórico local
+│   ├── cepea_live.py CEPEA D-1 pelo widget oficial + histórico local
+│   ├── integrity.py  checagens dos dados (buracos, duplicidades, escala, saltos, rolagens)
+│   └── persist.py    backup de data/raw/ em um repositório privado
+├── tests/            testes unitários (pytest): unidades, contratos, nocional, resultado por perna, dados
 ├── notebooks/
 │   └── analysis.ipynb
 ├── outputs/          gráficos, tabelas e notas dos achados
@@ -180,7 +186,7 @@ python -m src.volume              # COT da CFTC + liquidez (baixa o COT)
 pip install notebook && jupyter notebook notebooks/analysis.ipynb
 ```
 
-Rode os comandos a partir da raiz do repositório.
+Rode os comandos a partir da raiz do repositório. Testes: `pip install pytest && python -m pytest` (o workflow também roda a cada push e pull request).
 
 ## Dados
 

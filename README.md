@@ -128,10 +128,13 @@ The [web page](https://gabriel-chineli.github.io/commodity-hedge-brazil/#risk) r
 
 **Data sources in the robot.** Futures from the Yahoo chart API, PTAX from Banco Central SGS (official), CEPEA D-1 from CEPEA's own public widget, which works even though the site blocks scripted downloads of the full history. The CEPEA history never enters the repo: it travels once as a repository secret and then lives in the private Actions cache, growing by one value a day. The same cache keeps the archive of every listed ICE KC / CBOT ZS contract (`src/listed_store.py`): each run merges the full daily history Yahoo still serves for each listed month, so a contract's prices survive after it expires and Yahoo drops it. Nothing is committed daily; the page is deployed as a Pages artifact.
 
+**Data persistence, integrity and status.** The Actions cache can be evicted (7 days unused, 10 GB cap), and the listed-contract archive cannot be downloaded again once a contract expires. So each run also copies `data/raw/` to a **private** backup repository (`src/persist.py`): restored and merged row by row before the update, saved after it, one commit a day and a `snapshot-YYYY-MM` tag a month. Archives are merged as a union, so a lost cache can never shrink the backup. After the refresh, `src/integrity.py` checks every series for missing values, duplicated or weekend dates, calendar holes, non-positive prices, one-day moves too big to be real, changes of scale and large roll gaps; an error fails the run. The page shows, per source, the latest date and whether it is current, behind or failed (in which case it keeps the last good data and says so), plus the last complete update, from a run log kept with the data. Yahoo's live intraday bar and Sunday-evening bars are dropped at download, so every price is a settle.
+
 **One-time setup (repo owner):**
 1. Settings → Pages → Source: **GitHub Actions**.
 2. With the two CEPEA `.xls` files in `data/raw/`, run `python -m src.cepea_live --seed-out` and save the output as the repository secret `CEPEA_SEED` (Settings → Secrets and variables → Actions). Without it, the page still updates futures, PTAX and the curve, but skips the CEPEA-based parts.
-3. Actions → daily-update → Run workflow, once.
+3. Private backup: create a **private** repository (e.g. `commodity-hedge-data`) with a first commit, a fine-grained token with Contents read/write on that repository only, then add the repository variable `DATA_REPO` = `owner/name` and the secret `DATA_REPO_TOKEN` (Settings → Secrets and variables → Actions). Without them the run warns and the archive lives only in the cache.
+4. Actions → daily-update → Run workflow, once.
 
 Locally: `python update.py` runs the whole pipeline.
 
@@ -153,7 +156,10 @@ commodity-hedge-brazil/
 │   ├── volume.py     CFTC COT positioning, liquidity vs hedge size
 │   ├── forward.py    futures curve, forward 90-day risk, 24-month band
 │   ├── listed_store.py  daily archive of every listed futures contract
-│   └── cepea_live.py CEPEA D-1 from the official widget + history store
+│   ├── cepea_live.py CEPEA D-1 from the official widget + history store
+│   ├── integrity.py  data checks (gaps, duplicates, scale, jumps, rolls)
+│   └── persist.py    backup of data/raw/ to a private repository
+├── tests/            unit tests (pytest): units, contracts, notional, P&L by leg, data checks
 ├── notebooks/
 │   └── analysis.ipynb
 ├── outputs/          charts, tables and findings notes
@@ -180,7 +186,7 @@ python -m src.volume              # CFTC COT + liquidity (downloads COT)
 pip install notebook && jupyter notebook notebooks/analysis.ipynb
 ```
 
-Run commands from the repository root.
+Run commands from the repository root. Tests: `pip install pytest && python -m pytest` (also run by the workflow on every push and pull request).
 
 ## Data
 

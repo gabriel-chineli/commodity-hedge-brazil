@@ -1,7 +1,8 @@
 # Daily refresh: pulls D-1 data (ICE/CBOT via Yahoo, PTAX via Banco Central, CEPEA via its
 # public widget), reruns every part of the analysis and publishes docs/ to GitHub Pages.
-# Nothing is committed: raw data lives only in the Actions cache (private), the page is
-# deployed as a Pages artifact. One-time setup: see README, "Daily update".
+# Nothing is committed here: raw data lives in the Actions cache AND, when configured, in a
+# private backup repository (the cache alone can be evicted). The page is deployed as a Pages
+# artifact. One-time setup: see README, "Daily update".
 name: daily-update
 
 on:
@@ -22,6 +23,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,6 +50,8 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Older cache entries (before data-store- existed): restored first, then overwritten
+      # by the newer full data/raw/ entry when there is one.
       - name: Restore CEPEA history (private cache)
         uses: actions/cache/restore@v4
         with:
@@ -51,6 +66,28 @@ jobs:
           key: listed-store-${{ github.run_id }}
           restore-keys: listed-store-
 
+      - name: Restore all raw data (private cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw/
+          key: data-store-${{ github.run_id }}
+          restore-keys: data-store-
+
+      # Private backup repository: survives cache eviction. Needs repository variable DATA_REPO
+      # (e.g. gabriel-chineli/commodity-hedge-data, a PRIVATE repo) and secret DATA_REPO_TOKEN
+      # (fine-grained token, Contents read/write on that repo only). Skipped when not set.
+      - name: Restore from private backup repository
+        env:
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          if [ -z "$DATA_REPO" ] || [ -z "$TOKEN" ]; then
+            echo "::warning::No private backup configured (DATA_REPO / DATA_REPO_TOKEN): the listed-contract archive lives only in the Actions cache."
+            exit 0
+          fi
+          git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${DATA_REPO}.git" backup
+          python -m src.persist restore backup
+
       - name: Seed CEPEA history from secret (no-op if the secret is not set)
         env:
           CEPEA_SEED: ${{ secrets.CEPEA_SEED }}
@@ -63,19 +100,32 @@ jobs:
           echo "### Daily update" >> "$GITHUB_STEP_SUMMARY"
           python -c "import json;d=json.load(open('docs/data/latest.json'));print('\`\`\`json');print(json.dumps({'as_of':d['as_of'],'steps':d['steps']},indent=1));print('\`\`\`')" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Save CEPEA history
+      - name: Save all raw data (private cache)
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: data/raw/cepea_*_store.csv
-          key: cepea-store-${{ github.run_id }}
+          path: data/raw/
+          key: data-store-${{ github.run_id }}
 
-      - name: Save listed-contract archive
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: data/raw/listed_*.csv
-          key: listed-store-${{ github.run_id }}
+      - name: Save to private backup repository (daily commit, monthly tag)
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          if [ ! -d backup/.git ]; then echo "No private backup configured: skipped."; exit 0; fi
+          python -m src.persist save backup
+          cd backup
+          git config user.name "daily-update"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Backup unchanged."; exit 0; fi
+          git commit --quiet -m "data $(date -u +%F)"
+          git push --quiet origin HEAD
+          tag="snapshot-$(date -u +%Y-%m)"
+          if ! git ls-remote --exit-code --tags origin "$tag" >/dev/null; then
+            git tag "$tag" && git push --quiet origin "$tag"
+          fi
 
       - uses: actions/upload-pages-artifact@v3
         with:
