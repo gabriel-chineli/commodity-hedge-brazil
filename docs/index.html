@@ -86,6 +86,8 @@
   .callout { border-left: 3px solid var(--red); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; max-width: 760px; }
   ol.lim li { margin: 8px 0; max-width: 760px; }
   .note { font-size: 13px; color: var(--text2); }
+  .datanote { font-size: 14px; color: var(--text2); max-width: 760px; margin: 18px 0 0; }
+  #data { scroll-margin-top: 72px; }
   dl.gloss { max-width: 760px; display: grid; grid-template-columns: 210px 1fr; gap: 10px 18px; font-size: 15px; }
   dl.gloss dt { font-weight: 600; }
   dl.gloss dd { margin: 0; color: var(--text2); }
@@ -204,8 +206,8 @@
     </div>
   </div>
 
-  <p class="callout" data-l="en"><strong>Read this first: the futures data is the weak point.</strong> Free sources only keep listed contracts, so the hedge runs on Yahoo's continuous front month, roll-adjusted here. On 37% of coffee days and 25% of soy days that series is the price of an expiring contract almost nobody trades, the roll estimate was 1.4 pp off on the one coffee roll that can be checked, and in July–September the soy front month is old crop. The daily robot now archives every listed contract, so in about a year there will be a clean contract-by-contract series. Treat the numbers as estimates with a few points of error.</p>
-  <p class="callout" data-l="pt"><strong>Leia antes: os dados de futuros são o ponto fraco.</strong> Fontes gratuitas só guardam contratos listados, então o hedge roda na série contínua do primeiro vencimento do Yahoo, com ajuste de rolagem feito aqui. Em 37% dos dias do café e 25% da soja essa série é o preço de um contrato vencendo que quase ninguém negocia, o ajuste errou 1,4 p.p. na única rolagem do café que dá para conferir, e de julho a setembro o primeiro vencimento da soja é de safra velha. O robô diário agora arquiva todos os contratos listados, então em cerca de um ano vai existir uma série limpa, contrato a contrato. Trate os números como estimativas com alguns pontos de erro.</p>
+  <p class="datanote" data-l="en"><strong>About the data:</strong> futures come from a free continuous series, with my own roll adjustment. Read the numbers as estimates, with a few points of margin. Details in the <a href="#data">Appendix</a>.</p>
+  <p class="datanote" data-l="pt"><strong>Sobre os dados:</strong> os futuros vêm de uma série contínua gratuita, com ajuste de rolagem próprio. Leia os números como estimativas, com alguns pontos de margem. Detalhes no <a href="#data">Apêndice</a>.</p>
 
   <h2 data-l="en">Same hedge, very different result</h2>
   <h2 data-l="pt">Mesmo hedge, resultados muito diferentes</h2>
@@ -314,13 +316,13 @@
   <p data-l="en">Coffee: US cents/lb × 1.32277 × PTAX = BRL/saca. Soy: US cents/bu × 0.0220462 × PTAX. Basis = CEPEA spot − converted futures. For each start date, buy at CEPEA spot and sell 90 days later; the hedge shorts whole futures contracts (and, in the FX version, the USD notional of those contracts) and buys back at exit. Each result is divided by the position value at the start. h* is the OLS slope of Δspot on Δfutures, both in % of the starting spot price.</p>
   <p data-l="pt">Café: centavos de dólar/lb × 1,32277 × PTAX = R$/saca. Soja: centavos de dólar/bushel × 0,0220462 × PTAX. Diferencial = preço CEPEA − futuro convertido. Para cada data de início, compra pelo preço CEPEA e vende 90 dias depois; o hedge vende contratos futuros inteiros (e, na versão com câmbio, o nocional em dólar desses contratos) e recompra na saída. Cada resultado é dividido pelo valor da posição no início. O h* é a inclinação da regressão de Δfísico contra Δfuturo, os dois em % do preço físico inicial.</p>
   <ol class="lim" data-l="en">
-    <li><strong>Roll adjustment (v2).</strong> Yahoo splices front contracts with no adjustment. v2 detects each contract switch and removes the calendar spread from the hedge P&amp;L (coffee 75% → 69%, soy 46% → 47% vs the raw series). See the data warning at the top.</li>
+    <li><strong>Roll adjustment (v2).</strong> Yahoo splices front contracts with no adjustment. v2 detects each contract switch and removes the calendar spread from the hedge P&amp;L (coffee 75% → 69%, soy 46% → 47% vs the raw series). See <a href="#data">Appendix C</a>.</li>
     <li><strong>Carry and costs.</strong> The risk numbers use spot PTAX for the dollar leg; carry (CDI financing, forward points) and margin calls are shown separately above. Initial margin, brokerage, exchange fees and bid-ask are not included: no free history.</li>
     <li><strong>Overlapping windows.</strong> ~2,850 start dates but only ~45 independent 90-day periods per commodity. Treat percentages as point estimates.</li>
     <li><strong>Timing mismatch.</strong> CEPEA, ICE/CBOT settle and PTAX (~13h Brasília) are not simultaneous.</li>
   </ol>
   <ol class="lim" data-l="pt">
-    <li><strong>Ajuste de rolagem (v2).</strong> O Yahoo emenda os vencimentos sem ajuste. A v2 detecta cada troca de contrato e tira o spread entre vencimentos do resultado do hedge (café 75% → 69%, soja 46% → 47% contra a série bruta). Ver o aviso sobre os dados no topo.</li>
+    <li><strong>Ajuste de rolagem (v2).</strong> O Yahoo emenda os vencimentos sem ajuste. A v2 detecta cada troca de contrato e tira o spread entre vencimentos do resultado do hedge (café 75% → 69%, soja 46% → 47% contra a série bruta). Ver o <a href="#data">Apêndice C</a>.</li>
     <li><strong>Carrego e custos.</strong> Os números de risco usam a PTAX à vista na perna de dólar; carrego (financiamento ao CDI, pontos a termo) e chamadas de margem aparecem à parte, acima. Margem inicial, corretagem, emolumentos e bid-ask não entram: não há histórico gratuito.</li>
     <li><strong>Janelas sobrepostas.</strong> São ~2.850 datas de início, mas só ~45 períodos de 90 dias independentes por commodity. Os percentuais são estimativas pontuais.</li>
     <li><strong>Descasamento de horário.</strong> CEPEA, fechamento da ICE/CBOT e PTAX (~13h de Brasília) não são simultâneos.</li>
@@ -472,8 +474,8 @@
 <!-- ===================== APPENDIX: scenarios (rebuilt daily by update.py) and positioning ===================== -->
 <div class="panel" role="tabpanel" id="panel-appendix" aria-labelledby="tab-appendix" hidden>
 <section>
-  <p class="callout sim" data-l="en"><strong>Simulated, not observed.</strong> Everything else on this page is what happened to the trade between 2015 and 2026. The first part of this appendix is a model: today's prices run through past 90-day moves, rescaled to today's volatility. It is a range of scenarios, not a forecast and not a track record. The second part is market positioning from the CFTC, for context.</p>
-  <p class="callout sim" data-l="pt"><strong>Simulado, não observado.</strong> O resto da página mostra o que aconteceu com a operação entre 2015 e 2026. A primeira parte deste apêndice é um modelo: os preços de hoje passam pelos movimentos de 90 dias do passado, reescalados para a volatilidade de hoje. É uma faixa de cenários, não uma previsão nem um histórico. A segunda parte é o posicionamento do mercado na CFTC, como contexto.</p>
+  <p class="callout sim" data-l="en"><strong>Simulated, not observed.</strong> Everything else on this page is what happened to the trade between 2015 and 2026. The first part of this appendix is a model: today's prices run through past 90-day moves, rescaled to today's volatility. It is a range of scenarios, not a forecast and not a track record. The second part is market positioning from the CFTC, for context. The third covers the futures data behind the historical results.</p>
+  <p class="callout sim" data-l="pt"><strong>Simulado, não observado.</strong> O resto da página mostra o que aconteceu com a operação entre 2015 e 2026. A primeira parte deste apêndice é um modelo: os preços de hoje passam pelos movimentos de 90 dias do passado, reescalados para a volatilidade de hoje. É uma faixa de cenários, não uma previsão nem um histórico. A segunda parte é o posicionamento do mercado na CFTC, como contexto. A terceira trata dos dados de futuros por trás dos resultados históricos.</p>
   <p class="note" id="asof"><span data-l="en">Data through 18 December 2026.</span><span data-l="pt">Dados até 18 de dezembro de 2026.</span></p>
   <h2 data-l="en">A. Scenarios: what the market prices in, and how wide the next 90 days can swing</h2>
   <h2 data-l="pt">A. Cenários: o que o mercado já precifica, e quanto os próximos 90 dias podem oscilar</h2>
@@ -497,11 +499,11 @@
   <h2 data-l="en">Futures curve and 24-month range</h2>
   <h2 data-l="pt">Curva de futuros e faixa de 24 meses</h2>
   <figure>
-    <img src="img/forward_coffee_outlook.png" alt="Coffee: BRL price history, today's futures curve and a 24-month risk band" loading="lazy">
+    <img src="img/forward_coffee_outlook.png" width="1484" height="675" alt="Coffee: BRL price history, today's futures curve and a 24-month risk band" loading="lazy">
     <figcaption><span data-l="en">Coffee: ICE in BRL (grey), today's futures curve at spot PTAX (red) and the 50% / 90% range of simulated paths (blue).</span><span data-l="pt">Café: ICE em reais (cinza), curva de futuros de hoje no PTAX à vista (vermelho) e faixas de 50% / 90% dos caminhos simulados (azul).</span></figcaption>
   </figure>
   <figure>
-    <img src="img/forward_soy_outlook.png" alt="Soy: BRL price history, today's futures curve and a 24-month risk band" loading="lazy">
+    <img src="img/forward_soy_outlook.png" width="1484" height="675" alt="Soy: BRL price history, today's futures curve and a 24-month risk band" loading="lazy">
     <figcaption><span data-l="en">Soy: CBOT in BRL (grey), today's futures curve (red) and the simulated range (blue).</span><span data-l="pt">Soja: CBOT em reais (cinza), curva de futuros de hoje (vermelho) e faixa simulada (azul).</span></figcaption>
   </figure>
 
@@ -509,11 +511,11 @@
   <h2 data-l="pt">Resultado em 90 dias de uma compra feita hoje</h2>
   <div class="two">
     <figure>
-      <img src="img/forward_coffee_pnl.png" alt="Coffee: distribution of the 90-day result, unhedged vs hedged" loading="lazy">
+      <img src="img/forward_coffee_pnl.png" width="1482" height="615" alt="Coffee: distribution of the 90-day result, unhedged vs hedged" loading="lazy">
       <figcaption><span data-l="en">Coffee. Blue: unhedged. Red: ICE + dollar. Dashed: 5% worst case.</span><span data-l="pt">Café. Azul: sem hedge. Vermelho: ICE + dólar. Tracejado: 5% piores casos.</span></figcaption>
     </figure>
     <figure>
-      <img src="img/forward_soy_pnl.png" alt="Soy: distribution of the 90-day result, unhedged vs hedged" loading="lazy">
+      <img src="img/forward_soy_pnl.png" width="1485" height="615" alt="Soy: distribution of the 90-day result, unhedged vs hedged" loading="lazy">
       <figcaption><span data-l="en">Soy. The hedge trims the tails; the Paranaguá premium is what is left.</span><span data-l="pt">Soja. O hedge corta as caudas; o que sobra é o prêmio de Paranaguá.</span></figcaption>
     </figure>
   </div>
@@ -529,7 +531,7 @@
   <p data-l="en">35 ICE contracts are <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0.24%</strong> of a normal day's front-month volume (median <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">14,703</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Weekly changes in fund positioning move with price (correlation 0.62), but the level of positioning barely says anything about the next 13 weeks (0.08). It shows who is in the trade, not where price goes. Latest CFTC report (<span data-k="volume.coffee.cot_date" data-f="date">16 December 2026</span>): funds net <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">long 2%</span> of open interest.</p>
   <p data-l="pt">35 contratos da ICE são <strong data-k="volume.coffee.hedge_pct_of_daily_volume" data-f="pct2">0,24%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.coffee.front_month_median_daily_volume" data-f="int">14.703</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. A variação semanal da posição dos fundos anda junto com o preço (correlação de 0,62), mas o nível da posição quase não diz nada sobre as 13 semanas seguintes (0,08). Mostra quem está no trade, não para onde o preço vai. Último relatório da CFTC (<span data-k="volume.coffee.cot_date" data-f="date">16 de dezembro de 2026</span>): fundos com posição líquida <span data-k="volume.coffee.mm_net_pct_oi" data-f="signed">comprada em 2%</span> do open interest.</p>
   <figure>
-    <img src="img/volume_coffee.png" alt="Coffee: front-month volume and open interest, and net positions by trader type" loading="lazy">
+    <img src="img/volume_coffee.png" width="1583" height="1168" alt="Coffee: front-month volume and open interest, and net positions by trader type" loading="lazy">
     <figcaption><span data-l="en">Top: front-month daily volume and open interest (CFTC). Bottom: net long as % of open interest, funds (red) vs producers and merchants (blue). Weekly, updated by the daily robot.</span><span data-l="pt">Em cima: volume diário do primeiro vencimento e open interest (CFTC). Embaixo: posição líquida em % do open interest, fundos (vermelho) vs produtores e tradings (azul). Semanal, atualizado pelo robô diário.</span></figcaption>
   </figure>
   <h3 data-l="en">Soy</h3>
@@ -537,10 +539,16 @@
   <p data-l="en">441 CBOT contracts are <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0.36%</strong> of a normal day's front-month volume (median <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121,602</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Fund flows move with price (0.63) but do not predict the next 13 weeks (0.03). Latest CFTC report (<span data-k="volume.soy.cot_date" data-f="date">16 December 2026</span>): funds net <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">long 12%</span> of open interest.</p>
   <p data-l="pt">441 contratos da CBOT são <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0,36%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121.602</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. O fluxo dos fundos anda com o preço (0,63), mas não prevê as 13 semanas seguintes (0,03). Último relatório da CFTC (<span data-k="volume.soy.cot_date" data-f="date">16 de dezembro de 2026</span>): fundos com posição líquida <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">comprada em 12%</span> do open interest.</p>
   <figure>
-    <img src="img/volume_soy.png" alt="Soy: front-month volume and open interest, and net positions by trader type" loading="lazy">
+    <img src="img/volume_soy.png" width="1583" height="1168" alt="Soy: front-month volume and open interest, and net positions by trader type" loading="lazy">
     <figcaption><span data-l="en">Top: front-month daily volume and open interest (CFTC). Bottom: net long as % of open interest, funds (red) vs producers and merchants (blue). Weekly, updated by the daily robot.</span><span data-l="pt">Em cima: volume diário do primeiro vencimento e open interest (CFTC). Embaixo: posição líquida em % do open interest, fundos (vermelho) vs produtores e tradings (azul). Semanal, atualizado pelo robô diário.</span></figcaption>
   </figure>
   <p class="note" data-l="pt">Os textos dentro dos gráficos estão em inglês.</p>
+  <div id="data">
+    <h2 data-l="en">C. Futures data: where it comes from and how far to trust it</h2>
+    <h2 data-l="pt">C. Dados de futuros: de onde vêm e até onde confiar</h2>
+    <p data-l="en">Free sources only keep listed contracts, so the hedge runs on Yahoo's continuous front month, roll-adjusted here. On 37% of coffee days and 25% of soy days that series is the price of an expiring contract almost nobody trades, the roll estimate was 1.4 pp off on the one coffee roll that can be checked, and in July–September the soy front month is old crop. The daily robot now archives every listed contract, so in about a year there will be a clean contract-by-contract series. Treat the numbers as estimates with a few points of error.</p>
+    <p data-l="pt">Fontes gratuitas só guardam contratos listados, então o hedge roda na série contínua do primeiro vencimento do Yahoo, com ajuste de rolagem feito aqui. Em 37% dos dias do café e 25% da soja essa série é o preço de um contrato vencendo que quase ninguém negocia, o ajuste errou 1,4 p.p. na única rolagem do café que dá para conferir, e de julho a setembro o primeiro vencimento da soja é de safra velha. O robô diário agora arquiva todos os contratos listados, então em cerca de um ano vai existir uma série limpa, contrato a contrato. Trate os números como estimativas com alguns pontos de erro.</p>
+  </div>
 </section>
 </div>
 </main>
@@ -592,7 +600,8 @@
     // tabs (#summary, #coffee, #soy)
     var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
     function show(id, focus) {
-      if (id === "risk") id = "appendix";   // old links
+      var target = id === "data" ? document.getElementById(id) : null;   // a section inside the appendix
+      if (id === "risk" || target) id = "appendix";   // #risk: old links
       if (!document.getElementById("panel-" + id)) id = "summary";
       tabs.forEach(function (t) {
         var on = t.getAttribute("data-tab") === id;
@@ -601,6 +610,7 @@
         document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
         if (on && focus) t.focus();
       });
+      if (target) target.scrollIntoView();
     }
     tabs.forEach(function (t, i) {
       t.addEventListener("click", function () {
