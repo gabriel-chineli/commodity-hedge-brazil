@@ -36,6 +36,7 @@ import pandas as pd
 from src import cepea_live, forward
 from src.config import COMMODITIES
 from src.fetch import ROOT, load_all
+from src.rounding import half_up
 
 OUT, DOCS = ROOT / "outputs", ROOT / "docs"
 MIN_CEPEA_DAYS = 1500
@@ -312,7 +313,7 @@ def _fmt(v, f: str, lang: str) -> str | None:
     M, nb = "\u2212", "\u00a0"
 
     def num(x, dec):
-        t = f"{abs(x):,.{dec}f}"
+        t = f"{half_up(abs(x), dec):,}"
         return t.translate(str.maketrans(",.", ".,")) if lang == "pt" else t
     if f == "date" and isinstance(v, str):
         y, m, d = (int(x) for x in v[:10].split("-"))
@@ -321,7 +322,7 @@ def _fmt(v, f: str, lang: str) -> str | None:
         return None
     sign = M if v < 0 else ""
     if f == "pct":
-        return sign + num(round(v * 100), 0) + "%"
+        return sign + num(v * 100, 0) + "%"
     if f == "mn":
         return sign + (f"R${nb}{num(v / 1e6, 1)}{nb}mi" if lang == "pt" else f"R${num(v / 1e6, 1)}{nb}mn")
     if f in ("brl", "brl0"):
@@ -329,7 +330,7 @@ def _fmt(v, f: str, lang: str) -> str | None:
     if f == "ratio":
         return sign + num(abs(v), 2)
     if f == "pct1":
-        return sign + num(round(abs(v) * 100, 1), 1) + "%"
+        return sign + num(abs(v) * 100, 1) + "%"
     if f == "pct2":
         return num(v, 3 if v < 0.01 else 2) + "%"
     if f == "int":

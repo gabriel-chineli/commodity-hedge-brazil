@@ -37,9 +37,11 @@ import pandas as pd
 try:                      # works both as `python -m src.hedge` and from notebooks with src/ on path
     from .config import COMMODITIES
     from .pricing import contracts_for
+    from .rounding import half_up
 except ImportError:
     from config import COMMODITIES
     from pricing import contracts_for
+    from rounding import half_up
 
 OUT = Path(__file__).resolve().parents[1] / "outputs"
 
@@ -425,10 +427,10 @@ def plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: st
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(yr.index.astype(str), yr["vr_fut_fx"], width=0.65,
            color=[C_UN if v >= 0 else C_HG for v in yr["vr_fut_fx"]])   # red = hedge added risk
-    ax.axhline(full, color="black", lw=1, ls="--", label=f"2015–2026: {full:.0%}")
+    ax.axhline(full, color="black", lw=1, ls="--", label=f"2015–2026: {half_up(round(full, 4) * 100)}%")
     ax.axhline(0, color="grey", lw=0.6)
     for x, v in zip(yr.index.astype(str), yr["vr_fut_fx"]):
-        ax.text(x, v + (0.02 if v >= 0 else -0.06), f"{v:.0%}".replace("-0%", "0%"), ha="center", fontsize=8)
+        ax.text(x, v + (0.02 if v >= 0 else -0.06), f"{half_up(round(v, 4) * 100)}%".replace("-0%", "0%"), ha="center", fontsize=8)
     ax.yaxis.set_major_formatter(pct)
     ax.set_ylim(min(-0.1, yr["vr_fut_fx"].min() - 0.1), 1.2)
     ax.set_ylabel("Variance reduction, futures + FX")

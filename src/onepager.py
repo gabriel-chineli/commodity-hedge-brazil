@@ -19,6 +19,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
+from src.rounding import half_up
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 FONTS = ROOT / "assets" / "fonts"
@@ -41,24 +43,24 @@ MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July",
 
 # ---- number formats
 def _pct(v: float, lang: str, dec: int = 0) -> str:
-    t = f"{abs(v) * 100:.{dec}f}"
+    t = str(half_up(abs(v) * 100, dec))
     if lang == "pt":
         t = t.replace(".", ",")
-    return ("−" if v < 0 and round(abs(v) * 100, dec) else "") + t + "%"
+    return ("−" if v < 0 and half_up(abs(v) * 100, dec) else "") + t + "%"
 
 
 def _num(v: float, lang: str, dec: int = 2) -> str:
-    t = ("−" if v < 0 else "") + f"{abs(v):.{dec}f}"
+    t = ("−" if v < 0 else "") + str(half_up(abs(v), dec))
     return t.replace(".", ",") if lang == "pt" else t
 
 
 def _int(v: float, lang: str) -> str:
-    t = f"{v:,.0f}"
+    t = f"{half_up(v):,}"
     return t.replace(",", ".") if lang == "pt" else t
 
 
 def _mn(v: float, lang: str) -> str:
-    return f"R$ {v / 1e6:.1f} milhões".replace(".", ",") if lang == "pt" else f"R${v / 1e6:.1f} mn"
+    return f"R$ {half_up(v / 1e6, 1)} milhões".replace(".", ",") if lang == "pt" else f"R${half_up(v / 1e6, 1)} mn"
 
 
 def _date(s: str, lang: str) -> str:

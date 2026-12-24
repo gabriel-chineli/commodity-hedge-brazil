@@ -4,12 +4,16 @@
 2. Each EN/PT pair contains the same numbers once the decimal and thousands separators are
    normalised ("1,234.5" == "1.234,5"). Only the words may differ.
 3. Every data-k path the page asks for exists in docs/data/latest.json.
+4. The headline variance cuts are never typed into the text (they would go stale), and the page and
+   the PDF round them the same way.
 """
 import json
 import re
 from pathlib import Path
 
 import pytest
+
+from src.rounding import half_up
 
 bs4 = pytest.importorskip("bs4")
 
@@ -90,6 +94,29 @@ def test_every_live_value_has_a_source():
     keys = {el["data-k"] for el in _soup().find_all(attrs={"data-k": True})}
     missing = sorted(k for k in keys if _get(k) is None)
     assert not missing, missing
+
+
+def test_headline_numbers_are_live():
+    """A sentence quoting a headline variance cut must use data-k, or be dated ("December 2026")."""
+    soup = _soup()
+    for el in soup.select("script, style, [data-k]"):
+        el.decompose()
+    vr = LATEST["historical"]["variance_reduction"]
+    typed = {f"{half_up(vr[c]['hedge_fut_fx'] * 100)}%" for c in vr}
+    texts = [el.get_text(" ") for el in soup.select("p, li, dd, td, .sub")]
+    texts += [m.get("content", "") for m in soup.find_all("meta")]
+    bad = [t[:120] for t in texts if any(re.search(rf"(?<!\d){n}", t) for n in typed)
+           and "December 2026" not in t and "dezembro de 2026" not in t]
+    assert not bad, bad
+
+
+@pytest.mark.parametrize("v,dec,expected", [(0.685, 0, "69"), (0.675, 0, "68"), (0.6849, 0, "68"),
+                                            (0.1565, 1, "15.7"), (0.1025, 1, "10.3")])
+def test_page_and_pdf_round_like_the_browser(v, dec, expected):
+    import update
+    from src import onepager
+    assert str(half_up(v * 100, dec)) == expected
+    assert update._fmt(v, "pct1" if dec else "pct", "en") == onepager._pct(v, "en", dec) == expected + "%"
 
 
 def _note_texts(lang):
