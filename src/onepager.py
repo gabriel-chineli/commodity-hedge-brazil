@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor, white
+from reportlab.lib.enums import TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
@@ -24,7 +25,8 @@ FONTS = ROOT / "assets" / "fonts"
 URL = "gabriel-chineli.github.io/commodity-hedge-brazil"
 AUTHOR = "Gabriel Chineli"
 
-INK, GREY, RULE, NAVY, RED = (HexColor(c) for c in ("#1a1a1a", "#5a5a5a", "#bdbdbd", "#1b2a41", "#9b2d2d"))
+# black and greys only, so the note prints like it looks on screen
+INK, GREY, RULE, BAR, BAR_NEG = (HexColor(c) for c in ("#000000", "#4d4d4d", "#c4c4c4", "#404040", "#d9d9d9"))
 W, H = A4
 MARGIN = 45
 GAP = 20                               # between the text column and the table
@@ -222,11 +224,11 @@ def content(d: dict, lang: str) -> dict:
 
 # ---- drawing
 def _fonts() -> None:
-    for name, f in {"Serif-B": "PT_Serif-Web-Bold", "Sans": "PT_Sans-Web-Regular", "Sans-B": "PT_Sans-Web-Bold",
-                    "Sans-I": "PT_Sans-Web-Italic"}.items():
+    for name, f in {"Serif": "LiberationSerif-Regular", "Serif-B": "LiberationSerif-Bold",
+                    "Serif-I": "LiberationSerif-Italic", "Sans": "LiberationSans-Regular",
+                    "Sans-B": "LiberationSans-Bold"}.items():
         if name not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(TTFont(name, FONTS / f"{f}.ttf"))
-    pdfmetrics.registerFontFamily("Sans", normal="Sans", bold="Sans-B", italic="Sans-I", boldItalic="Sans-B")
 
 
 def _style(font="Sans", size=9.4, lead=12.9, color=INK, **k) -> ParagraphStyle:
@@ -247,15 +249,15 @@ def _rule(c: Canvas, x0: float, x1: float, y: float, w: float = 0.5, color=RULE)
     c.line(x0, y, x1, y)
 
 
-def _text(c: Canvas, x: float, y: float, t: str, font="Sans", size=8.4, color=INK, align="left") -> None:
+def _text(c: Canvas, x: float, y: float, t: str, font="Sans", size=7.8, color=INK, align="left") -> None:
     c.setFont(font, size)
     c.setFillColor(color)
     {"left": c.drawString, "right": c.drawRightString, "center": c.drawCentredString}[align](x, y, t)
 
 
 def _table(c: Canvas, t: dict, x: float, y: float, w: float) -> float:
-    y = _para(c, t["table_title"], _style("Sans-B", 9, 11, NAVY), x, y, w) - 5
-    _rule(c, x, x + w, y, 1, NAVY)
+    y = _para(c, t["table_title"], _style("Sans-B", 8.4, 10.5), x, y, w) - 5
+    _rule(c, x, x + w, y, 0.8, INK)
     c1, c2, lh = x + w - 38, x + w, 14
     y -= 11
     for cx, name in zip((c1, c2), t["table_cols"]):
@@ -270,13 +272,13 @@ def _table(c: Canvas, t: dict, x: float, y: float, w: float) -> float:
         _text(c, x + (16 if kind == "sub" else 7), y + 4, label)
         _text(c, c1, y + 4, a, align="right")
         _text(c, c2, y + 4, b, align="right")
-    _rule(c, x, x + w, y, 1, NAVY)
-    return _para(c, t["table_note"], _style(size=7.3, lead=9.2, color=GREY), x, y - 4, w)
+    _rule(c, x, x + w, y, 0.8, INK)
+    return _para(c, t["table_note"], _style(size=6.8, lead=8.6, color=GREY), x, y - 4, w)
 
 
 def _bars(c: Canvas, title: str, by_year: dict, lang: str, lo: float, x: float, y: float, w: float, h: float) -> None:
     """Column chart by year; y is the top of the panel, h its full height."""
-    _text(c, x, y - 9, title, "Sans-B", 8.4)
+    _text(c, x, y - 9, title, "Sans-B", 7.8)
     ax, top, bot = x + 26, y - 26, y - h + 12
     hi = 1.0
     pos = lambda v: bot + (v - lo) / (hi - lo) * (top - bot)
@@ -289,9 +291,11 @@ def _bars(c: Canvas, title: str, by_year: dict, lang: str, lo: float, x: float, 
     step = (x + w - ax) / len(years)
     for i, yr in enumerate(years):
         v, cx = by_year[yr], ax + (i + 0.5) * step
-        c.setFillColor(NAVY if v >= 0 else RED)
+        c.setFillColor(BAR if v >= 0 else BAR_NEG)
+        c.setStrokeColor(INK)
+        c.setLineWidth(0.4)
         y0, y1 = sorted((pos(0), pos(v)))
-        c.rect(cx - step * 0.32, y0, step * 0.64, y1 - y0, stroke=0, fill=1)
+        c.rect(cx - step * 0.32, y0, step * 0.64, y1 - y0, stroke=1, fill=1)
         ly = y1 + 2.5 if v >= 0 else y0 - 7.5
         lab = _pct(v, lang)[:-1]
         c.setFillColor(white)                      # keeps gridlines from running through the label
@@ -312,36 +316,39 @@ def render(d: dict, lang: str, path: Path) -> Path:
 
     # masthead
     y = H - 44
-    _text(c, L, y, t["kicker"], "Sans-B", 9.5, NAVY)
-    _text(c, L + pdfmetrics.stringWidth(t["kicker"], "Sans-B", 9.5) + 10, y, t["section"], size=9.5, color=GREY)
-    _text(c, R, y, t["date"], size=9.5, color=GREY, align="right")
-    _rule(c, L, R, y - 7, 1.5, NAVY)
-    y = _para(c, t["title"], _style("Serif-B", 19, 23.5), L, y - 19, full)
-    y = _para(c, t["byline"], _style(size=9, lead=12, color=GREY), L, y - 7, full) - 13
+    _text(c, L, y, t["kicker"], "Sans-B", 8.6)
+    _text(c, L + pdfmetrics.stringWidth(t["kicker"], "Sans-B", 8.6) + 10, y, t["section"], size=8.6)
+    _text(c, R, y, t["date"], size=8.6, align="right")
+    _rule(c, L, R, y - 7, 0.8, INK)
+    # headline on one line when it fits at a readable size, otherwise two lines
+    fit = 20 * (full - 1) / pdfmetrics.stringWidth(t["title"], "Serif-B", 20)
+    size = min(20, fit) if fit >= 15.5 else 20
+    y = _para(c, t["title"], _style("Serif-B", size, size * 1.15), L, y - 19, full)
+    y = _para(c, t["byline"], _style("Serif-I", 10.5, 13), L, y - 7, full) - 13
 
     # text on the left, table on the right
-    body = _style()
-    ty = _para(c, t["lede"], _style("Sans-B", 9.4, 12.9), L, y, TEXT_W)
+    body = _style("Serif", 10.4, 12.7, alignment=TA_JUSTIFY)
+    ty = _para(c, t["lede"], _style("Serif-B", 10.4, 12.7), L, y, TEXT_W)
     for head, txt in t["findings"]:
-        ty = _para(c, f'<font name="Sans-B" color="#1b2a41">{head}</font> {txt}', body, L, ty - 7.5, TEXT_W)
+        ty = _para(c, f'<font name="Serif-B">{head}</font> {txt}', body, L, ty - 7.5, TEXT_W)
     by = _table(c, t, R - TABLE_W, y + 1, TABLE_W)
     y = min(ty, by) - 17
 
     # chart
-    y = _para(c, t["chart_title"], _style("Sans-B", 9, 11, NAVY), L, y, full) - 5
-    _rule(c, L, R, y, 1, NAVY)
+    y = _para(c, t["chart_title"], _style("Sans-B", 8.4, 10.5), L, y, full) - 5
+    _rule(c, L, R, y, 0.8, INK)
     years = [d["historical"]["by_year"][k]["by_year"] for k in ("coffee", "soy")]
     low = min(min(v.values()) for v in years)
     lo = 0.5 * int((low - 0.12) / 0.5 - 1) if low < 0 else 0.0
     pw, ph = (full - GAP) / 2, 165
     for i, (name, vals) in enumerate(zip(t["panels"], years)):
         _bars(c, name, vals, lang, lo, L + i * (pw + GAP), y - 3, pw, ph)
-    y = _para(c, t["chart_note"], _style(size=7.3, lead=9.2, color=GREY), L, y - ph - 5, full) - 13
+    y = _para(c, t["chart_note"], _style(size=6.8, lead=8.6, color=GREY), L, y - ph - 5, full) - 13
 
     # method, source
-    y = _para(c, t["method_title"], _style("Sans-B", 9, 11, NAVY), L, y, full) - 3
-    y = _para(c, t["method"], _style(size=8.3, lead=11), L, y, full)
-    src = Paragraph(t["source"], _style(size=7.3, lead=9.4, color=GREY))
+    y = _para(c, t["method_title"], _style("Serif-B", 10.4, 12), L, y, full) - 2
+    y = _para(c, t["method"], _style("Serif", 9.2, 11, alignment=TA_JUSTIFY), L, y, full)
+    src = Paragraph(t["source"], _style(size=6.8, lead=8.8, color=GREY))
     _, sh = src.wrap(full, H)
     if y - 8 < 30 + sh:
         raise ValueError(f"one-pager ({lang}) does not fit on one page: {30 + sh - y + 8:.0f} pt over")

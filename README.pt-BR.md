@@ -216,6 +216,7 @@ commodity-hedge-brazil/
 │   ├── onepager.py   nota de 1 página em PDF (EN, PT) a partir do latest.json
 │   ├── integrity.py  checagens dos dados (buracos, duplicidades, escala, saltos, rolagens)
 │   └── persist.py    backup de data/raw/ em um repositório privado
+├── assets/fonts/     Liberation Serif e Sans, usadas na nota em PDF
 ├── tests/            testes unitários (pytest): unidades, contratos, nocional, resultado por perna, dados
 ├── notebooks/
 │   └── analysis.ipynb
