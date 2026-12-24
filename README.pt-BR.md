@@ -4,6 +4,10 @@
 
 **Quanto risco de preço e de câmbio uma empresa brasileira corre ao comprar café ou soja, e quanto um hedge em bolsa reduz esse risco?**
 
+## Visão geral do projeto
+
+*Estudo quantitativo independente sobre a efetividade de hedge em bolsa para commodities agrícolas brasileiras, integrando exposição no físico, derivativos internacionais, risco cambial e risco de base. É pesquisa, não recomendação de investimento nem estratégia validada para execução.*
+
 Uma empresa compra café ou soja no físico no Brasil e vende 90 dias depois: **10 mil sacas** de 60 kg de café, cerca de R$ 17 milhões no preço CEPEA de dezembro de 2026, e **1 milhão de sacas** de soja, um navio Panamax (60 mil toneladas). Rodei essa operação para cada dia útil de janeiro de 2015 a dezembro de 2026 (cerca de 2.850 datas de início por commodity), com e sem hedge na ICE / CBOT e no dólar, usando dados reais do CEPEA, do Yahoo Finance, do Banco Central e da CFTC.
 
 **O risco é medido em % do valor da posição no início de cada janela.** Em reais, o café foi de cerca de R$ 450 a saca em 2015 para mais de R$ 2.000 em 2025, e a variância cresce com o quadrado do preço. Medido em reais, as janelas que começam em 2021 ou depois respondem por 97% da variância do café e 60% da soja, então um número "desde 2015" em reais é, na prática, um número de 2021 a 2026. Todos os resultados abaixo estão em % da posição, e também separados em 2015–2020 e 2021–2026.
@@ -11,6 +15,17 @@ Uma empresa compra café ou soja no físico no Brasil e vende 90 dias depois: **
 A história completa está em [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb) (em inglês). Um resumo visual de uma página está em [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/?lang=pt).
 
 > **Leia antes: os dados de futuros são o ponto fraco.** Fontes gratuitas só guardam contratos ainda listados, então o hedge roda na série contínua do primeiro vencimento do Yahoo (`KC=F`, `ZS=F`), com o ajuste de rolagem feito neste projeto (v2). Essa série fica no contrato que está vencendo até o último dia de negociação: em **37% dos dias do café e 25% da soja** ela é o preço de um contrato que quase ninguém negocia, e só 1.154 das 2.848 janelas do café começam e terminam em dias líquidos. O ajuste de rolagem errou por 1,4 p.p. na única rolagem do café que dá para conferir (−6,2% estimado contra −4,8% real). Na soja, de julho a setembro o primeiro vencimento é de safra velha, que ninguém usaria para fazer hedge da soja brasileira. O robô diário agora salva todo dia o histórico completo de cada contrato listado (`src/listed_store.py`), então em cerca de um ano o projeto vai ter uma série própria e limpa, contrato a contrato. Até lá, trate os números como estimativas com alguns pontos de erro.
+
+## Resumo executivo
+
+Todos os números: janelas de 90 dias com início de janeiro de 2015 a setembro de 2026, resultado em % do valor da posição, hedge em contratos inteiros. Eles são atualizados todo dia na página; os valores aqui são de dezembro de 2026.
+
+- **Café (10 mil sacas, 35 contratos ICE):** ICE + dólar cortou **69%** da variância do resultado de 90 dias: 40% nas janelas que começam em 2015–2020, 76% em 2021–2026. Ano a ano, foi de −63% a 92%, então o número agregado esconde muita coisa.
+- **Soja (1 milhão de sacas, 441 contratos CBOT):** só a CBOT **não reduz o risco** (−4%), porque soja e dólar andam em direções opostas e vender CBOT tira esse hedge natural. Com a perna de dólar: **47%** (56% antes de 2021, 27% depois).
+- **Hedge ratio:** o ratio de mínima variância (0,71 café, 0,81 soja) muda entre períodos e não ganhou do 1:1 fora da amostra. Uma faixa de política funciona melhor que reotimizar.
+- **Carrego e caixa:** financiar o estoque ao CDI custa cerca de 2,5% da posição a cada 90 dias; o dólar vendido devolve a maior parte em pontos a termo (2,4% café, 1,8% soja). A chamada de margem é a restrição de verdade: a janela típica do café precisou de 13% da posição em caixa antes da venda, a pior (alta de 2024–25) de 82%.
+- **Cauda:** o VaR 95% cai de 19,5% para 15,7% da posição no café e de 15,1% para 14,2% na soja. O que o hedge deixa é risco de diferencial.
+- **Principal ressalva:** dados gratuitos só têm o primeiro vencimento contínuo, com ajuste de rolagem feito aqui, e as ~2.850 janelas sobrepostas são cerca de 45 períodos independentes. Trate cada número como estimativa com alguns pontos de erro.
 
 ## Principais achados
 
@@ -69,7 +84,39 @@ Contratos inteiros contra fracionados: o hedge futuros + dólar usa contratos in
 ![Correção da rolagem: v1 vs v2](outputs/rolls_v1_vs_v2.png)
 ![Volume e posicionamento, café](outputs/volume_coffee.png)
 
-## Método
+## Painel interativo
+
+[gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/?lang=pt), reconstruído todo dia útil com dados de D-1, em inglês e português (botão EN/PT, ou `?lang=pt`), claro e escuro.
+
+- **Resumo:** a pergunta, os números principais, tabela lado a lado, efetividade ano a ano, VaR / ES, carrego e chamadas de margem, método, limitações e glossário.
+- **Café / Soja:** resultado do hedge ao longo do tempo, hedge ratio, chamadas de margem, diferencial e sazonalidade, liquidez.
+- **Apêndice:** cenários simulados de 90 dias a partir dos preços de hoje (marcados como modelo, não histórico) e posicionamento na CFTC.
+- Abaixo da introdução, uma linha de status mostra se cada fonte está em dia, qual falhou, se alguma (a página mantém o último dado bom e avisa), e a última atualização completa.
+
+## Fontes de dados
+
+| Série | Fonte |
+|---|---|
+| Futuro de café arábica `KC=F` (centavos de dólar/lb) | API de gráficos do Yahoo Finance |
+| Futuro de soja `ZS=F` (centavos de dólar/bushel) | API de gráficos do Yahoo Finance |
+| Dólar PTAX, venda | Banco Central do Brasil, SGS série 1 |
+| Commitments of Traders, desagregado, só futuros (café 083731, soja 005602) | API Public Reporting da CFTC |
+| Café arábica físico, São Paulo (R$/saca) | Indicador CEPEA/ESALQ-USP |
+| Soja física, Paranaguá (R$/saca) | Indicador CEPEA/ESALQ-USP |
+
+**Os dados brutos não estão no repositório.** Futuros e PTAX são baixados automaticamente; o CEPEA precisa de um passo manual.
+
+1. **Futuros, PTAX e COT:** `python run_part1.py` baixa futuros e PTAX da API do Yahoo Finance e da API SGS do Banco Central; `python -m src.volume` baixa o COT da CFTC. Tudo fica guardado em `data/raw/`.
+2. **CEPEA (manual):** o site bloqueia scripts, então baixe a série histórica em Excel em [cepea.org.br](https://www.cepea.org.br/br/indicador/cafe.aspx) (indicador do café arábica) e [cepea.org.br](https://www.cepea.org.br/br/indicador/soja.aspx) (indicador da soja **Paranaguá**, não Paraná). Salve como:
+   - `data/raw/cepea_cafe_arabica.xls`
+   - `data/raw/cepea_soja_paranagua.xls`
+
+   Os arquivos falham na checagem de corrupção do xlrd; o `basis.py` lê com `ignore_workbook_corruption=True`.
+3. Depois rode as partes 2 e 3 como em "Como rodar".
+
+Preços físicos: **Fonte: CEPEA/ESALQ-USP** (Centro de Estudos Avançados em Economia Aplicada). Futuros vêm do Yahoo Finance, câmbio do Banco Central do Brasil e posições da Commodity Futures Trading Commission dos EUA. Todos os dados pertencem às respectivas fontes; este repositório publica apenas código, resultados agregados e gráficos.
+
+## Metodologia
 
 **Série de futuros, correção da rolagem v2** (`src/rolls.py`)
 
@@ -110,45 +157,46 @@ Para cada data de início *t*, compra Q sacas pelo preço CEPEA (Q = 10 mil no c
 - Tamanho do hedge contra o volume diário do primeiro vencimento (Yahoo, um contrato só, então subestima o volume total da bolsa) e contra o contrato em aberto, nos últimos 12 meses.
 - O posicionamento dos fundos prevê o preço? Posição líquida dos fundos em % do contrato em aberto contra o retorno do futuro nas 13 semanas seguintes, a partir da sexta em que o relatório sai. Tabela por quintil em `outputs/volume_<commodity>_signal.csv`.
 
-## Limitações
+**Métricas de risco, carrego e caixa** (`src/hedge.py`, `src/carry.py`)
 
-1. **Dados de futuros (ver o quadro no topo).** Sem dados de contratos vencidos, o hedge é simulado no contrato que o Yahoo carrega, rolado no último dia de negociação; um hedger de verdade rolaria antes, antes do first notice, e na soja não usaria o contrato de safra velha de julho a setembro. Cada salto estimado carrega o movimento real de um dia (erro de 1,4 p.p. na única rolagem do café que dá para conferir). Tirar as janelas que começam ou terminam num contrato vencendo sem liquidez muda a resposta em 1 a 2 p.p. O robô agora arquiva todo dia cada contrato listado (`data/raw/listed_<commodity>.csv`, no cache privado do Actions); uma fonte paga (arquivos de fechamento da bolsa, Barchart, Databento) resolveria hoje.
-2. **Carrego e custos.** Carrego (financiamento ao CDI, pontos a termo com taxas fixadas na data de início; juro americano = T-bill de 3 meses, porque a SOFR só começa em 2018) e chamadas de margem (ajuste diário, perna de dólar como um futuro de dólar da B3) são estimados em `src/carry.py` e aparecem ao lado dos números de risco, que mantêm a perna de dólar na PTAX à vista. Margem inicial, corretagem, emolumentos, armazenagem e bid-ask não entram: não há histórico gratuito.
-3. **Janelas sobrepostas.** São ~2.850 datas de início, mas cada janela de 90 dias se sobrepõe às ~62 seguintes, então há cerca de 45 observações independentes por commodity. Os percentuais são estimativas pontuais; a faixa ano a ano (achado 9) mostra o tamanho real da incerteza.
-4. **Descasamento de horário.** O CEPEA é um indicador de fechamento do físico, ICE/CBOT fecham mais tarde e a PTAX sai por volta das 13h de Brasília. Isso adiciona ruído e reduz o R².
+- Efetividade = 1 − var(resultado com hedge) / var(resultado sem hedge), resultados em % do valor da posição; calculada também separadamente para as janelas que começam em cada ano.
+- VaR 95% = menos o 5º percentil dos resultados de 90 dias; ES 95% = menos a média dos resultados nesse percentil ou abaixo. Históricos, sem distribuição assumida, números positivos são perdas, mesmas janelas antes e depois do hedge.
+- Carrego: financiamento = (1 + CDI)^(dias úteis) − 1 sobre o valor da posição; pontos a termo = nocional em dólar × PTAX × ((1 + i_BRL) / (1 + i_USD) − 1), com CDI (SGS 12) e T-bill de 3 meses (`^IRX`) fixados na data de início.
+- Chamadas de margem: ajuste diário do futuro na PTAX de cada dia mais a perna de dólar como um futuro de dólar da B3; a maior saída acumulada antes da venda.
+- Antes de tudo isso, as checagens de dados: `src/integrity.py` (ver Arquitetura do projeto).
 
-## Próximos passos
+## Arquitetura do projeto
 
-- Com dados por contrato, simular o hedge no contrato realmente carregado, rolado um número fixo de dias antes do first notice.
-- Rodar o hedge de novo nos contratos arquivados quando houver um ano deles salvo.
-- Incluir uma nova commodity (por exemplo, milho na B3 ou na CBOT) adicionando uma entrada em `src/config.py`.
+```mermaid
+flowchart LR
+  subgraph Sources
+    Y[Yahoo chart API<br/>KC=F, ZS=F, listed contracts, ^IRX]
+    B[Banco Central SGS<br/>PTAX 1, CDI 12]
+    C[CEPEA widget<br/>+ seeded history]
+    F[CFTC COT]
+  end
+  subgraph Store["data/raw/ (Actions cache + private backup repo)"]
+    R[(futures, PTAX, CDI,<br/>CEPEA store, listed archive, run log)]
+  end
+  subgraph Analysis["src/"]
+    P[pricing / rolls<br/>BRL per saca, roll fix]
+    BA[basis]
+    H[hedge<br/>90-day windows, h*, by year, VaR/ES]
+    CA[carry<br/>CDI, forward points, margin]
+    V[volume]
+    FW[forward<br/>scenarios]
+    I[integrity checks]
+  end
+  Y & B & C & F --> R --> P --> BA --> H --> CA
+  R --> V & FW & I
+  H & CA & V & FW & I --> L[docs/data/latest.json] --> W[GitHub Pages]
+```
 
-## Cenários (apêndice da página) e atualização diária
-
-A [página](https://gabriel-chineli.github.io/commodity-hedge-brazil/#appendix) se reconstrói sozinha todo dia útil às 8h de Brasília com dados de D-1 (`.github/workflows/daily.yml` → `update.py`). O apêndice ("Cenários") não é previsão de preço. Ela mostra:
-
-- **Curva de futuros:** todos os vencimentos listados de ICE KC / CBOT ZS (tickers por contrato do Yahoo, como `KCH27.NYB`), convertidos para R$/saca no PTAX de hoje. É o preço que um comprador consegue travar hoje para cada mês de entrega.
-- **Distribuição do resultado em 90 dias** para a mesma posição comprada hoje (10 mil sacas de café, 1 milhão de soja), sem hedge, só futuros e futuros + dólar: cada janela histórica de 90 dias desde 2015 aplicada aos preços de hoje, sem tendência e escalada pela volatilidade de hoje (EWMA, λ = 0,94, voltando à média com meia-vida de 3 meses). Um único fator de escala preserva o comportamento conjunto de físico, futuro e câmbio.
-- **Faixa de preço de 24 meses:** 10 mil caminhos por bootstrap em blocos de choques diários padronizados pela volatilidade.
-
-**Fontes do robô.** Futuros pelo chart API do Yahoo, PTAX pelo SGS do Banco Central (oficial), CEPEA D-1 pelo widget público do próprio CEPEA, que funciona mesmo com o site bloqueando o download automático do histórico. O histórico do CEPEA nunca entra no repositório: vai uma vez como secret do repositório e depois fica no cache privado do Actions, crescendo um valor por dia. O mesmo cache guarda o arquivo de todos os contratos listados da ICE KC / CBOT ZS (`src/listed_store.py`): cada execução junta o histórico diário completo que o Yahoo ainda serve para cada vencimento listado, então os preços de um contrato ficam salvos depois que ele vence e some do Yahoo. Nada é commitado diariamente; a página é publicada como artefato do Pages.
-
-**Persistência, integridade e status dos dados.** O cache do Actions pode ser apagado (7 dias sem uso, limite de 10 GB), e o arquivo de contratos listados não pode ser baixado de novo depois que um contrato vence. Por isso cada execução também copia `data/raw/` para um repositório **privado** de backup (`src/persist.py`): restaurado e combinado linha a linha antes da atualização, salvo depois, com um commit por dia e uma tag `snapshot-AAAA-MM` por mês. Os arquivos são combinados por união, então um cache perdido nunca encolhe o backup. Depois da atualização, `src/integrity.py` confere cada série: valores ausentes, datas duplicadas ou em fim de semana, buracos no calendário, preços não positivos, variações de um dia grandes demais para serem reais, mudanças de escala e saltos grandes na rolagem; um erro marca a execução como falha. A página mostra, por fonte, a data mais recente e se ela está em dia, atrasada ou com falha (nesse caso mantém o último dado bom e avisa), além da última atualização completa, a partir de um log de execuções guardado junto com os dados. A barra intradiária ao vivo do Yahoo e as barras de domingo à noite são descartadas no download, então todo preço é de fechamento.
-
-**Configuração única (dono do repositório):**
-1. Settings → Pages → Source: **GitHub Actions**.
-2. Com os dois `.xls` do CEPEA em `data/raw/`, rode `python -m src.cepea_live --seed-out` e salve a saída como secret `CEPEA_SEED` (Settings → Secrets and variables → Actions). Sem ele, a página continua atualizando futuros, PTAX e a curva, mas pula as partes que dependem do CEPEA.
-3. Backup privado: crie um repositório **privado** (por exemplo `commodity-hedge-data`) com um primeiro commit, um token fine-grained com Contents read/write só nesse repositório, e adicione a variável `DATA_REPO` = `dono/nome` e o secret `DATA_REPO_TOKEN` (Settings → Secrets and variables → Actions). Sem eles a execução avisa e o arquivo fica só no cache.
-4. Actions → daily-update → Run workflow, uma vez.
-
-Localmente: `python update.py` roda o pipeline inteiro.
-
-## Estrutura do repositório
 
 ```
 commodity-hedge-brazil/
 ├── data/
-│   ├── raw/          séries baixadas (fora do repositório, ver Dados)
+│   ├── raw/          séries baixadas (fora do repositório, ver Fontes de dados)
 │   └── processed/    preços em R$/saca (gerados)
 ├── src/
 │   ├── config.py     configuração das commodities (ticker, conversão, tamanho do contrato)
@@ -177,14 +225,34 @@ commodity-hedge-brazil/
 
 O motor fica em `src/`. Uma commodity nova é só mais uma entrada em `config.py`.
 
-## Como rodar
+### Cenários (apêndice da página) e atualização diária
+
+A [página](https://gabriel-chineli.github.io/commodity-hedge-brazil/#appendix) se reconstrói sozinha todo dia útil às 8h de Brasília com dados de D-1 (`.github/workflows/daily.yml` → `update.py`). O apêndice ("Cenários") não é previsão de preço. Ela mostra:
+
+- **Curva de futuros:** todos os vencimentos listados de ICE KC / CBOT ZS (tickers por contrato do Yahoo, como `KCH27.NYB`), convertidos para R$/saca no PTAX de hoje. É o preço que um comprador consegue travar hoje para cada mês de entrega.
+- **Distribuição do resultado em 90 dias** para a mesma posição comprada hoje (10 mil sacas de café, 1 milhão de soja), sem hedge, só futuros e futuros + dólar: cada janela histórica de 90 dias desde 2015 aplicada aos preços de hoje, sem tendência e escalada pela volatilidade de hoje (EWMA, λ = 0,94, voltando à média com meia-vida de 3 meses). Um único fator de escala preserva o comportamento conjunto de físico, futuro e câmbio.
+- **Faixa de preço de 24 meses:** 10 mil caminhos por bootstrap em blocos de choques diários padronizados pela volatilidade.
+
+**Fontes do robô.** Futuros pelo chart API do Yahoo, PTAX pelo SGS do Banco Central (oficial), CEPEA D-1 pelo widget público do próprio CEPEA, que funciona mesmo com o site bloqueando o download automático do histórico. O histórico do CEPEA nunca entra no repositório: vai uma vez como secret do repositório e depois fica no cache privado do Actions, crescendo um valor por dia. O mesmo cache guarda o arquivo de todos os contratos listados da ICE KC / CBOT ZS (`src/listed_store.py`): cada execução junta o histórico diário completo que o Yahoo ainda serve para cada vencimento listado, então os preços de um contrato ficam salvos depois que ele vence e some do Yahoo. Nada é commitado diariamente; a página é publicada como artefato do Pages.
+
+**Persistência, integridade e status dos dados.** O cache do Actions pode ser apagado (7 dias sem uso, limite de 10 GB), e o arquivo de contratos listados não pode ser baixado de novo depois que um contrato vence. Por isso cada execução também copia `data/raw/` para um repositório **privado** de backup (`src/persist.py`): restaurado e combinado linha a linha antes da atualização, salvo depois, com um commit por dia e uma tag `snapshot-AAAA-MM` por mês. Os arquivos são combinados por união, então um cache perdido nunca encolhe o backup. Depois da atualização, `src/integrity.py` confere cada série: valores ausentes, datas duplicadas ou em fim de semana, buracos no calendário, preços não positivos, variações de um dia grandes demais para serem reais, mudanças de escala e saltos grandes na rolagem; um erro marca a execução como falha. A página mostra, por fonte, a data mais recente e se ela está em dia, atrasada ou com falha (nesse caso mantém o último dado bom e avisa), além da última atualização completa, a partir de um log de execuções guardado junto com os dados. A barra intradiária ao vivo do Yahoo e as barras de domingo à noite são descartadas no download, então todo preço é de fechamento.
+
+**Configuração única (dono do repositório):**
+1. Settings → Pages → Source: **GitHub Actions**.
+2. Com os dois `.xls` do CEPEA em `data/raw/`, rode `python -m src.cepea_live --seed-out` e salve a saída como secret `CEPEA_SEED` (Settings → Secrets and variables → Actions). Sem ele, a página continua atualizando futuros, PTAX e a curva, mas pula as partes que dependem do CEPEA.
+3. Backup privado: crie um repositório **privado** (por exemplo `commodity-hedge-data`) com um primeiro commit, um token fine-grained com Contents read/write só nesse repositório, e adicione a variável `DATA_REPO` = `dono/nome` e o secret `DATA_REPO_TOKEN` (Settings → Secrets and variables → Actions). Sem eles a execução avisa e o arquivo fica só no cache.
+4. Actions → daily-update → Run workflow, uma vez.
+
+Localmente: `python update.py` roda o pipeline inteiro.
+
+## Instalação e execução
 
 ```bash
 pip install -r requirements.txt
 
 python run_part1.py               # parte 1: baixa futuros + PTAX, preços em R$, decomposição
 python -m src.rolls               # tabela de rolagens, validação, gráfico v1 vs v2
-# coloque os dois arquivos do CEPEA em data/raw/ antes (ver Dados)
+# coloque os dois arquivos do CEPEA em data/raw/ antes (ver Fontes de dados)
 python -m src.basis               # parte 2: diferencial contra o CEPEA
 python -m src.hedge --commodity coffee
 python -m src.hedge --commodity soy
@@ -194,28 +262,25 @@ pip install notebook && jupyter notebook notebooks/analysis.ipynb
 
 Rode os comandos a partir da raiz do repositório. Testes: `pip install pytest && python -m pytest` (o workflow também roda a cada push e pull request).
 
-## Dados
+## Limitações
 
-| Série | Fonte |
-|---|---|
-| Futuro de café arábica `KC=F` (centavos de dólar/lb) | API de gráficos do Yahoo Finance |
-| Futuro de soja `ZS=F` (centavos de dólar/bushel) | API de gráficos do Yahoo Finance |
-| Dólar PTAX, venda | Banco Central do Brasil, SGS série 1 |
-| Commitments of Traders, desagregado, só futuros (café 083731, soja 005602) | API Public Reporting da CFTC |
-| Café arábica físico, São Paulo (R$/saca) | Indicador CEPEA/ESALQ-USP |
-| Soja física, Paranaguá (R$/saca) | Indicador CEPEA/ESALQ-USP |
+1. **Dados de futuros (ver o quadro no topo).** Sem dados de contratos vencidos, o hedge é simulado no contrato que o Yahoo carrega, rolado no último dia de negociação; um hedger de verdade rolaria antes, antes do first notice, e na soja não usaria o contrato de safra velha de julho a setembro. Cada salto estimado carrega o movimento real de um dia (erro de 1,4 p.p. na única rolagem do café que dá para conferir). Tirar as janelas que começam ou terminam num contrato vencendo sem liquidez muda a resposta em 1 a 2 p.p. O robô agora arquiva todo dia cada contrato listado (`data/raw/listed_<commodity>.csv`, no cache privado do Actions); uma fonte paga (arquivos de fechamento da bolsa, Barchart, Databento) resolveria hoje.
+2. **Carrego e custos.** Carrego (financiamento ao CDI, pontos a termo com taxas fixadas na data de início; juro americano = T-bill de 3 meses, porque a SOFR só começa em 2018) e chamadas de margem (ajuste diário, perna de dólar como um futuro de dólar da B3) são estimados em `src/carry.py` e aparecem ao lado dos números de risco, que mantêm a perna de dólar na PTAX à vista. Margem inicial, corretagem, emolumentos, armazenagem e bid-ask não entram: não há histórico gratuito.
+3. **Janelas sobrepostas.** São ~2.850 datas de início, mas cada janela de 90 dias se sobrepõe às ~62 seguintes, então há cerca de 45 observações independentes por commodity. Os percentuais são estimativas pontuais; a faixa ano a ano (achado 9) mostra o tamanho real da incerteza.
+4. **Descasamento de horário.** O CEPEA é um indicador de fechamento do físico, ICE/CBOT fecham mais tarde e a PTAX sai por volta das 13h de Brasília. Isso adiciona ruído e reduz o R².
 
-**Os dados brutos não estão no repositório.** Futuros e PTAX são baixados automaticamente; o CEPEA precisa de um passo manual.
+## Próximos passos
 
-1. **Futuros, PTAX e COT:** `python run_part1.py` baixa futuros e PTAX da API do Yahoo Finance e da API SGS do Banco Central; `python -m src.volume` baixa o COT da CFTC. Tudo fica guardado em `data/raw/`.
-2. **CEPEA (manual):** o site bloqueia scripts, então baixe a série histórica em Excel em [cepea.org.br](https://www.cepea.org.br/br/indicador/cafe.aspx) (indicador do café arábica) e [cepea.org.br](https://www.cepea.org.br/br/indicador/soja.aspx) (indicador da soja **Paranaguá**, não Paraná). Salve como:
-   - `data/raw/cepea_cafe_arabica.xls`
-   - `data/raw/cepea_soja_paranagua.xls`
+- **Hedge no contrato que um hedger usaria de fato** (item 2.7 do plano), quando o arquivo de contratos listados tiver cerca de um ano: no café, rolar antes do first notice day para o segundo vencimento; na soja, usar o contrato de novembro (safra nova) durante a colheita brasileira. Comparar com a série do Yahoo para medir quanto o ajuste de rolagem v2 errava.
+- Incluir uma nova commodity (por exemplo, milho na B3 ou na CBOT) adicionando uma entrada em `src/config.py`.
 
-   Os arquivos falham na checagem de corrupção do xlrd; o `basis.py` lê com `ignore_workbook_corruption=True`.
-3. Depois rode as partes 2 e 3 como em "Como rodar".
+## Referências
 
-Preços físicos: **Fonte: CEPEA/ESALQ-USP** (Centro de Estudos Avançados em Economia Aplicada). Futuros vêm do Yahoo Finance, câmbio do Banco Central do Brasil e posições da Commodity Futures Trading Commission dos EUA. Todos os dados pertencem às respectivas fontes; este repositório publica apenas código, resultados agregados e gráficos.
+- Johnson, L. (1960). The theory of hedging and speculation in commodity futures. *Review of Economic Studies*, 27(3).
+- Ederington, L. (1979). The hedging performance of the new futures markets. *Journal of Finance*, 34(1). (Hedge ratio de mínima variância e redução de variância como medida de efetividade.)
+- Hull, J. *Opções, Futuros e Outros Derivativos*. Capítulos sobre estratégias de hedge, risco de base e paridade de juros.
+- Artzner, P., Delbaen, F., Eber, J.-M., Heath, D. (1999). Coherent measures of risk. *Mathematical Finance*, 9(3). (Expected shortfall.)
+- Especificações dos contratos: ICE Coffee "C" (37.500 lb), CBOT Soybeans (5.000 bu). Documentação dos dados: indicadores CEPEA/ESALQ-USP, SGS do Banco Central (séries 1 e 12), Commitments of Traders da CFTC.
 
 ## Aviso
 

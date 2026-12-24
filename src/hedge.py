@@ -476,6 +476,13 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float | None =
         periods.to_csv(OUT / f"{commodity}_hedge_periods.csv")
         by_year(res).to_csv(OUT / f"{commodity}_hedge_by_year.csv")
         tail_risk(res).to_csv(OUT / f"{commodity}_tail_risk.csv")
+        fx_move = np.log(panel["ptax"].reindex(res["end_date"]).values / panel["ptax"].reindex(res.index).values)
+        fut_move = np.log(panel["fut_adj"].reindex(res["end_date"]).values / panel["fut_adj"].reindex(res.index).values)
+        pd.Series({"brl_variance_share_2021plus": weight, "basis_var_share": basis_share,
+                   "contracts": res.attrs["contracts"], "contracts_exact": res.attrs["contracts_exact"],
+                   "corr_futures_usd_90d": np.corrcoef(fut_move, fx_move)[0, 1],
+                   **{f"oos_{k}": v for k, v in oos.items()}},
+                  name=commodity).to_csv(OUT / f"{commodity}_hedge_extras.csv")
         rounding.to_csv(OUT / f"{commodity}_hedge_rounding.csv")
         if versions is not None:
             versions.to_csv(OUT / f"{commodity}_hedge_v1_vs_v2.csv")

@@ -1,0 +1,11 @@
+,soy
+brl_variance_share_2021plus,0.5972223396824066
+basis_var_share,0.6741686021984136
+contracts,441.0
+contracts_exact,440.9245243697551
+corr_futures_usd_90d,-0.39171449676590997
+oos_h_star_train,0.9582725620134064
+oos_vr_test_at_h_star,0.28454562427423435
+oos_vr_test_at_1,0.26705579624716846
+oos_train_windows,1399.0
+oos_test_windows,1390.0

@@ -217,14 +217,13 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     for c in COMMODITIES:
         s = _csv(f"{c}_hedge_summary.csv")
         if s is not None:
-            hist[c] = {k: round(float(s.loc[k, "variance_reduction"]), 4) for k in ("hedge_futures", "hedge_fut_fx")}
+            hist[c] = {k: round(float(s.loc[k, "variance_reduction"]), 4) for k in ("hedge_futures", "hedge_fut_fx", "hedge_fut_fx_exact")} | {
+                "variance_reduction_brl": round(float(s.loc["hedge_fut_fx", "variance_reduction_brl"]), 4)}
     periods = {}
     for c in COMMODITIES:
         pr = _csv(f"{c}_hedge_periods.csv")
         if pr is not None:
-            periods[c] = {p: {k: round(float(pr.loc[k, p]), 4) for k in ("vr_fut_fx", "vr_futures_only", "h_star", "vr_at_h_star",
-                                                                   "h_star_futures_only", "vr_futures_only_at_h_star",
-                                                                   "vr_futures_only_at_own_h_star") if k in pr.index}
+            periods[c] = {p: {k: round(float(pr.loc[k, p]), 4) for k in pr.index}
                           for p in pr.columns}
     tails, years = {}, {}
     for c in COMMODITIES:
@@ -239,6 +238,11 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
                         "max_year": int(full.idxmax()), "years": int(len(full)),
                         "negative_years": int((full < 0).sum()),
                         "by_year": {int(k): round(float(v), 4) for k, v in y["vr_fut_fx"].items()}}
+    extras = {}
+    for c in COMMODITIES:
+        e = _csv(f"{c}_hedge_extras.csv")
+        if e is not None:
+            extras[c] = {k: round(float(v), 4) for k, v in e.iloc[:, 0].items()}
     carry_out = {}
     for c in COMMODITIES:
         cs = _csv(f"{c}_carry_summary.csv")
@@ -265,7 +269,10 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "as_of": as_of,
         "steps": LOG,
-        "historical": {"variance_reduction": hist, "by_period": periods, "tail_risk": tails, "by_year": years,
+        "historical": {"variance_reduction": hist, "by_period": periods, "tail_risk": tails, "by_year": years, "extras": extras,
+                       "part1": {c: {k: round(float(p1.loc[k, c]), 4) for k in
+                                     ("corr_commodity_fx", "share_commodity", "share_fx", "share_covariance",
+                                      "usdbrl_start", "usdbrl_end")} for c in COMMODITIES} if p1 is not None else {},
                        "fx_share_of_brl_rise": {c: round(float(p1.loc["fx_share_of_total", c]), 4)
                                                 for c in COMMODITIES} if p1 is not None else {}},
         "carry": carry_out,
@@ -354,6 +361,15 @@ def bake_static(latest: dict, path: Path | None = None) -> int:
         n += 1
         return f'<{m.group(1)}{m.group(2)} data-k="{m.group(3)}" data-f="{m.group(4)}"{m.group(5)}>{txt}</{m.group(1)}>'
     html = pat.sub(sub, html)
+
+    def width(m):   # compare bars: <div ... data-w="path" style="width:NN%">
+        v = latest
+        for key in m.group(1).split("."):
+            v = v.get(key) if isinstance(v, dict) else None
+        if not isinstance(v, (int, float)):
+            return m.group(0)
+        return f'data-w="{m.group(1)}" style="width:{max(0.0, min(1.0, v)) * 100:.0f}%"'
+    html = re.sub(r'data-w="([^"]+)" style="width:[\d.]+%"', width, html)
     path.write_text(html)
     return n
 
