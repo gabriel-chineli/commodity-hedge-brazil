@@ -90,3 +90,14 @@ def test_every_live_value_has_a_source():
     keys = {el["data-k"] for el in _soup().find_all(attrs={"data-k": True})}
     missing = sorted(k for k in keys if _get(k) is None)
     assert not missing, missing
+
+
+def test_one_pager_uses_page_numbers(tmp_path):
+    from src import onepager
+    for lang in ("en", "pt"):
+        t = onepager.content(LATEST, lang)
+        assert len(t["findings"]) == 3
+        p = onepager.render(LATEST, lang, tmp_path / f"o-{lang}.pdf")
+        assert p.read_bytes()[:4] == b"%PDF"
+    vr = LATEST["historical"]["variance_reduction"]["coffee"]["hedge_fut_fx"]
+    assert onepager._pct(vr, "en") in onepager.content(LATEST, "en")["findings"][1]
