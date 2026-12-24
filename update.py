@@ -222,7 +222,9 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     for c in COMMODITIES:
         pr = _csv(f"{c}_hedge_periods.csv")
         if pr is not None:
-            periods[c] = {p: {k: round(float(pr.loc[k, p]), 4) for k in ("vr_fut_fx", "vr_futures_only", "h_star")}
+            periods[c] = {p: {k: round(float(pr.loc[k, p]), 4) for k in ("vr_fut_fx", "vr_futures_only", "h_star", "vr_at_h_star",
+                                                                   "h_star_futures_only", "vr_futures_only_at_h_star",
+                                                                   "vr_futures_only_at_own_h_star") if k in pr.index}
                           for p in pr.columns}
     carry_out = {}
     for c in COMMODITIES:
@@ -297,6 +299,8 @@ def _fmt(v, f: str, lang: str) -> str | None:
         return sign + (f"R${nb}{num(v / 1e6, 1)}{nb}mi" if lang == "pt" else f"R${num(v / 1e6, 1)}{nb}mn")
     if f in ("brl", "brl0"):
         return ("R$" + nb if lang == "pt" else "R$") + num(v, 2 if f == "brl" else 0)
+    if f == "ratio":
+        return sign + num(abs(v), 2)
     if f == "pct1":
         return sign + num(round(abs(v) * 100, 1), 1) + "%"
     if f == "pct2":

@@ -181,6 +181,19 @@ def summary(res: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
+def futures_only_sizing(res: pd.DataFrame, h_fx: float) -> dict:
+    """Futures-only hedge (dollar open) at other sizes than 1:1. Separates the two reasons it can
+    fail: size (1:1 when physical moves less than futures) and the dollar (removing the natural
+    hedge). h_star_futures_only = min-variance ratio of the futures-only hedge;
+    vr_futures_only_at_h_star = futures-only hedge sized at the futures+FX h*."""
+    y = res["d_spot_pct"]
+    x = res["d_fut_usd_at_T"] / res["spot_start"]          # USD futures move at PTAX_T, % of spot
+    h_fo = np.cov(y, x)[0, 1] / x.var()
+    vr = lambda h: 1 - (y - h * x).var() / y.var()
+    return {"h_star_futures_only": h_fo, "vr_futures_only_at_own_h_star": vr(h_fo),
+            "vr_futures_only_at_h_star": vr(h_fx)}
+
+
 def by_period(res: pd.DataFrame) -> pd.DataFrame:
     """Key numbers (in % of position) for the full sample and each period."""
     rows = {}
@@ -197,6 +210,7 @@ def by_period(res: pd.DataFrame) -> pd.DataFrame:
             "h_star": opt["h_star"],
             "vr_at_h_star": opt["r2"],
             "mean_hedged_pct": r["hedge_fut_fx_pct"].mean(),
+            **futures_only_sizing(r, opt["h_star"]),
         }
     return pd.DataFrame(rows)
 

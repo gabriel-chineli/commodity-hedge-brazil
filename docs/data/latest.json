@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-21 01:28 UTC",
+ "generated_utc": "2026-12-21 01:30 UTC",
  "as_of": {
   "futures": {
    "coffee": "2026-12-18",
@@ -37,34 +37,58 @@
     "2015-2026": {
      "vr_fut_fx": 0.6854,
      "vr_futures_only": 0.4573,
-     "h_star": 0.7056
+     "h_star": 0.7056,
+     "vr_at_h_star": 0.8209,
+     "h_star_futures_only": 0.6416,
+     "vr_futures_only_at_h_star": 0.6457,
+     "vr_futures_only_at_own_h_star": 0.6522
     },
     "2015-2020": {
      "vr_fut_fx": 0.4037,
      "vr_futures_only": -0.3009,
-     "h_star": 0.5768
+     "h_star": 0.5768,
+     "vr_at_h_star": 0.8386,
+     "h_star_futures_only": 0.4397,
+     "vr_futures_only_at_h_star": 0.4696,
+     "vr_futures_only_at_own_h_star": 0.5202
     },
     "2021-2026": {
      "vr_fut_fx": 0.7643,
      "vr_futures_only": 0.6952,
-     "h_star": 0.7714
+     "h_star": 0.7714,
+     "vr_at_h_star": 0.8325,
+     "h_star_futures_only": 0.7889,
+     "vr_futures_only_at_h_star": 0.7444,
+     "vr_futures_only_at_own_h_star": 0.7447
     }
    },
    "soy": {
     "2015-2026": {
      "vr_fut_fx": 0.4706,
      "vr_futures_only": -0.0408,
-     "h_star": 0.808
+     "h_star": 0.808,
+     "vr_at_h_star": 0.4988,
+     "h_star_futures_only": 0.4729,
+     "vr_futures_only_at_h_star": 0.0835,
+     "vr_futures_only_at_own_h_star": 0.1678
     },
     "2015-2020": {
      "vr_fut_fx": 0.5627,
      "vr_futures_only": 0.0131,
-     "h_star": 0.8455
+     "h_star": 0.8455,
+     "vr_at_h_star": 0.5822,
+     "h_star_futures_only": 0.5093,
+     "vr_futures_only_at_h_star": 0.1042,
+     "vr_futures_only_at_own_h_star": 0.1847
     },
     "2021-2026": {
      "vr_fut_fx": 0.267,
      "vr_futures_only": -0.1487,
-     "h_star": 0.6865
+     "h_star": 0.6865,
+     "vr_at_h_star": 0.3374,
+     "h_star_futures_only": 0.4178,
+     "vr_futures_only_at_h_star": 0.0925,
+     "vr_futures_only_at_own_h_star": 0.1577
     }
    }
   },
@@ -232,63 +256,63 @@
      "delivery": "2027-01",
      "usc": 1285.0,
      "brl_bag": 160.93,
-     "volume": 7219
+     "volume": 7458
     },
     {
      "contract": "ZSH27",
      "delivery": "2027-03",
-     "usc": 1282.75,
-     "brl_bag": 160.65,
-     "volume": 11060
+     "usc": 1283.0,
+     "brl_bag": 160.68,
+     "volume": 11368
     },
     {
      "contract": "ZSK27",
      "delivery": "2027-05",
-     "usc": 1288.5,
-     "brl_bag": 161.37,
-     "volume": 3751
+     "usc": 1289.0,
+     "brl_bag": 161.43,
+     "volume": 3806
     },
     {
      "contract": "ZSN27",
      "delivery": "2027-07",
-     "usc": 1293.0,
-     "brl_bag": 161.93,
-     "volume": 2766
+     "usc": 1293.25,
+     "brl_bag": 161.96,
+     "volume": 2941
     },
     {
      "contract": "ZSQ27",
      "delivery": "2027-08",
-     "usc": 1271.25,
-     "brl_bag": 159.21,
-     "volume": 238
+     "usc": 1271.5,
+     "brl_bag": 159.24,
+     "volume": 268
     },
     {
      "contract": "ZSU27",
      "delivery": "2027-09",
      "usc": 1233.75,
      "brl_bag": 154.51,
-     "volume": 313
+     "volume": 325
     },
     {
      "contract": "ZSX27",
      "delivery": "2027-11",
      "usc": 1229.5,
      "brl_bag": 153.98,
-     "volume": 1341
+     "volume": 1389
     },
     {
      "contract": "ZSF28",
      "delivery": "2028-01",
      "usc": 1240.0,
      "brl_bag": 155.3,
-     "volume": 109
+     "volume": 111
     },
     {
      "contract": "ZSH28",
      "delivery": "2028-03",
      "usc": 1239.0,
      "brl_bag": 155.17,
-     "volume": 8
+     "volume": 12
     },
     {
      "contract": "ZSK28",
@@ -391,9 +415,9 @@
   }
  },
  "status": {
-  "run_utc": "2026-12-21 01:28 UTC",
+  "run_utc": "2026-12-21 01:30 UTC",
   "ok": true,
-  "last_success_utc": "2026-12-21 01:28 UTC",
+  "last_success_utc": "2026-12-21 01:30 UTC",
   "failed_steps": [],
   "sources": {
    "futures_coffee": {
@@ -452,7 +476,7 @@
     "state": "ok"
    }
   },
-  "runs_logged": 3,
+  "runs_logged": 4,
   "failed_runs_last_30": 0
  },
  "integrity": {
