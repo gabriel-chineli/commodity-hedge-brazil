@@ -92,12 +92,30 @@ def test_every_live_value_has_a_source():
     assert not missing, missing
 
 
-def test_one_pager_uses_page_numbers(tmp_path):
+def _note_texts(lang):
+    from src import onepager
+    t = onepager.content(LATEST, lang)
+    return t, [t["lede"], *(txt for _, txt in t["findings"])]
+
+
+def test_one_pager_uses_page_numbers():
+    from src import onepager
+    vr = LATEST["historical"]["variance_reduction"]
+    for lang in ("en", "pt"):
+        t, texts = _note_texts(lang)
+        assert len(t["findings"]) == 3
+        for c in ("coffee", "soy"):
+            assert onepager._pct(vr[c]["hedge_fut_fx"], lang) in texts[0]
+
+
+def test_one_pager_same_table_in_both_languages():
+    en, pt = _note_texts("en")[0]["rows"], _note_texts("pt")[0]["rows"]
+    norm = lambda rows: [(a.replace(",", "."), b.replace(",", "."), kind) for _, a, b, kind in rows]
+    assert norm(en) == norm(pt)
+
+
+def test_one_pager_is_a_single_page(tmp_path):
     from src import onepager
     for lang in ("en", "pt"):
-        t = onepager.content(LATEST, lang)
-        assert len(t["findings"]) == 3
-        p = onepager.render(LATEST, lang, tmp_path / f"o-{lang}.pdf")
-        assert p.read_bytes()[:4] == b"%PDF"
-    vr = LATEST["historical"]["variance_reduction"]["coffee"]["hedge_fut_fx"]
-    assert onepager._pct(vr, "en") in onepager.content(LATEST, "en")["findings"][1]
+        raw = onepager.render(LATEST, lang, tmp_path / f"o-{lang}.pdf").read_bytes()   # raises if it overflows
+        assert raw[:4] == b"%PDF" and raw.count(b"/Type /Page\n") == 1

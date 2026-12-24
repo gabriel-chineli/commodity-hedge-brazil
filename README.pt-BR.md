@@ -213,7 +213,7 @@ commodity-hedge-brazil/
 │   ├── listed_store.py  arquivo diário de todos os contratos futuros listados
 │   ├── cepea_live.py CEPEA D-1 pelo widget oficial + histórico local
 │   ├── carry.py      financiamento ao CDI, pontos a termo, caixa das chamadas de margem
-│   ├── onepager.py   resumo de 1 página em PDF (EN, PT) a partir do latest.json
+│   ├── onepager.py   nota de 1 página em PDF (EN, PT) a partir do latest.json
 │   ├── integrity.py  checagens dos dados (buracos, duplicidades, escala, saltos, rolagens)
 │   └── persist.py    backup de data/raw/ em um repositório privado
 ├── tests/            testes unitários (pytest): unidades, contratos, nocional, resultado por perna, dados
