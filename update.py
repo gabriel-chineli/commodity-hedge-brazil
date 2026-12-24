@@ -29,12 +29,13 @@ import sys
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 
 from src import cepea_live, forward
-from src.config import COMMODITIES
+from src.config import COMMODITIES, STUDY_END
 from src.fetch import ROOT, load_all
 from src.rounding import half_up
 
@@ -206,6 +207,27 @@ def log_run(sources: dict, integrity: dict | None) -> dict:
             "runs_logged": len(log), "failed_runs_last_30": int((log["ok"].tail(30) == 0).sum())}
 
 
+REPORT_TZ = ZoneInfo("America/Sao_Paulo")
+
+
+def reference_dates(as_of: dict, samples: dict, now: datetime | None = None) -> dict:
+    """The three dates every page and PDF quotes, defined once.
+
+    report        day the report was generated (Brasília)
+    market        last day with every price in: exchange, PTAX and CEPEA, both commodities. PTAX can
+                  be a day ahead of the exchange; the status table keeps the date of each source.
+    last_window_* start and end of the last 90-day window in the hedge study
+    """
+    now = now or datetime.now(timezone.utc)
+    last = [*as_of["futures"].values(), as_of["ptax"], *as_of["cepea"].values()]
+    ends = [s for s in samples.values() if s]
+    return {"report": str(now.astimezone(REPORT_TZ).date()),
+            "market": min((d for d in last if d), default=None),
+            "study_end": STUDY_END,
+            "last_window_start": max((s["last_window_start"] for s in ends), default=None),
+            "last_window_end": max((s["last_window_end"] for s in ends), default=None)}
+
+
 def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     img = DOCS / "img"
     img.mkdir(parents=True, exist_ok=True)
@@ -255,6 +277,10 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     as_of = {"futures": {c: str(data[c].index[-1].date()) for c in COMMODITIES} if data else {},
              "ptax": str(data["usdbrl"].index[-1].date()) if data else None,
              "cepea": {c: str(s.index[-1].date()) for c, s in cepea_full.items()}}
+    samples = {}
+    for c in COMMODITIES:
+        smp = _csv(f"{c}_hedge_sample.csv")
+        samples[c] = None if smp is None else {k: str(v) for k, v in smp.iloc[:, 0].items()}
     vol = {}
     liq = _csv("volume_liquidity.csv")
     for c in COMMODITIES:
@@ -269,12 +295,14 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
         vol[c] = v
     latest = {
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "dates": reference_dates(as_of, samples),
         "as_of": as_of,
         "steps": LOG,
         "historical": {"variance_reduction": hist, "by_period": periods, "tail_risk": tails, "by_year": years, "extras": extras,
                        "part1": {c: {k: round(float(p1.loc[k, c]), 4) for k in
                                      ("corr_commodity_fx", "share_commodity", "share_fx", "share_covariance",
                                       "usdbrl_start", "usdbrl_end")} for c in COMMODITIES} if p1 is not None else {},
+                       "part1_end": str(p1.loc["end"].iloc[0]) if p1 is not None else None,
                        "fx_share_of_brl_rise": {c: round(float(p1.loc["fx_share_of_total", c]), 4)
                                                 for c in COMMODITIES} if p1 is not None else {}},
         "carry": carry_out,
@@ -409,7 +437,7 @@ def main(offline: bool = False) -> int:
     latest = build_docs(data, fwd, cepea, widget, status, rep)
     LOG["static_html"] = f"{bake_static(latest)} values written"
     one_pager(latest)
-    print(json.dumps({"as_of": latest["as_of"], "steps": LOG}, indent=1))
+    print(json.dumps({"dates": latest["dates"], "as_of": latest["as_of"], "steps": LOG}, indent=1))
     return 1 if any(v.startswith("FAILED") for v in LOG.values()) else 0
 
 

@@ -35,11 +35,11 @@ import numpy as np
 import pandas as pd
 
 try:                      # works both as `python -m src.hedge` and from notebooks with src/ on path
-    from .config import COMMODITIES
+    from .config import COMMODITIES, STUDY_END
     from .pricing import contracts_for
     from .rounding import half_up
 except ImportError:
-    from config import COMMODITIES
+    from config import COMMODITIES, STUDY_END
     from pricing import contracts_for
     from rounding import half_up
 
@@ -60,6 +60,12 @@ ALIASES = {
     "fut_cents": ["fut_cents", "usc", "fut"],
     "ptax": ["ptax", "usdbrl"],
 }
+
+
+def load_panel(commodity: str) -> pd.DataFrame:
+    """Daily frame written by basis.py, cut at the end of the study sample (config.STUDY_END)."""
+    df = pd.read_csv(OUT / f"basis_{commodity}_daily.csv", index_col=0, parse_dates=True)
+    return df.loc[:STUDY_END]
 
 
 def prepare_panel(df: pd.DataFrame, commodity: str) -> pd.DataFrame:
@@ -446,7 +452,7 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float | None =
     """futures="v2" uses roll-adjusted futures when the panel has `usc_adj`; "v1" ignores it."""
     sacas = sacas or default_sacas(commodity)
     if panel is None:
-        panel = pd.read_csv(OUT / f"basis_{commodity}_daily.csv", index_col=0, parse_dates=True)
+        panel = load_panel(commodity)
     raw_panel = panel
     if futures == "v1":
         panel = panel.drop(columns=["usc_adj"], errors="ignore")
@@ -485,6 +491,9 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float | None =
                    "corr_futures_usd_90d": np.corrcoef(fut_move, fx_move)[0, 1],
                    **{f"oos_{k}": v for k, v in oos.items()}},
                   name=commodity).to_csv(OUT / f"{commodity}_hedge_extras.csv")
+        pd.Series({"first_window_start": res.index[0].date(), "last_window_start": res.index[-1].date(),
+                   "last_window_end": res["end_date"].iloc[-1].date(), "windows": len(res)},
+                  name=commodity).to_csv(OUT / f"{commodity}_hedge_sample.csv")
         rounding.to_csv(OUT / f"{commodity}_hedge_rounding.csv")
         if versions is not None:
             versions.to_csv(OUT / f"{commodity}_hedge_v1_vs_v2.csv")

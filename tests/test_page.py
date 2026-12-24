@@ -146,3 +146,41 @@ def test_one_pager_is_a_single_page(tmp_path):
     for lang in ("en", "pt"):
         raw = onepager.render(LATEST, lang, tmp_path / f"o-{lang}.pdf").read_bytes()   # raises if it overflows
         assert raw[:4] == b"%PDF" and raw.count(b"/Type /Page\n") == 1
+
+
+# ---- reference dates and the closed study sample
+def test_reference_dates_are_defined_once():
+    import update
+    from datetime import datetime, timezone
+    as_of = {"futures": {"coffee": "2026-12-23", "soy": "2026-12-23"}, "ptax": "2026-12-24",
+             "cepea": {"coffee": "2026-12-23", "soy": "2026-12-23"}}
+    smp = {c: {"last_window_start": "2026-09-18", "last_window_end": "2026-12-17"} for c in ("coffee", "soy")}
+    d = update.reference_dates(as_of, smp, datetime(2026, 12, 25, 1, 0, tzinfo=timezone.utc))
+    assert d["report"] == "2026-12-24"                       # still the 24th in Brasília
+    assert d["market"] == "2026-12-23"                       # PTAX alone being ahead does not count
+    assert (d["last_window_start"], d["last_window_end"]) == ("2026-09-18", "2026-12-17")
+
+
+def test_page_and_pdf_quote_the_same_dates():
+    from src import onepager
+    keys = {el["data-k"] for el in _soup().find_all(attrs={"data-k": True})}
+    assert {"dates.report", "dates.market", "dates.last_window_end", "dates.study_end"} <= keys
+    assert not any(k.startswith("as_of.") for k in keys)
+    for lang in ("en", "pt"):
+        t = onepager.content(LATEST, lang)
+        assert t["date"] == onepager._date(LATEST["dates"]["report"], lang)
+        for k in ("report", "market", "last_window_end", "study_end"):
+            assert onepager._date(LATEST["dates"][k], lang) in t["source"]
+
+
+def test_hedge_study_is_a_closed_sample():
+    from src.config import STUDY_END
+    assert LATEST["dates"]["study_end"] == STUDY_END >= LATEST["dates"]["last_window_end"]
+
+
+def test_whole_contracts_are_the_headline_and_fractional_is_labelled():
+    vr = LATEST["historical"]["variance_reduction"]["coffee"]
+    assert (half_up(vr["hedge_fut_fx"] * 100), half_up(vr["hedge_fut_fx_exact"] * 100)) == (69, 68)
+    for el in _soup().select('[data-k$="hedge_fut_fx_exact"]'):
+        text = (el.find_parent("tr") or el.find_parent(attrs={"data-l": True})).get_text(" ").lower()
+        assert "theor" in text or "teor" in text or "teóric" in text

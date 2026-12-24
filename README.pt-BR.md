@@ -12,7 +12,7 @@ Uma empresa compra café ou soja no físico no Brasil e vende 90 dias depois: **
 
 **O risco é medido em % do valor da posição no início de cada janela.** Em reais, o café foi de cerca de R$ 450 a saca em 2015 para mais de R$ 2.000 em 2025, e a variância cresce com o quadrado do preço. Medido em reais, as janelas que começam em 2021 ou depois respondem por 97% da variância do café e 60% da soja, então um número "desde 2015" em reais é, na prática, um número de 2021 a 2026. Todos os resultados abaixo estão em % da posição, e também separados em 2015–2020 e 2021–2026.
 
-Um resumo de 1 página em PDF, refeito todo dia com os mesmos números: [Português](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-pt.pdf) · [English](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-en.pdf).
+Um resumo de 1 página em PDF, com os mesmos números: [Português](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-pt.pdf) · [English](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-en.pdf).
 
 A história completa está em [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb) (em inglês). Um resumo visual de uma página está em [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/?lang=pt).
 
@@ -20,7 +20,7 @@ A história completa está em [`notebooks/analysis.ipynb`](notebooks/analysis.ip
 
 ## Resumo executivo
 
-Todos os números: janelas de 90 dias com início de janeiro de 2015 a setembro de 2026, resultado em % do valor da posição, hedge em contratos inteiros. Eles são atualizados todo dia na página; os valores aqui são de dezembro de 2026.
+Todos os números: janelas de 90 dias com início de janeiro de 2015 a setembro de 2026, resultado em % do valor da posição, hedge em contratos inteiros. **O estudo do hedge é uma amostra fechada:** operações encerradas até 18 de dezembro de 2026 (`STUDY_END` em `src/config.py`), então este README, a página e os PDFs mostram os mesmos resultados. Preços, diferencial, cenários e posicionamento na página seguem atualizados todo dia útil.
 
 - **Café (10 mil sacas, 35 contratos ICE):** ICE + dólar cortou **69%** da variância do resultado de 90 dias: 40% nas janelas que começam em 2015–2020, 76% em 2021–2026. Ano a ano, foi de −63% a 92%, então o número agregado esconde muita coisa.
 - **Soja (1 milhão de sacas, 441 contratos CBOT):** só a CBOT **não reduz o risco** (−4%), porque soja e dólar andam em direções opostas e vender CBOT tira esse hedge natural. Com a perna de dólar: **47%** (56% antes de 2021, 27% depois).
@@ -79,7 +79,7 @@ Calculada separadamente para as janelas que começam em cada ano completo (2015�
 | Só janelas que começam e terminam em dias líquidos | 71% | 46% |
 | Hedge em % do volume diário do primeiro vencimento | 0,24% | 0,36% |
 
-Contratos inteiros contra fracionados: o hedge futuros + dólar usa contratos inteiros (35 no café, 441 na soja) e vende o nocional em dólar desses contratos. Arredondar o café para cima, 36 contratos, daria 66%; na soja dá o mesmo com 440 ou 441. Tabelas completas: `outputs/<commodity>_hedge_periods.csv`, `_hedge_rounding.csv`, `_hedge_v1_vs_v2.csv`.
+Contratos inteiros contra fracionados: o hedge futuros + dólar usa contratos inteiros (35 no café, 441 na soja) e vende o nocional em dólar desses contratos. A redução do café é de 68,54% com contratos inteiros e 67,80% com fracionados. Nessa precisão a data de corte importa: com dados até 23 de dezembro de 2026, o valor com contratos inteiros é de 68,48%, que arredonda para 68%, então leia 68% e 69% como o mesmo resultado. Arredondar o café para cima, 36 contratos, daria 66%; na soja dá o mesmo com 440 ou 441. Tabelas completas: `outputs/<commodity>_hedge_periods.csv`, `_hedge_rounding.csv`, `_hedge_v1_vs_v2.csv`.
 
 ![Resultado de 90 dias, café](outputs/coffee_pnl_timeseries.png)
 ![Resultado de 90 dias, soja](outputs/soy_pnl_timeseries.png)
@@ -93,7 +93,7 @@ Contratos inteiros contra fracionados: o hedge futuros + dólar usa contratos in
 - **Resumo:** a pergunta, os números principais, tabela lado a lado, efetividade ano a ano, VaR / ES, carrego e chamadas de margem, método, limitações e glossário.
 - **Café / Soja:** resultado do hedge ao longo do tempo, hedge ratio, chamadas de margem, diferencial e sazonalidade, liquidez.
 - **Apêndice:** cenários simulados de 90 dias a partir dos preços de hoje (marcados como modelo, não histórico) e posicionamento na CFTC.
-- Abaixo da introdução, uma linha de status mostra se cada fonte está em dia, qual falhou, se alguma (a página mantém o último dado bom e avisa), e a última atualização completa.
+- Abaixo da introdução, três datas de referência (geração do relatório, última observação de mercado, fim da última janela de 90 dias) e uma linha de status que mostra se cada fonte está em dia, qual falhou, se alguma (a página mantém o último dado bom e avisa), e a última atualização completa.
 
 ## Fontes de dados
 

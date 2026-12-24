@@ -81,7 +81,7 @@ def content(d: dict, lang: str) -> dict:
     A, B, ALL = "2015-2020", "2021-2026", "2015-2026"
     cc, cs = carry["coffee"], carry["soy"]
     p = lambda v, dec=0: _pct(v, lang, dec)
-    asof = _date(d["as_of"]["ptax"], lang)
+    dt = {k: _date(v, lang) for k, v in d["dates"].items()}
     cof, soy, soy_cbot = vr["coffee"]["hedge_fut_fx"], vr["soy"]["hedge_fut_fx"], vr["soy"]["hedge_futures"]
     corr = _num(ex["soy"]["corr_futures_usd_90d"], lang)
     n = _int(round(per["coffee"][ALL]["windows"], -1), lang)
@@ -95,6 +95,7 @@ def content(d: dict, lang: str) -> dict:
             None,
             pair(lambda c: p(vr[c]["hedge_futures"])),
             pair(lambda c: p(vr[c]["hedge_fut_fx"])),
+            pair(lambda c: p(vr[c]["hedge_fut_fx_exact"])),
             pair(lambda c: p(P(c, A)["vr_fut_fx"])),
             pair(lambda c: p(P(c, B)["vr_fut_fx"])),
             None,
@@ -111,7 +112,7 @@ def content(d: dict, lang: str) -> dict:
             pair(lambda c: _num(P(c, ALL)["h_star"], lang)),
             pair(lambda c: _int(ex[c]["contracts"], lang)),
         ]
-        sub = {3, 4}
+        sub = {3, 4, 5}
         return [(l, *(v or ("", "")), "head" if v is None else "sub" if i in sub else "")
                 for i, (l, v) in enumerate(zip(lab, vals, strict=True))]
 
@@ -119,7 +120,7 @@ def content(d: dict, lang: str) -> dict:
         cbot = (f"A CBOT hedge on its own left variance {p(-soy_cbot)} higher than no hedge at all."
                 if soy_cbot < 0 else f"A CBOT hedge on its own cut variance by only {p(soy_cbot)}.")
         return {
-            "kicker": "Commodity Hedge Brazil", "section": "Coffee and soybeans", "date": asof,
+            "kicker": "Commodity Hedge Brazil", "section": "Coffee and soybeans", "date": dt["report"],
             "title": "Coffee and soy hedging in Brazil: CBOT alone "
                      + ("does not cut soy risk" if soy_cbot < 0 else "does little for soy risk"),
             "byline": f"{AUTHOR}  |  90-day hedge results for physical coffee and soybeans in Brazil, 2015–2026",
@@ -149,14 +150,14 @@ def content(d: dict, lang: str) -> dict:
             ],
             "table_title": "Figure 1. Hedge results, 2015–2026",
             "table_cols": ["Coffee", "Soy"],
-            "rows": rows(["Variance reduction", "Exchange only", "Exchange + dollar", "2015–20", "2021–26",
+            "rows": rows(["Variance reduction", "Exchange only", "Exchange + dollar", "Fractional contracts (theory)", "2015–20", "2021–26",
                           "Risk, % of position", "Std. deviation, unhedged", "Std. deviation, hedged",
                           "VaR 95%, unhedged", "VaR 95%, hedged",
                           "Cost and cash, % of position", "Financing at CDI", "Forward points earned",
                           "Margin calls, median", "Margin calls, worst",
                           "Hedge size", "Minimum-variance ratio", "Contracts at 1:1"]),
             "table_note": "90-day trades. Hedged = futures + dollar. Coffee: 10,000 bags of 60 kg, ICE. "
-                          "Soy: 1,000,000 bags (one Panamax), CBOT.",
+                          "Soy: 1,000,000 bags (one Panamax), CBOT. Whole contracts unless stated.",
             "chart_title": "Figure 2. Variance removed by the futures + dollar hedge, by year of purchase",
             "panels": ["Coffee (ICE)", "Soybeans (CBOT)"],
             "chart_note": "Negative = the hedge increased risk. The last bar covers only trades already closed.",
@@ -167,13 +168,15 @@ def content(d: dict, lang: str) -> dict:
                       f"figures are estimates. Free futures data covers only the rolling front month; the series is "
                       f"adjusted for rolls here. Initial margin, brokerage, exchange fees and bid-ask spreads are not included.",
             "source": f"Source: CEPEA/ESALQ-USP, ICE and CBOT via Yahoo Finance, Banco Central do Brasil, author's "
-                      f"calculations. Data to {asof}. Code and daily update: {URL}. Independent study based on a "
+                      f"calculations. Report generated on {dt['report']}; last market data {dt['market']}; last 90-day "
+                      f"trade closed on {dt['last_window_end']}. The hedge study is a sample closed on {dt['study_end']}; "
+                      f"only prices and scenarios on the web page are updated daily. Code: {URL}. Independent study based on a "
                       f"historical simulation; not investment advice.",
         }
     cbot = (f"O hedge só com CBOT deixou a variância {p(-soy_cbot)} maior do que ficar sem hedge."
             if soy_cbot < 0 else f"O hedge só com CBOT reduziu a variância em apenas {p(soy_cbot)}.")
     return {
-        "kicker": "Commodity Hedge Brazil", "section": "Café e soja", "date": asof,
+        "kicker": "Commodity Hedge Brazil", "section": "Café e soja", "date": dt["report"],
         "title": "Hedge de café e soja no Brasil: a CBOT sozinha "
                  + ("não reduz o risco da soja" if soy_cbot < 0 else "reduz pouco o risco da soja"),
         "byline": f"{AUTHOR}  |  Resultado do hedge de 90 dias para café e soja físicos no Brasil, 2015–2026",
@@ -203,14 +206,14 @@ def content(d: dict, lang: str) -> dict:
         ],
         "table_title": "Figura 1. Resultado do hedge, 2015–2026",
         "table_cols": ["Café", "Soja"],
-        "rows": rows(["Redução da variância", "Só bolsa", "Bolsa + dólar", "2015–20", "2021–26",
+        "rows": rows(["Redução da variância", "Só bolsa", "Bolsa + dólar", "Contratos fracionados (teórico)", "2015–20", "2021–26",
                       "Risco, % da posição", "Desvio-padrão, sem hedge", "Desvio-padrão, com hedge",
                       "VaR 95%, sem hedge", "VaR 95%, com hedge",
                       "Custo e caixa, % da posição", "Financiamento a CDI", "Ganho no dólar a termo",
                       "Chamadas de margem, mediana", "Chamadas de margem, pior",
                       "Tamanho do hedge", "Razão de variância mínima", "Contratos no 1:1"]),
         "table_note": "Operações de 90 dias. Com hedge = futuros + dólar. Café: 10 mil sacas de 60 kg, ICE. "
-                      "Soja: 1 milhão de sacas (um Panamax), CBOT.",
+                      "Soja: 1 milhão de sacas (um Panamax), CBOT. Contratos inteiros, salvo indicação.",
         "chart_title": "Figura 2. Variância eliminada pelo hedge de futuros + dólar, por ano de compra",
         "panels": ["Café (ICE)", "Soja (CBOT)"],
         "chart_note": "Negativo = o hedge aumentou o risco. A última barra só tem as operações já encerradas.",
@@ -221,7 +224,9 @@ def content(d: dict, lang: str) -> dict:
                   f"estimativas. Os dados gratuitos de futuros só trazem o primeiro vencimento contínuo; a série foi "
                   f"ajustada pelas rolagens. Margem inicial, corretagem, emolumentos e bid-ask ficaram fora da conta.",
         "source": f"Fonte: CEPEA/ESALQ-USP, ICE e CBOT via Yahoo Finance, Banco Central do Brasil, cálculos do autor. "
-                  f"Dados até {asof}. Código e atualização diária: {URL}. Estudo independente com simulação histórica; "
+                  f"Relatório gerado em {dt['report']}; última observação de mercado em {dt['market']}; "
+                  f"última operação de 90 dias encerrada em {dt['last_window_end']}. O estudo do hedge é uma amostra fechada "
+                  f"em {dt['study_end']}; só os preços e cenários da página são atualizados todo dia. Código: {URL}. Estudo independente com simulação histórica; "
                   f"não é recomendação de investimento.",
     }
 

@@ -205,9 +205,9 @@ def plot(commodity: str, res: pd.DataFrame, m: pd.DataFrame):
 
 def run(commodity: str, res: pd.DataFrame | None = None, panel: pd.DataFrame | None = None,
         save: bool = True, refresh: bool = False) -> dict:
-    from .hedge import simulate
+    from .hedge import load_panel, simulate
     if panel is None:
-        panel = pd.read_csv(OUT / f"basis_{commodity}_daily.csv", index_col=0, parse_dates=True)
+        panel = load_panel(commodity)
     panel = prepare_panel(panel, commodity) if "fut_brl" not in panel else panel
     if res is None:
         res = simulate(panel, commodity)

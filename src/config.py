@@ -15,6 +15,13 @@ SOY_BUSHEL_KG = 27.2155422  # 60 lb bushel
 
 START_DATE = "2015-01-01"
 
+# The hedge study (part 3, carry and margin) uses trades closed by this date, the sample the README
+# quotes. Prices, basis, scenarios and positioning keep updating daily. Without a closed sample each
+# new window moves the headline by a few hundredths of a point, and coffee sits next to a rounding
+# edge (68.54% on this date, 68.48% with data to 2026-12-23). To revise the study: move the date,
+# rerun update.py and update the numbers in the two READMEs.
+STUDY_END = "2026-12-18"
+
 COMMODITIES = {
     "coffee": {
         "name": "Arabica coffee (ICE KC)",
