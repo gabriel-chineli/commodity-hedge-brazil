@@ -76,6 +76,11 @@ def prepare_panel(df: pd.DataFrame, commodity: str) -> pd.DataFrame:
     return out
 
 
+def whole_contracts(x: float) -> int:
+    """Nearest whole number of contracts, halves rounded up (Python's round() sends 440.5 to 440)."""
+    return int(floor(x + 0.5))
+
+
 def simulate(panel: pd.DataFrame, commodity: str, sacas: float | None = None,
              horizon_days: int = 90, hedge_ratio: float = 1.0,
              n_contracts: int | None = None) -> pd.DataFrame:
@@ -85,7 +90,7 @@ def simulate(panel: pd.DataFrame, commodity: str, sacas: float | None = None,
     sacas = sacas or default_sacas(commodity)
     n_full = contracts_for(sacas, commodity)            # exact contracts for a 1:1 hedge
     n_exact = hedge_ratio * n_full
-    n = round(n_exact) if n_contracts is None else n_contracts
+    n = whole_contracts(n_exact) if n_contracts is None else n_contracts
 
     idx = panel.index
     targets = idx + pd.Timedelta(days=horizon_days)
@@ -229,7 +234,7 @@ def rounding_check(panel: pd.DataFrame, commodity: str, sacas: float | None = No
     n_full = contracts_for(sacas or default_sacas(commodity), commodity)
     rows = {}
     for tag, n in (("exact", None), ("floor", floor(n_full)), ("ceil", ceil(n_full)),
-                   ("nearest", round(n_full))):
+                   ("nearest", whole_contracts(n_full))):
         r = simulate(panel, commodity, sacas, n_contracts=n)
         col = "hedge_fut_fx_exact" if n is None else "hedge_fut_fx"
         rows[tag] = {"contracts": n_full if n is None else n,

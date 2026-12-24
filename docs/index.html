@@ -85,6 +85,15 @@
   .callout { border-left: 3px solid var(--red); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; max-width: 760px; }
   ol.lim li { margin: 8px 0; max-width: 760px; }
   .note { font-size: 13px; color: var(--text2); }
+  .status { font-size: 13px; color: var(--text2); margin: 18px 0 0; max-width: 760px; }
+  .status summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+  .status summary::-webkit-details-marker { display: none; }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text2); flex-shrink: 0; }
+  .status[data-state="ok"] .dot { background: #2e9e5b; }
+  .status[data-state="degraded"] .dot { background: var(--red); }
+  .status table { font-size: 13px; margin: 8px 0 0; }
+  .status td, .status th { padding: 4px 10px 4px 0; }
+  .status .bad { color: var(--red); font-weight: 600; }
   footer { padding-top: 48px; padding-bottom: 64px; font-size: 13px; color: var(--text2); }
 
   .tabs { display: flex; gap: 4px; margin-top: 32px; border-bottom: 1px solid var(--grid); }
@@ -147,6 +156,11 @@
     <a data-l="en" href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/README.md">README</a>
     <a data-l="pt" href="https://github.com/gabriel-chineli/commodity-hedge-brazil/blob/main/README.pt-BR.md">README em português</a>
   </div>
+
+  <details class="status" id="status" data-state="unknown">
+    <summary><span class="dot" aria-hidden="true"></span><span id="status-line"><span data-l="en">Data status: loading…</span><span data-l="pt">Status dos dados: carregando…</span></span></summary>
+    <table id="status-table"><thead><tr><th><span data-l="en">Source</span><span data-l="pt">Fonte</span></th><th><span data-l="en">Latest data</span><span data-l="pt">Dado mais recente</span></th><th><span data-l="en">State</span><span data-l="pt">Situação</span></th></tr></thead><tbody></tbody></table>
+  </details>
 
   <nav class="tabs" role="tablist" aria-label="Sections / Seções">
     <button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" data-tab="summary">Summary</button>
@@ -355,8 +369,8 @@
   </figure>
   <h2 data-l="en">Volume and positioning: the market absorbs the hedge easily</h2>
   <h2 data-l="pt">Volume e posicionamento: o mercado absorve o hedge com folga</h2>
-  <p data-l="en">441 CBOT contracts are <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0.36%</strong> of a normal day's front-month volume (median <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121,111</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Fund flows move with price (0.63) but do not predict the next 13 weeks (0.03). Latest CFTC report (<span data-k="volume.soy.cot_date" data-f="date">16 December 2026</span>): funds net <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">long 12%</span> of open interest.</p>
-  <p data-l="pt">441 contratos da CBOT são <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0,36%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121.111</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. O fluxo dos fundos anda com o preço (0,63), mas não prevê as 13 semanas seguintes (0,03). Último relatório da CFTC (<span data-k="volume.soy.cot_date" data-f="date">16 de dezembro de 2026</span>): fundos com posição líquida <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">comprada em 12%</span> do open interest.</p>
+  <p data-l="en">441 CBOT contracts are <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0.36%</strong> of a normal day's front-month volume (median <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121,602</span> contracts in the last 12 months). CFTC data shows who is on the other side: producers and merchants are structurally net short, because they hedge, and funds swing between long and short. Fund flows move with price (0.63) but do not predict the next 13 weeks (0.03). Latest CFTC report (<span data-k="volume.soy.cot_date" data-f="date">16 December 2026</span>): funds net <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">long 12%</span> of open interest.</p>
+  <p data-l="pt">441 contratos da CBOT são <strong data-k="volume.soy.hedge_pct_of_daily_volume" data-f="pct2">0,36%</strong> do volume de um dia normal do primeiro vencimento (mediana de <span data-k="volume.soy.front_month_median_daily_volume" data-f="int">121.602</span> contratos nos últimos 12 meses). Os dados da CFTC mostram quem está do outro lado: produtores e tradings ficam vendidos de forma estrutural, porque fazem hedge, e os fundos alternam entre comprados e vendidos. O fluxo dos fundos anda com o preço (0,63), mas não prevê as 13 semanas seguintes (0,03). Último relatório da CFTC (<span data-k="volume.soy.cot_date" data-f="date">16 de dezembro de 2026</span>): fundos com posição líquida <span data-k="volume.soy.mm_net_pct_oi" data-f="signed">comprada em 12%</span> do open interest.</p>
   <figure>
     <img src="img/volume_soy.png" alt="Soy: front-month volume and open interest, and net positions by trader type" loading="lazy">
     <figcaption><span data-l="en">Top: front-month daily volume and open interest (CFTC). Bottom: net long as % of open interest, funds (red) vs producers and merchants (blue). Weekly, updated by the daily robot.</span><span data-l="pt">Em cima: volume diário do primeiro vencimento e open interest (CFTC). Embaixo: posição líquida em % do open interest, fundos (vermelho) vs produtores e tradings (azul). Semanal, atualizado pelo robô diário.</span></figcaption>
@@ -377,14 +391,14 @@
     <thead><tr><th><span data-l="en">Bought today (coffee 10,000 sacas, soy 1,000,000), next 90 days</span><span data-l="pt">Compra hoje (café 10 mil sacas, soja 1 milhão), próximos 90 dias</span></th><th class="n"><span data-l="en">Coffee</span><span data-l="pt">Café</span></th><th class="n"><span data-l="en">Soy</span><span data-l="pt">Soja</span></th></tr></thead>
     <tbody>
       <tr><td><span data-l="en">Physical price today (CEPEA, BRL/saca)</span><span data-l="pt">Preço físico hoje (CEPEA, R$/saca)</span></td><td class="n" data-k="forward.coffee.spot_brl_bag" data-f="brl">R$1,690.16</td><td class="n" data-k="forward.soy.spot_brl_bag" data-f="brl">R$165.59</td></tr>
-      <tr><td><span data-l="en">Futures today (ICE/CBOT front month, BRL/saca)</span><span data-l="pt">Futuro hoje (1º vencimento ICE/CBOT, R$/saca)</span></td><td class="n" data-k="forward.coffee.fut_brl_bag" data-f="brl">R$2,098.74</td><td class="n" data-k="forward.soy.fut_brl_bag" data-f="brl">R$158.93</td></tr>
+      <tr><td><span data-l="en">Futures today (ICE/CBOT front month, BRL/saca)</span><span data-l="pt">Futuro hoje (1º vencimento ICE/CBOT, R$/saca)</span></td><td class="n" data-k="forward.coffee.fut_brl_bag" data-f="brl">R$2,098.74</td><td class="n" data-k="forward.soy.fut_brl_bag" data-f="brl">R$159.21</td></tr>
       <tr><td><span data-l="en">5% worst case, unhedged</span><span data-l="pt">5% piores casos, sem hedge</span></td><td class="n" data-k="forward.coffee.risk90.unhedged.p5_brl" data-f="mn">−R$4.1 mn</td><td class="n" data-k="forward.soy.risk90.unhedged.p5_brl" data-f="mn">−R$29.5 mn</td></tr>
       <tr><td><span data-l="en">5% worst case, exchange only (dollar open)</span><span data-l="pt">5% piores casos, só bolsa (dólar aberto)</span></td><td class="n" data-k="forward.coffee.risk90.hedge_futures.p5_brl" data-f="mn">−R$4.0 mn</td><td class="n" data-k="forward.soy.risk90.hedge_futures.p5_brl" data-f="mn">−R$31.8 mn</td></tr>
       <tr><td><span data-l="en">5% worst case, exchange + dollar</span><span data-l="pt">5% piores casos, bolsa + dólar</span></td><td class="n" data-k="forward.coffee.risk90.hedge_fut_fx.p5_brl" data-f="mn">−R$3.2 mn</td><td class="n" data-k="forward.soy.risk90.hedge_fut_fx.p5_brl" data-f="mn">−R$26.7 mn</td></tr>
       <tr><td><span data-l="en">Variance removed, exchange + dollar</span><span data-l="pt">Variância eliminada, bolsa + dólar</span></td><td class="n" data-k="forward.coffee.risk90.hedge_fut_fx.variance_reduction" data-f="pct">62%</td><td class="n" data-k="forward.soy.risk90.hedge_fut_fx.variance_reduction" data-f="pct">50%</td></tr>
       <tr><td><span data-l="en">Volatility today (BRL futures, annualised)</span><span data-l="pt">Volatilidade hoje (futuro em R$, anualizada)</span></td><td class="n" data-k="forward.coffee.vol_brl_now_ann" data-f="pct">35%</td><td class="n" data-k="forward.soy.vol_brl_now_ann" data-f="pct">23%</td></tr>
       <tr><td><span data-l="en">Long-run volatility since 2015</span><span data-l="pt">Volatilidade média desde 2015</span></td><td class="n" data-k="forward.coffee.vol_brl_longrun_ann" data-f="pct">34%</td><td class="n" data-k="forward.soy.vol_brl_longrun_ann" data-f="pct">21%</td></tr>
-      <tr><td><span data-l="en">Futures 12 months out, 90% range (BRL/saca)</span><span data-l="pt">Futuro daqui a 12 meses, faixa de 90% (R$/saca)</span></td><td class="n"><span data-k="forward.coffee.fan_12m.p5" data-f="brl0">R$1,178</span> – <span data-k="forward.coffee.fan_12m.p95" data-f="brl0">R$3,703</span></td><td class="n"><span data-k="forward.soy.fan_12m.p5" data-f="brl0">R$108</span> – <span data-k="forward.soy.fan_12m.p95" data-f="brl0">R$233</span></td></tr>
+      <tr><td><span data-l="en">Futures 12 months out, 90% range (BRL/saca)</span><span data-l="pt">Futuro daqui a 12 meses, faixa de 90% (R$/saca)</span></td><td class="n"><span data-k="forward.coffee.fan_12m.p5" data-f="brl0">R$1,178</span> – <span data-k="forward.coffee.fan_12m.p95" data-f="brl0">R$3,703</span></td><td class="n"><span data-k="forward.soy.fan_12m.p5" data-f="brl0">R$108</span> – <span data-k="forward.soy.fan_12m.p95" data-f="brl0">R$234</span></td></tr>
     </tbody>
   </table>
 
@@ -534,6 +548,38 @@
       document.querySelectorAll(".asof-foot").forEach(function (el) {
         el.textContent = (el.closest("[data-l=pt]") ? "Dados até " : "Data through ") + day(fut) + ".";
       });
+      renderStatus(pt);
+    }
+    var SRC = {
+      futures_coffee: ["ICE coffee (Yahoo KC=F)", "Café ICE (Yahoo KC=F)"],
+      futures_soy: ["CBOT soy (Yahoo ZS=F)", "Soja CBOT (Yahoo ZS=F)"],
+      ptax: ["PTAX (Banco Central)", "PTAX (Banco Central)"],
+      cepea_coffee: ["CEPEA arabica", "CEPEA arábica"],
+      cepea_soy: ["CEPEA soy Paranaguá", "CEPEA soja Paranaguá"],
+      listed_coffee: ["Listed ICE contracts (archive)", "Contratos ICE listados (arquivo)"],
+      listed_soy: ["Listed CBOT contracts (archive)", "Contratos CBOT listados (arquivo)"],
+      cftc_coffee: ["CFTC positions, coffee (weekly)", "Posições CFTC, café (semanal)"],
+      cftc_soy: ["CFTC positions, soy (weekly)", "Posições CFTC, soja (semanal)"]
+    };
+    var STATE = {ok: ["current", "em dia"], stale: ["behind", "atrasado"], failed: ["failed today, showing last good data", "falhou hoje, mostrando o último dado bom"]};
+    function renderStatus(pt) {
+      var st = data.status, box = document.getElementById("status");
+      if (!st || !st.sources || !box) return;
+      var i = pt ? 1 : 0, bad = [], rows = "";
+      Object.keys(st.sources).forEach(function (k) {
+        var s = st.sources[k], name = (SRC[k] || [k, k])[i], lab = (STATE[s.state] || [s.state, s.state])[i];
+        if (s.state !== "ok") bad.push(name);
+        rows += "<tr><td>" + name + "</td><td>" + (s.latest ? day(s.latest) : "–") + "</td><td" +
+          (s.state !== "ok" ? ' class="bad"' : "") + ">" + lab + "</td></tr>";
+      });
+      box.querySelector("tbody").innerHTML = rows;
+      box.setAttribute("data-state", bad.length ? "degraded" : "ok");
+      var last = st.last_success_utc ? st.last_success_utc : (pt ? "nenhuma ainda" : "none yet");
+      var line = bad.length
+        ? (pt ? "Atenção: " + bad.join(", ") + " sem dado novo. A página mostra o último dado bom. Última atualização completa: "
+              : "Heads-up: no new data from " + bad.join(", ") + ". The page shows the last good data. Last complete update: ") + last + "."
+        : (pt ? "Todas as fontes em dia. Atualizado em " : "All sources current. Updated ") + st.run_utc + ".";
+      document.getElementById("status-line").textContent = line + (pt ? " Detalhes" : " Details");
     }
     new MutationObserver(render).observe(d, {attributes: true, attributeFilter: ["lang"]});
     fetch("data/latest.json", {cache: "no-store"}).then(function (r) { return r.json(); })

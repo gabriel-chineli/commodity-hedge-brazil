@@ -17,6 +17,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -42,6 +43,17 @@ def _commodity_key(commodity_or_ticker: str) -> str:
     raise KeyError(f"unknown commodity or ticker: {commodity_or_ticker}")
 
 
+def settled_mask(timestamps, tz: str) -> np.ndarray:
+    """Which Yahoo daily bars are settled days. A finished bar is stamped 00:00 exchange time.
+    While a session is open Yahoo appends a live bar stamped with the last trade time (dated
+    Sunday for the Sunday-evening electronic session): a partial price, not a settle. Drop the
+    last bar when it is live, and any weekend-dated bar."""
+    local = pd.to_datetime(timestamps, unit="s", utc=True).tz_convert(tz)
+    midnight = np.asarray((local.hour == 0) & (local.minute == 0))
+    not_last = np.arange(len(local)) < len(local) - 1
+    return (midnight | not_last) & np.asarray(local.dayofweek < 5)
+
+
 def _yahoo_chart(symbol: str, start: str = DOWNLOAD_FROM) -> pd.DataFrame:
     """Daily OHLCV from Yahoo's plain JSON chart endpoint (yfinance needs extra cookie hosts)."""
     r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
@@ -57,6 +69,7 @@ def _yahoo_chart(symbol: str, start: str = DOWNLOAD_FROM) -> pd.DataFrame:
     df = pd.DataFrame({k: q.get(k) for k in ("open", "high", "low", "close", "volume")},
                       index=idx, dtype=float)
     df.index.name = "date"
+    df = df[settled_mask(res["timestamp"], tz)]
     df = df[~df.index.duplicated(keep="last")]
     return df[df["close"] > 0].dropna(subset=["close"])
 

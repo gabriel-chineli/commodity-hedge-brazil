@@ -12,7 +12,11 @@ Steps (each one is isolated: a failing source never blocks the others):
      Parts 2-3 need the CEPEA history: skipped, keeping the last published results,
      when fewer than MIN_CEPEA_DAYS are available.
   4. Risk ahead: futures curve, 90-day result distribution, 24-month band (src/forward.py).
-  5. docs/: copies charts to docs/img and writes docs/data/latest.json for the page.
+  5. Integrity checks on every raw file (src/integrity.py) and a status per source: latest date,
+     ok / stale / failed, and whether the page is showing older data because a source failed.
+     Each run is appended to data/raw/run_log.csv (kept with the other archives), which is where
+     "last successful update" comes from.
+  6. docs/: copies charts to docs/img and writes docs/data/latest.json for the page.
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src import cepea_live, forward
@@ -65,6 +70,20 @@ def refresh_cepea():
 def archive_listed():
     from src import listed_store
     return {c: listed_store.update(c) for c in COMMODITIES}
+
+
+@step("integrity")
+def integrity_checks():
+    from src import integrity
+    prev = None
+    if (ROOT / "data" / "raw" / "integrity_last.json").exists():
+        prev = json.loads((ROOT / "data" / "raw" / "integrity_last.json").read_text())
+    rep = integrity.run(prev)
+    (ROOT / "data" / "raw").mkdir(parents=True, exist_ok=True)
+    (ROOT / "data" / "raw" / "integrity_last.json").write_text(json.dumps(rep, indent=1))
+    if rep["errors"]:
+        raise ValueError(f"{rep['errors']} integrity error(s): see latest.json -> integrity")
+    return rep
 
 
 @step("part1")
@@ -112,7 +131,70 @@ def _csv(name):
     return pd.read_csv(p, index_col=0) if p.exists() else None
 
 
-def build_docs(data, fwd, cepea_full, widget):
+# max business days between a source's latest date and the run date before it counts as stale
+# (D-1 data = 1; one holiday = 2). CFTC publishes Friday for the Tuesday before.
+STALE_AFTER = {"futures": 2, "ptax": 2, "cepea": 2, "listed": 2, "cftc": 10}
+RUN_LOG = ROOT / "data" / "raw" / "run_log.csv"
+
+
+def _last_date(path: Path, col: str | None = None) -> str | None:
+    if not path.exists():
+        return None
+    df = pd.read_csv(path)
+    d = pd.to_datetime(df[col] if col else df.iloc[:, 0], errors="coerce").max()
+    return None if pd.isna(d) else str(d.date())
+
+
+def source_status(run_day: str | None = None) -> dict:
+    """Latest date and state of every source. state: ok | stale | failed (showing cached data)."""
+    run_day = run_day or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    raw = ROOT / "data" / "raw"
+    src = {}
+    for c in COMMODITIES:
+        src[f"futures_{c}"] = ("futures", _last_date(raw / f"futures_{c}_ohlcv.csv"), "futures_ptax")
+    src["ptax"] = ("ptax", _last_date(raw / "ptax.csv"), "futures_ptax")
+    for kind, step_name in (("cepea", "cepea_widget"), ("listed", "listed_contracts"), ("cftc", "volume")):
+        for c in COMMODITIES:
+            last = {"cepea": lambda: _cepea_last(c),
+                    "listed": lambda: _last_date(raw / f"listed_{c}.csv", "date"),
+                    "cftc": lambda: _last_date(raw / f"cot_{c}.csv", "date")}[kind]()
+            src[f"{kind}_{c}"] = (kind, last, step_name)
+    out = {}
+    for name, (kind, last, step_name) in src.items():
+        lag = None if last is None else int(np.busday_count(last, run_day))
+        failed = str(LOG.get(step_name, "")).startswith("FAILED")
+        state = "failed" if failed or last is None else ("stale" if lag > STALE_AFTER[kind] else "ok")
+        out[name] = {"latest": last, "lag_business_days": lag, "state": state}
+    return out
+
+
+def _cepea_last(c: str) -> str | None:
+    try:
+        return str(cepea_live.load_full(c).index[-1].date())
+    except FileNotFoundError:
+        return None
+
+
+def log_run(sources: dict, integrity: dict | None) -> dict:
+    """Append this run to data/raw/run_log.csv and return the status block for latest.json."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    failed_steps = sorted(k for k, v in LOG.items() if str(v).startswith("FAILED"))
+    bad = sorted(k for k, v in sources.items() if v["state"] != "ok")
+    ok = not failed_steps and not bad
+    row = pd.DataFrame([{"run_utc": now, "ok": int(ok), "failed_steps": " ".join(failed_steps),
+                         "sources_not_ok": " ".join(bad),
+                         "integrity_errors": (integrity or {}).get("errors"),
+                         "integrity_warnings": (integrity or {}).get("warnings")}])
+    log = pd.concat([pd.read_csv(RUN_LOG), row], ignore_index=True) if RUN_LOG.exists() else row
+    RUN_LOG.parent.mkdir(parents=True, exist_ok=True)
+    log.to_csv(RUN_LOG, index=False)
+    good = log.loc[log["ok"] == 1, "run_utc"]
+    return {"run_utc": now, "ok": ok, "last_success_utc": good.iloc[-1] if len(good) else None,
+            "failed_steps": failed_steps, "sources": sources,
+            "runs_logged": len(log), "failed_runs_last_30": int((log["ok"].tail(30) == 0).sum())}
+
+
+def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     img = DOCS / "img"
     img.mkdir(parents=True, exist_ok=True)
     keep = {p.name for p in img.glob("*.png")} | {f"forward_{c}_{k}.png" for c in COMMODITIES
@@ -157,10 +239,19 @@ def build_docs(data, fwd, cepea_full, widget):
                                                 for c in COMMODITIES} if p1 is not None else {}},
         "forward": fwd or {},
         "volume": vol,
+        "status": status or {},
+        "integrity": _integrity_summary(integrity),
     }
     (DOCS / "data").mkdir(exist_ok=True)
     (DOCS / "data" / "latest.json").write_text(json.dumps(latest, indent=1, ensure_ascii=False))
     return latest
+
+
+def _integrity_summary(rep: dict | None) -> dict:
+    if not rep:
+        return {}
+    return {"errors": rep["errors"], "warnings": rep["warnings"],
+            "datasets": [{k: v for k, v in r.items() if k != "contract_list"} for r in rep["datasets"]]}
 
 
 # ---- static values in docs/index.html (for readers without JavaScript: link previews, search engines)
@@ -252,7 +343,9 @@ def main(offline: bool = False) -> int:
         basis_hedge(prices, cepea)
     volume()
     fwd = risk_ahead(prices, cepea)
-    latest = build_docs(data, fwd, cepea, widget)
+    rep = integrity_checks()
+    status = log_run(source_status(), rep)
+    latest = build_docs(data, fwd, cepea, widget, status, rep)
     LOG["static_html"] = f"{bake_static(latest)} values written"
     print(json.dumps({"as_of": latest["as_of"], "steps": LOG}, indent=1))
     return 1 if any(v.startswith("FAILED") for v in LOG.values()) else 0

@@ -57,6 +57,7 @@ def update(commodity: str) -> dict:
     old = load(commodity)
     new = pd.concat([old, *frames], ignore_index=True) if frames else old
     new["date"] = pd.to_datetime(new["date"])
+    new = new[new["date"].dt.dayofweek < 5]          # weekend rows were partial evening sessions
     new = (new.drop_duplicates(["date", "contract"], keep="last")
               .sort_values(["contract", "date"]).reset_index(drop=True))
     RAW.mkdir(parents=True, exist_ok=True)
