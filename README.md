@@ -12,7 +12,7 @@ A firm buys physical coffee or soybeans in Brazil and sells them 90 days later: 
 
 **Risk is measured as a % of the position value at the start of each window.** In reais, coffee went from about R$450 a saca in 2015 to over R$2,000 in 2025, and variance grows with the square of the price. Measured in BRL, windows starting in 2021 or later carry 97% of coffee's variance and 60% of soy's, so a BRL-based "since 2015" number is really a 2021–2026 number. Every result below is in % of position, and also shown separately for 2015–2020 and 2021–2026.
 
-A one-page PDF summary, rebuilt daily from the same numbers: [English](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-en.pdf) · [Português](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-pt.pdf).
+A one-page PDF summary with the same numbers: [English](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-en.pdf) · [Português](https://gabriel-chineli.github.io/commodity-hedge-brazil/one-pager-pt.pdf).
 
 The story, end to end, is in [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb). A one-page visual summary is at [gabriel-chineli.github.io/commodity-hedge-brazil](https://gabriel-chineli.github.io/commodity-hedge-brazil/).
 
@@ -20,7 +20,7 @@ The story, end to end, is in [`notebooks/analysis.ipynb`](notebooks/analysis.ipy
 
 ## Executive summary
 
-All numbers: 90-day windows starting January 2015 to September 2026, result as % of the position value, hedge in whole contracts. They are refreshed daily on the page; the values here are from December 2026.
+All numbers: 90-day windows starting January 2015 to September 2026, result as % of the position value, hedge in whole contracts. **The hedge study is a closed sample:** trades closed by 18 December 2026 (`STUDY_END` in `src/config.py`), so this README, the page and the PDFs show the same results. Prices, basis, scenarios and positioning on the page keep updating every weekday.
 
 - **Coffee (10,000 sacas, 35 ICE contracts):** ICE + dollar cut the variance of the 90-day result by **69%**: 40% for windows starting 2015–2020, 76% for 2021–2026. Year by year it ranged from −63% to 92%, so the pooled number hides a lot.
 - **Soy (1,000,000 sacas, 441 CBOT contracts):** CBOT alone **does not reduce risk** (−4%), because soy and the dollar move in opposite directions and selling CBOT removes that natural hedge. With the dollar leg: **47%** (56% before 2021, 27% after).
@@ -79,7 +79,7 @@ Computed separately for the windows starting in each complete year (2015–2025)
 | Only windows that start and end on liquid days | 71% | 46% |
 | Hedge as % of daily front-month volume | 0.24% | 0.36% |
 
-Whole vs fractional contracts: the futures + FX hedge uses whole contracts (35 coffee, 441 soy) and sells the USD notional of those contracts. Rounding coffee up to 36 instead would give 66%; soy is the same at 440 or 441. Full tables: `outputs/<commodity>_hedge_periods.csv`, `_hedge_rounding.csv`, `_hedge_v1_vs_v2.csv`.
+Whole vs fractional contracts: the futures + FX hedge uses whole contracts (35 coffee, 441 soy) and sells the USD notional of those contracts. The coffee cut is 68.54% with whole contracts and 67.80% with fractional ones. The cut-off date matters at that precision: with data to 23 December 2026 the whole-contract figure is 68.48%, which rounds to 68%, so read 68% and 69% as the same result. Rounding coffee up to 36 instead would give 66%; soy is the same at 440 or 441. Full tables: `outputs/<commodity>_hedge_periods.csv`, `_hedge_rounding.csv`, `_hedge_v1_vs_v2.csv`.
 
 ![Coffee 90-day result](outputs/coffee_pnl_timeseries.png)
 ![Soy 90-day result](outputs/soy_pnl_timeseries.png)
@@ -93,7 +93,7 @@ Whole vs fractional contracts: the futures + FX hedge uses whole contracts (35 c
 - **Summary:** the question, the headline numbers, side-by-side table, year-by-year effectiveness, VaR / ES, carry and margin calls, method, limitations and a glossary.
 - **Coffee / Soy:** the hedge result over time, the hedge ratio, margin calls, basis and seasonality, liquidity.
 - **Appendix:** simulated 90-day scenarios from today's prices (clearly marked as a model, not history) and CFTC positioning.
-- Under the intro, a status line shows whether every data source is current, which one failed if any (the page then keeps the last good data and says so), and the last complete update.
+- Under the intro, three reference dates (report generated, last market data, end of the last 90-day window) and a status line that shows whether every data source is current, which one failed if any (the page then keeps the last good data and says so), and the last complete update.
 
 ## Data sources
 

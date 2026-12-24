@@ -35,11 +35,13 @@ import numpy as np
 import pandas as pd
 
 try:                      # works both as `python -m src.hedge` and from notebooks with src/ on path
-    from .config import COMMODITIES
+    from .config import COMMODITIES, STUDY_END
     from .pricing import contracts_for
+    from .rounding import half_up
 except ImportError:
-    from config import COMMODITIES
+    from config import COMMODITIES, STUDY_END
     from pricing import contracts_for
+    from rounding import half_up
 
 OUT = Path(__file__).resolve().parents[1] / "outputs"
 
@@ -58,6 +60,12 @@ ALIASES = {
     "fut_cents": ["fut_cents", "usc", "fut"],
     "ptax": ["ptax", "usdbrl"],
 }
+
+
+def load_panel(commodity: str) -> pd.DataFrame:
+    """Daily frame written by basis.py, cut at the end of the study sample (config.STUDY_END)."""
+    df = pd.read_csv(OUT / f"basis_{commodity}_daily.csv", index_col=0, parse_dates=True)
+    return df.loc[:STUDY_END]
 
 
 def prepare_panel(df: pd.DataFrame, commodity: str) -> pd.DataFrame:
@@ -425,10 +433,10 @@ def plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: st
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(yr.index.astype(str), yr["vr_fut_fx"], width=0.65,
            color=[C_UN if v >= 0 else C_HG for v in yr["vr_fut_fx"]])   # red = hedge added risk
-    ax.axhline(full, color="black", lw=1, ls="--", label=f"2015–2026: {full:.0%}")
+    ax.axhline(full, color="black", lw=1, ls="--", label=f"2015–2026: {half_up(round(full, 4) * 100)}%")
     ax.axhline(0, color="grey", lw=0.6)
     for x, v in zip(yr.index.astype(str), yr["vr_fut_fx"]):
-        ax.text(x, v + (0.02 if v >= 0 else -0.06), f"{v:.0%}".replace("-0%", "0%"), ha="center", fontsize=8)
+        ax.text(x, v + (0.02 if v >= 0 else -0.06), f"{half_up(round(v, 4) * 100)}%".replace("-0%", "0%"), ha="center", fontsize=8)
     ax.yaxis.set_major_formatter(pct)
     ax.set_ylim(min(-0.1, yr["vr_fut_fx"].min() - 0.1), 1.2)
     ax.set_ylabel("Variance reduction, futures + FX")
@@ -444,7 +452,7 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float | None =
     """futures="v2" uses roll-adjusted futures when the panel has `usc_adj`; "v1" ignores it."""
     sacas = sacas or default_sacas(commodity)
     if panel is None:
-        panel = pd.read_csv(OUT / f"basis_{commodity}_daily.csv", index_col=0, parse_dates=True)
+        panel = load_panel(commodity)
     raw_panel = panel
     if futures == "v1":
         panel = panel.drop(columns=["usc_adj"], errors="ignore")
@@ -483,6 +491,9 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float | None =
                    "corr_futures_usd_90d": np.corrcoef(fut_move, fx_move)[0, 1],
                    **{f"oos_{k}": v for k, v in oos.items()}},
                   name=commodity).to_csv(OUT / f"{commodity}_hedge_extras.csv")
+        pd.Series({"first_window_start": res.index[0].date(), "last_window_start": res.index[-1].date(),
+                   "last_window_end": res["end_date"].iloc[-1].date(), "windows": len(res)},
+                  name=commodity).to_csv(OUT / f"{commodity}_hedge_sample.csv")
         rounding.to_csv(OUT / f"{commodity}_hedge_rounding.csv")
         if versions is not None:
             versions.to_csv(OUT / f"{commodity}_hedge_v1_vs_v2.csv")

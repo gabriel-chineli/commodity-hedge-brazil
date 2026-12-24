@@ -4,12 +4,16 @@
 2. Each EN/PT pair contains the same numbers once the decimal and thousands separators are
    normalised ("1,234.5" == "1.234,5"). Only the words may differ.
 3. Every data-k path the page asks for exists in docs/data/latest.json.
+4. The headline variance cuts are never typed into the text (they would go stale), and the page and
+   the PDF round them the same way.
 """
 import json
 import re
 from pathlib import Path
 
 import pytest
+
+from src.rounding import half_up
 
 bs4 = pytest.importorskip("bs4")
 
@@ -92,6 +96,29 @@ def test_every_live_value_has_a_source():
     assert not missing, missing
 
 
+def test_headline_numbers_are_live():
+    """A sentence quoting a headline variance cut must use data-k, or be dated ("December 2026")."""
+    soup = _soup()
+    for el in soup.select("script, style, [data-k]"):
+        el.decompose()
+    vr = LATEST["historical"]["variance_reduction"]
+    typed = {f"{half_up(vr[c]['hedge_fut_fx'] * 100)}%" for c in vr}
+    texts = [el.get_text(" ") for el in soup.select("p, li, dd, td, .sub")]
+    texts += [m.get("content", "") for m in soup.find_all("meta")]
+    bad = [t[:120] for t in texts if any(re.search(rf"(?<!\d){n}", t) for n in typed)
+           and "December 2026" not in t and "dezembro de 2026" not in t]
+    assert not bad, bad
+
+
+@pytest.mark.parametrize("v,dec,expected", [(0.685, 0, "69"), (0.675, 0, "68"), (0.6849, 0, "68"),
+                                            (0.1565, 1, "15.7"), (0.1025, 1, "10.3")])
+def test_page_and_pdf_round_like_the_browser(v, dec, expected):
+    import update
+    from src import onepager
+    assert str(half_up(v * 100, dec)) == expected
+    assert update._fmt(v, "pct1" if dec else "pct", "en") == onepager._pct(v, "en", dec) == expected + "%"
+
+
 def _note_texts(lang):
     from src import onepager
     t = onepager.content(LATEST, lang)
@@ -119,3 +146,41 @@ def test_one_pager_is_a_single_page(tmp_path):
     for lang in ("en", "pt"):
         raw = onepager.render(LATEST, lang, tmp_path / f"o-{lang}.pdf").read_bytes()   # raises if it overflows
         assert raw[:4] == b"%PDF" and raw.count(b"/Type /Page\n") == 1
+
+
+# ---- reference dates and the closed study sample
+def test_reference_dates_are_defined_once():
+    import update
+    from datetime import datetime, timezone
+    as_of = {"futures": {"coffee": "2026-12-23", "soy": "2026-12-23"}, "ptax": "2026-12-24",
+             "cepea": {"coffee": "2026-12-23", "soy": "2026-12-23"}}
+    smp = {c: {"last_window_start": "2026-09-18", "last_window_end": "2026-12-17"} for c in ("coffee", "soy")}
+    d = update.reference_dates(as_of, smp, datetime(2026, 12, 25, 1, 0, tzinfo=timezone.utc))
+    assert d["report"] == "2026-12-24"                       # still the 24th in Brasília
+    assert d["market"] == "2026-12-23"                       # PTAX alone being ahead does not count
+    assert (d["last_window_start"], d["last_window_end"]) == ("2026-09-18", "2026-12-17")
+
+
+def test_page_and_pdf_quote_the_same_dates():
+    from src import onepager
+    keys = {el["data-k"] for el in _soup().find_all(attrs={"data-k": True})}
+    assert {"dates.report", "dates.market", "dates.last_window_end", "dates.study_end"} <= keys
+    assert not any(k.startswith("as_of.") for k in keys)
+    for lang in ("en", "pt"):
+        t = onepager.content(LATEST, lang)
+        assert t["date"] == onepager._date(LATEST["dates"]["report"], lang)
+        for k in ("report", "market", "last_window_end", "study_end"):
+            assert onepager._date(LATEST["dates"][k], lang) in t["source"]
+
+
+def test_hedge_study_is_a_closed_sample():
+    from src.config import STUDY_END
+    assert LATEST["dates"]["study_end"] == STUDY_END >= LATEST["dates"]["last_window_end"]
+
+
+def test_whole_contracts_are_the_headline_and_fractional_is_labelled():
+    vr = LATEST["historical"]["variance_reduction"]["coffee"]
+    assert (half_up(vr["hedge_fut_fx"] * 100), half_up(vr["hedge_fut_fx_exact"] * 100)) == (69, 68)
+    for el in _soup().select('[data-k$="hedge_fut_fx_exact"]'):
+        text = (el.find_parent("tr") or el.find_parent(attrs={"data-l": True})).get_text(" ").lower()
+        assert "theor" in text or "teor" in text or "teóric" in text
