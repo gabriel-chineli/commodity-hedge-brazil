@@ -137,7 +137,8 @@ def report(refresh: bool = False) -> dict:
     import matplotlib.pyplot as plt
     from .config import COMMODITIES, MONTH_CODES, START_DATE
     from .fetch import ROOT, fetch_futures_ohlcv, fetch_listed
-    from .plots import C_CMD, C_FX, TITLES
+    from .i18n import LANGS, SUFFIX, TITLES, number_axis, picker
+    from .plots import C_CMD, C_FX
 
     out_dir = ROOT / "outputs"
     out_dir.mkdir(exist_ok=True)
@@ -159,16 +160,22 @@ def report(refresh: bool = False) -> dict:
     val = pd.DataFrame(vals)
     val.to_csv(out_dir / "roll_validation.csv", index=False)
 
-    fig, axes = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
-    for ax, (c, df) in zip(axes, frames.items()):
-        d = df.loc[START_DATE:]
-        ax.plot(d.index, d["close"], color=C_CMD, lw=1.2, label="v1: Yahoo continuous as published")
-        ax.plot(d.index, d["close_adj"], color=C_FX, lw=1.2, label="v2: roll gaps removed (back-adjusted)")
-        ax.set_title(f"{TITLES.get(c, c)} ({COMMODITIES[c]['quote_unit']}): the gap between the lines "
-                     f"is the sum of later roll gaps", loc="left", fontsize=11)
-        ax.legend(frameon=False, loc="upper left")
-    p = out_dir / "rolls_v1_vs_v2.png"
-    fig.tight_layout(); fig.savefig(p); plt.close(fig)
+    for lang in LANGS:
+        L = picker(lang)
+        fig, axes = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
+        for ax, (c, df) in zip(axes, frames.items()):
+            d = df.loc[START_DATE:]
+            unit = L(COMMODITIES[c]["quote_unit"], COMMODITIES[c]["quote_unit_pt"])
+            ax.plot(d.index, d["close"], color=C_CMD, lw=1.2,
+                    label=L("v1: Yahoo continuous as published", "v1: série contínua do Yahoo, como publicada"))
+            ax.plot(d.index, d["close_adj"], color=C_FX, lw=1.2,
+                    label=L("v2: roll gaps removed (back-adjusted)", "v2: sem os saltos de rolagem (ajustada)"))
+            ax.set_title(f"{TITLES[lang].get(c, c)} ({unit})" + L(
+                ": the gap between the lines is the sum of later roll gaps",
+                ": a distância entre as linhas é a soma dos saltos de rolagem seguintes"), loc="left", fontsize=11)
+            number_axis(ax.yaxis, ",.0f", lang)
+            ax.legend(frameon=False, loc="upper left")
+        fig.tight_layout(); fig.savefig(out_dir / f"rolls_v1_vs_v2{SUFFIX[lang]}.png"); plt.close(fig)
     return {"frames": frames, "validation": val}
 
 

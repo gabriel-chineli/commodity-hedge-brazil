@@ -184,3 +184,98 @@ def test_whole_contracts_are_the_headline_and_fractional_is_labelled():
     for el in _soup().select('[data-k$="hedge_fut_fx_exact"]'):
         text = (el.find_parent("tr") or el.find_parent(attrs={"data-l": True})).get_text(" ").lower()
         assert "theor" in text or "teor" in text or "teóric" in text
+
+
+# ---- charts in both languages
+def test_every_chart_has_both_languages():
+    img = ROOT / "docs" / "img"
+    en = [i["src"] for i in _soup().select('img[data-l="en"]')]
+    pt = [i["src"] for i in _soup().select('img[data-l="pt"]')]
+    assert len(_soup().find_all("img")) == len(en) + len(pt)
+    assert pt == [s.replace(".png", "_pt.png") for s in en]
+    missing = [s for s in en + pt if not (img / Path(s).name).exists()]
+    assert not missing, missing
+
+
+ENGLISH = re.compile(r"\b(unhedged|hedged|by|the|futures|price|years?|range|contracts|variance|start|dates?|today|"
+                     r"mean|frost|rally|crop|history|soybeans|coffee|change|and|of|if)\b", re.I)
+
+
+@pytest.fixture
+def chart_texts(monkeypatch):
+    """Collect every text of every figure at the moment it is saved, by file name."""
+    from matplotlib.figure import Figure
+    from matplotlib.text import Text
+    seen = {}
+
+    def grab(fig, path, **k):
+        fig.canvas.draw()
+        seen[Path(path).name] = [t.get_text() for t in fig.findobj(Text) if t.get_text().strip()]
+    monkeypatch.setattr(Figure, "savefig", grab)
+    return seen
+
+
+def test_portuguese_charts_have_no_english_words(chart_texts):
+    import numpy as np
+    import pandas as pd
+    from src import basis, carry, forward, hedge, plots, volume
+    idx = pd.bdate_range("2019-01-01", "2023-12-29")
+    rng = np.random.default_rng(0)
+    walk = lambda s: 100 * np.exp(np.cumsum(rng.normal(0, s, len(idx))))
+    df = pd.DataFrame({"usc": walk(0.01), "usdbrl": walk(0.005) / 20, "cepea": walk(0.01) * 5}, index=idx)
+    df["brl_bag"] = df["usc"] * 1.32277 * df["usdbrl"]
+    df["basis"] = df["cepea"] - df["brl_bag"]
+    df["basis_pct"] = df["basis"] / df["brl_bag"] * 100
+    for c in ("coffee", "soy"):
+        basis.plot(c, df, basis.seasonality(df, "basis_pct"))
+        res = hedge.simulate(hedge.prepare_panel(df, c), c)
+        hedge.plot_all(res, {"2015-2026": hedge.ratio_curve(res)}, hedge.optimal_hedge_ratio(res), c)
+        carry.plot(c, res, pd.DataFrame({"max_draw_fut_fx_pct": res["unhedged_pct"].abs()}))
+        pos = pd.DataFrame({"oi": 2e5, "mm_net_pct_oi": 5.0, "pm_net_pct_oi": -9.0}, index=idx[::5])
+        fut = pd.DataFrame({"volume": 1e4, "illiquid": False}, index=idx)
+        volume.plot(c, fut, pos, {"sacas": 10_000, "hedge_contracts": 35, "hedge_pct_of_daily_volume": 0.24})
+        fan = pd.DataFrame({k: 1000.0 for k in ("p5", "p25", "p75", "p95")}, index=idx[-50:])
+        curve = pd.DataFrame({"delivery": idx[-3:], "brl_bag": 1000.0})
+        stats = {k: {"p5_brl": -1e6} for k in ("unhedged", "hedge_fut_fx")}
+        forward.plot_outlook(c, df, curve, fan, "pt")
+        forward.plot_pnl(c, res[["unhedged", "hedge_fut_fx"]],
+                         {"contracts": 35, "sacas": 10_000, "n_scenarios": 2848, "stats": stats}, "pt")
+    df["brl_bag_fx_fixed"] = df["brl_bag"]
+    plots.plot_brl_prices({"coffee": df, "soy": df})
+    dec = pd.DataFrame({"commodity": 0.1, "fx": 0.1, "total": 0.2}, index=[2019, 2020])
+    plots.plot_annual_decomposition({"coffee": dec, "soy": dec})
+    pt = {n: t for n, t in chart_texts.items() if n.endswith("_pt.png")}
+    on_page = {Path(i["src"]).name for i in _soup().select('img[data-l="pt"]')}
+    assert on_page <= set(pt), on_page - set(pt)
+    # "hedge", "hedge ratio" and "managed money" are the terms used in Portuguese too
+    bad = {n: [x for x in t if ENGLISH.search(x)] for n, t in pt.items()}
+    assert not {n: x for n, x in bad.items() if x}
+
+
+def test_overdue_source_fails_the_run():
+    import update
+    src = {"cepea_soy": {"lag_business_days": 3}, "futures_coffee": {"lag_business_days": 9},
+           "cftc_soy": {"lag_business_days": 9}, "ptax": {"lag_business_days": None}}
+    assert update.overdue_sources(src) == ["futures_coffee", "ptax"]
+
+
+def test_workflow_blocks_publication_when_tests_fail():
+    text = (ROOT / ".github" / "workflows" / "daily.yml").read_text()
+    build, deploy = text.index("\n  build:"), text.index("\n  deploy:")
+    assert "needs: tests" in text[build:deploy]
+    assert build < text.index("pytest -q tests/test_page.py") < text.index("upload-pages-artifact")
+    assert "needs: build" in text[deploy:]
+
+
+def test_portuguese_hedge_charts_name_the_commodity(chart_texts):
+    import numpy as np
+    import pandas as pd
+    from src import hedge
+    idx = pd.bdate_range("2019-01-01", "2023-12-29")
+    rng = np.random.default_rng(1)
+    df = pd.DataFrame({k: 100 * np.exp(np.cumsum(rng.normal(0, 0.01, len(idx)))) for k in ("usc", "usdbrl", "cepea")}, index=idx)
+    res = hedge.simulate(hedge.prepare_panel(df, "soy"), "soy")
+    curves = {"2015-2026": hedge.ratio_curve(res), "2021-2026": hedge.ratio_curve(hedge.period(res, "2021-2026"))}
+    hedge.plot_all(res, curves, hedge.optimal_hedge_ratio(res), "soy")
+    for name, texts in chart_texts.items():
+        assert any(t.startswith("Soja: " if name.endswith("_pt.png") else "Soybeans: ") for t in texts), name

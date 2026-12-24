@@ -37,6 +37,7 @@ import requests
 from .config import COMMODITIES
 from .fetch import HEADERS, RAW, ROOT, _yahoo_chart
 from .hedge import prepare_panel
+from .i18n import LANGS, SUFFIX, TITLES, picker
 
 OUT = ROOT / "outputs"
 CDI_SERIES = 12
@@ -173,7 +174,16 @@ def by_year(c: pd.DataFrame, m: pd.DataFrame) -> pd.DataFrame:
                          "margin_max_brl": g["max_draw_fut_fx_brl"].max()})
 
 
+EVENTS_PT = {"2021 frost": "geada de 2021", "2024-25 rally": "alta de 2024-25"}
+
+
 def plot(commodity: str, res: pd.DataFrame, m: pd.DataFrame):
+    for lang in LANGS:
+        _plot(commodity, res, m, lang)
+
+
+def _plot(commodity: str, res: pd.DataFrame, m: pd.DataFrame, lang: str):
+    L = picker(lang)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -184,20 +194,24 @@ def plot(commodity: str, res: pd.DataFrame, m: pd.DataFrame):
         C_UN, C_HG = "#257de0", "#d62728"
     fig, ax = plt.subplots(figsize=(10, 4.2))
     ax.fill_between(m.index, 0, m["max_draw_fut_fx_pct"], color=C_HG, alpha=0.35, lw=0,
-                    label="Largest cash outflow before the stock is sold (margin calls)")
+                    label=L("Largest cash outflow before the stock is sold (margin calls)",
+                            "Maior saída de caixa antes da venda do estoque (chamadas de margem)"))
     ax.plot(res.index, res["unhedged_pct"].clip(lower=0), color=C_UN, lw=0.8,
-            label="Gain on the physical, received only at sale")
+            label=L("Gain on the physical, received only at sale", "Ganho no físico, recebido só na venda"))
     for name, (lo, hi) in EVENTS.items():
         ax.axvspan(pd.Timestamp(lo), pd.Timestamp(hi), color="grey", alpha=0.08)
-        ax.text(pd.Timestamp(lo), ax.get_ylim()[1] * 0.95 if ax.get_ylim()[1] else 0, name, fontsize=8, color="grey",
+        ax.text(pd.Timestamp(lo), ax.get_ylim()[1] * 0.95 if ax.get_ylim()[1] else 0, L(name, EVENTS_PT[name]), fontsize=8, color="grey",
                 va="top")
     ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
-    ax.set_ylabel("% of position value")
-    ax.set_title(f"{commodity.capitalize()}: cash needed for margin calls on the hedge ({res.attrs['contracts']} contracts + dollar), by start date")
+    ax.set_ylabel(L("% of position value", "% do valor da posição"))
+    n = res.attrs["contracts"]
+    ax.set_title(TITLES[lang][commodity] + L(
+        f": cash needed for margin calls on the hedge ({n} contracts + dollar), by start date",
+        f": caixa para chamadas de margem do hedge ({n} contratos + dólar), por data de início"))
     ax.legend(frameon=False, loc="upper left", fontsize=9)
     ax.set_ylim(bottom=0)
     fig.tight_layout()
-    p = OUT / f"{commodity}_margin.png"
+    p = OUT / f"{commodity}_margin{SUFFIX[lang]}.png"
     fig.savefig(p, dpi=150)
     plt.close(fig)
     return p

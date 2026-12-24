@@ -145,6 +145,8 @@ def _csv(name):
 # max business days between a source's latest date and the run date before it counts as stale
 # (D-1 data = 1; one holiday = 2). CFTC publishes Friday for the Tuesday before.
 STALE_AFTER = {"futures": 2, "ptax": 2, "cepea": 2, "listed": 2, "cftc": 10}
+# a source this many business days past its limit has stopped, not just hit a holiday: the run fails
+OVERDUE_EXTRA = 3
 RUN_LOG = ROOT / "data" / "raw" / "run_log.csv"
 
 
@@ -179,6 +181,14 @@ def source_status(run_day: str | None = None) -> dict:
         state = "failed" if failed or last is None else ("stale" if lag > STALE_AFTER[kind] else "ok")
         out[name] = {"latest": last, "lag_business_days": lag, "state": state}
     return out
+
+
+def overdue_sources(sources: dict) -> list[str]:
+    """Sources that still answer but stopped bringing new data, so nothing else would turn the run red."""
+    def limit(name: str) -> int:
+        return STALE_AFTER.get(name.split("_")[0], STALE_AFTER["ptax"]) + OVERDUE_EXTRA
+    return [n for n, v in sources.items()
+            if v["lag_business_days"] is None or v["lag_business_days"] > limit(n)]
 
 
 def _cepea_last(c: str) -> str | None:
@@ -231,8 +241,10 @@ def reference_dates(as_of: dict, samples: dict, now: datetime | None = None) -> 
 def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     img = DOCS / "img"
     img.mkdir(parents=True, exist_ok=True)
-    keep = {p.name for p in img.glob("*.png")} | {f"forward_{c}_{k}.png" for c in COMMODITIES
-                                                  for k in ("outlook", "pnl")} | {f"{c}_{k}.png" for c in COMMODITIES for k in ("margin", "vr_by_year")}
+    keep = {p.name.replace("_pt.png", ".png") for p in img.glob("*.png")}
+    keep |= {f"forward_{c}_{k}.png" for c in COMMODITIES for k in ("outlook", "pnl")}
+    keep |= {f"{c}_{k}.png" for c in COMMODITIES for k in ("margin", "vr_by_year")}
+    keep |= {n.replace(".png", "_pt.png") for n in keep}        # Portuguese version of each chart
     for name in keep:
         if (OUT / name).exists():
             shutil.copy2(OUT / name, img / name)
@@ -437,8 +449,14 @@ def main(offline: bool = False) -> int:
     latest = build_docs(data, fwd, cepea, widget, status, rep)
     LOG["static_html"] = f"{bake_static(latest)} values written"
     one_pager(latest)
+    behind = overdue_sources(status["sources"])
+    for name, v in status["sources"].items():
+        if v["state"] != "ok":
+            level = "error" if name in behind else "warning"
+            print(f"::{level}::{name}: {v['state']}, latest data {v['latest']}, "
+                  f"{v['lag_business_days']} business days behind")       # annotation on the Actions run
     print(json.dumps({"dates": latest["dates"], "as_of": latest["as_of"], "steps": LOG}, indent=1))
-    return 1 if any(v.startswith("FAILED") for v in LOG.values()) else 0
+    return 1 if behind or any(v.startswith("FAILED") for v in LOG.values()) else 0
 
 
 if __name__ == "__main__":

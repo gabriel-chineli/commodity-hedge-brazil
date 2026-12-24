@@ -36,10 +36,12 @@ import pandas as pd
 
 try:                      # works both as `python -m src.hedge` and from notebooks with src/ on path
     from .config import COMMODITIES, STUDY_END
+    from .i18n import LANGS, SUFFIX, TITLES, num, number_axis, picker
     from .pricing import contracts_for
     from .rounding import half_up
 except ImportError:
     from config import COMMODITIES, STUDY_END
+    from i18n import LANGS, SUFFIX, TITLES, num, number_axis, picker
     from pricing import contracts_for
     from rounding import half_up
 
@@ -367,6 +369,10 @@ def compare_versions(commodity: str, panel: pd.DataFrame, sacas: float | None = 
 
 
 def plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: str) -> list[Path]:
+    return [p for lang in LANGS for p in _plot_all(res, curves, opt, tag, lang)]
+
+
+def _plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: str, lang: str) -> list[Path]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -379,54 +385,62 @@ def plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: st
     OUT.mkdir(exist_ok=True)
     pct = PercentFormatter(1.0, decimals=0)
     paths = []
-    size = f"{res.attrs['sacas']:,.0f} sacas"
+    L, sfx, name = picker(lang), SUFFIX[lang], TITLES[lang][tag]
+    size = num(res.attrs["sacas"], ",.0f", lang) + " sacas"
+    unhedged = L("Unhedged", "Sem hedge")
+    hedged = L("Futures + FX hedge", "Hedge de futuros + dólar")
+    result = L("90-day result, % of position value", "Resultado em 90 dias, % do valor da posição")
+    h_star = num(opt["h_star"], ".2f", lang)
 
     fig, ax = plt.subplots(figsize=(10, 4.5))
-    ax.plot(res.index, res["unhedged_pct"], lw=1, color=C_UN, label="Unhedged")
+    ax.plot(res.index, res["unhedged_pct"], lw=1, color=C_UN, label=unhedged)
     ax.plot(res.index, res["hedge_fut_fx_pct"], lw=1, color=C_HG,
-            label=f"Futures + FX hedge ({res.attrs['contracts']} contracts)")
+            label=f"{hedged} ({res.attrs['contracts']} {L('contracts', 'contratos')})")
     ax.axhline(0, color="grey", lw=0.6)
     ax.axvline(pd.Timestamp(SPLIT), color="grey", lw=0.8, ls=":")
     ax.yaxis.set_major_formatter(pct)
-    ax.set_ylabel("90-day result, % of position value")
-    ax.set_title(f"{tag}: 90-day result on {size}, by start date")
+    ax.set_ylabel(result)
+    ax.set_title(name + L(f": 90-day result on {size}, by start date",
+                          f": resultado em 90 dias de {size}, por data de início"))
     ax.legend(frameon=False)
-    p = OUT / f"{tag}_pnl_timeseries.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
+    p = OUT / f"{tag}_pnl_timeseries{sfx}.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
     cols = ["unhedged_pct", "hedge_fut_fx_pct"]
     bins = np.linspace(res[cols].min().min(), res[cols].max().max(), 60)
-    ax.hist(res["unhedged_pct"], bins=bins, alpha=0.6, color=C_UN, label="Unhedged")
-    ax.hist(res["hedge_fut_fx_pct"], bins=bins, alpha=0.6, color=C_HG, label="Futures + FX hedge")
+    ax.hist(res["unhedged_pct"], bins=bins, alpha=0.6, color=C_UN, label=unhedged)
+    ax.hist(res["hedge_fut_fx_pct"], bins=bins, alpha=0.6, color=C_HG, label=hedged)
     ax.xaxis.set_major_formatter(pct)
-    ax.set_xlabel("90-day result, % of position value"); ax.set_ylabel("Start dates")
-    ax.set_title(f"{tag}: distribution of outcomes"); ax.legend(frameon=False)
-    p = OUT / f"{tag}_pnl_hist.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
+    ax.set_xlabel(result); ax.set_ylabel(L("Start dates", "Datas de início"))
+    ax.set_title(name + L(": distribution of outcomes", ": distribuição dos resultados")); ax.legend(frameon=False)
+    p = OUT / f"{tag}_pnl_hist{sfx}.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
 
     fig, ax = plt.subplots(figsize=(6, 6))
     x, y = res["d_fut_brl_pct"], res["d_spot_pct"]
     ax.scatter(x, y, s=4, alpha=0.3, color=C_UN)
     xs = np.linspace(x.min(), x.max(), 2)
     ax.plot(xs, opt["h_star"] * xs + (y.mean() - opt["h_star"] * x.mean()),
-            color="black", lw=1.2, label=f"h* = {opt['h_star']:.2f}, R² = {opt['r2']:.2f}")
+            color="black", lw=1.2, label=f"h* = {h_star}, R² = {num(opt['r2'], '.2f', lang)}")
     ax.xaxis.set_major_formatter(pct); ax.yaxis.set_major_formatter(pct)
-    ax.set_xlabel("Δ futures in BRL, % of spot (90d)"); ax.set_ylabel("Δ CEPEA spot, % (90d)")
-    ax.set_title(f"{tag}: optimal hedge ratio"); ax.legend(frameon=False)
-    p = OUT / f"{tag}_hedge_ratio_scatter.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
+    ax.set_xlabel(L("Δ futures in BRL, % of spot (90d)", "Δ futuro em reais, % do físico (90 dias)"))
+    ax.set_ylabel(L("Δ CEPEA spot, % (90d)", "Δ físico CEPEA, % (90 dias)"))
+    ax.set_title(name + L(": optimal hedge ratio", ": hedge ratio ótimo")); ax.legend(frameon=False)
+    p = OUT / f"{tag}_hedge_ratio_scatter{sfx}.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
     styles = {"2015-2026": dict(lw=2.2, color=C_UN), "2015-2020": dict(lw=1.2, color="grey", ls="--"),
               "2021-2026": dict(lw=1.2, color=C_HG, ls="--")}
-    for name, curve in curves.items():
-        ax.plot(curve.index, curve.values, label=name, **styles.get(name, {}))
+    for per, curve in curves.items():
+        ax.plot(curve.index, curve.values, label=per, **styles.get(per, {}))
     ax.axvline(1.0, color="grey", ls=":", lw=0.8)
-    ax.axvline(opt["h_star"], color="black", lw=0.8, label=f"h* = {opt['h_star']:.2f} (2015-2026)")
+    ax.axvline(opt["h_star"], color="black", lw=0.8, label=f"h* = {h_star} (2015-2026)")
     ax.yaxis.set_major_formatter(pct)
     lo = min(0, min(c.min() for c in curves.values()))
     ax.set_ylim(max(lo, -0.5), None)
-    ax.set_xlabel("Hedge ratio"); ax.set_ylabel("Variance reduction")
-    ax.set_title(f"{tag}: variance reduction by hedge ratio"); ax.legend(frameon=False)
-    p = OUT / f"{tag}_ratio_curve.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
+    number_axis(ax.xaxis, ".1f", lang)
+    ax.set_xlabel("Hedge ratio"); ax.set_ylabel(L("Variance reduction", "Redução de variância"))
+    ax.set_title(name + L(": variance reduction by hedge ratio", ": redução de variância por hedge ratio")); ax.legend(frameon=False)
+    p = OUT / f"{tag}_ratio_curve{sfx}.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
 
     yr = by_year(res)
     full = variance_reduction(res, "hedge_fut_fx")
@@ -436,14 +450,15 @@ def plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: st
     ax.axhline(full, color="black", lw=1, ls="--", label=f"2015–2026: {half_up(round(full, 4) * 100)}%")
     ax.axhline(0, color="grey", lw=0.6)
     for x, v in zip(yr.index.astype(str), yr["vr_fut_fx"]):
-        ax.text(x, v + (0.02 if v >= 0 else -0.06), f"{half_up(round(v, 4) * 100)}%".replace("-0%", "0%"), ha="center", fontsize=8)
+        ax.text(x, v + (0.02 if v >= 0 else -0.06), f"{half_up(round(v, 4) * 100)}%".replace("-0%", "0%").replace("-", "−"), ha="center", fontsize=8)
     ax.yaxis.set_major_formatter(pct)
-    ax.set_ylim(min(-0.1, yr["vr_fut_fx"].min() - 0.1), 1.2)
-    ax.set_ylabel("Variance reduction, futures + FX")
+    ax.set_ylim(min(-0.1, yr["vr_fut_fx"].min() - 0.2), 1.2)
+    ax.set_ylabel(L("Variance reduction, futures + FX", "Redução de variância, futuros + dólar"))
     last = yr.index[-1]
-    ax.set_title(f"{tag.capitalize()}: hedge effectiveness by start year ({last}: windows to September)")
+    ax.set_title(name + L(f": hedge effectiveness by start year ({last}: windows to September)",
+                          f": efetividade do hedge por ano de início ({last}: janelas até setembro)"))
     ax.legend(frameon=False, loc="upper right")
-    p = OUT / f"{tag}_vr_by_year.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
+    p = OUT / f"{tag}_vr_by_year{sfx}.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
     return paths
 
 
