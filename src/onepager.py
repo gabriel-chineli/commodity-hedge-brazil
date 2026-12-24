@@ -25,8 +25,8 @@ FONTS = ROOT / "assets" / "fonts"
 URL = "gabriel-chineli.github.io/commodity-hedge-brazil"
 AUTHOR = "Gabriel Chineli"
 
-# black and greys only, so the note prints like it looks on screen
-INK, GREY, RULE, BAR, BAR_NEG = (HexColor(c) for c in ("#000000", "#4d4d4d", "#c4c4c4", "#404040", "#d9d9d9"))
+# black and greys; the only colour marks the years when the hedge increased risk
+INK, GREY, RULE, BAR, BAR_NEG = (HexColor(c) for c in ("#000000", "#4d4d4d", "#c4c4c4", "#404040", "#831c31"))
 W, H = A4
 MARGIN = 45
 GAP = 20                               # between the text column and the table
@@ -118,7 +118,8 @@ def content(d: dict, lang: str) -> dict:
                 if soy_cbot < 0 else f"A CBOT hedge on its own cut variance by only {p(soy_cbot)}.")
         return {
             "kicker": "Commodity Hedge Brazil", "section": "Coffee and soybeans", "date": asof,
-            "title": "Soy hedges depend on the dollar leg, coffee hedges on cash for margin",
+            "title": "Coffee and soy hedging in Brazil: CBOT alone "
+                     + ("does not cut soy risk" if soy_cbot < 0 else "does little for soy risk"),
             "byline": f"{AUTHOR}  |  90-day hedge results for physical coffee and soybeans in Brazil, 2015–2026",
             "lede": f"A Brazilian firm that buys physical coffee or soybeans and sells 90 days later is exposed to the "
                     f"futures price, the dollar and the local basis. Selling futures and dollars against the stock "
@@ -171,7 +172,8 @@ def content(d: dict, lang: str) -> dict:
             if soy_cbot < 0 else f"O hedge só com CBOT reduziu a variância em apenas {p(soy_cbot)}.")
     return {
         "kicker": "Commodity Hedge Brazil", "section": "Café e soja", "date": asof,
-        "title": "Na soja, o hedge depende do dólar; no café, de caixa para a margem",
+        "title": "Hedge de café e soja no Brasil: na soja, só a bolsa "
+                 + ("não reduz o risco" if soy_cbot < 0 else "reduz pouco o risco"),
         "byline": f"{AUTHOR}  |  Resultado do hedge de 90 dias para café e soja físicos no Brasil, 2015–2026",
         "lede": f"Uma empresa brasileira que compra café ou soja no físico e vende 90 dias depois fica exposta ao preço "
                 f"em bolsa, ao dólar e ao diferencial. Vender futuros e dólar contra o estoque reduziu a "
