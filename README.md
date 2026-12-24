@@ -40,6 +40,9 @@ Yahoo's continuous series jumps when it switches contract months. v1 counted tha
 **7. Liquidity is not a constraint; positioning moves with price but does not predict it.**
 35 coffee contracts are **0.24%** of a normal day's front-month volume (median 14.7k contracts in the last 12 months) and 0.02% of open interest. 441 soy contracts are **0.36%**. At 10% of daily volume a firm could hedge about **420 thousand sacas of coffee in one day**. CFTC data shows the other side: producers and merchants are structurally net short (hedgers), funds swing between long and short. Weekly changes in fund positioning move with price (correlation **0.62** coffee, **0.63** soy), but the level of fund positioning has almost no link with the next 13 weeks of returns (**0.08** and **0.03**). Positioning tells you who is in the trade, not where the price goes.
 
+**8. Carry eats most of the unhedged gain, the short dollar pays most of it back, and margin calls are the real constraint.**
+Holding the stock for 90 days at CDI cost **2.5%** of the position on average (CDI averaged 10.4% a year; 2.8% per window in 2021–2026), which takes coffee's average unhedged result from +3.9% to **+1.4%** and soy's from +2.5% to **0.0%**. Selling the dollar forward instead of at spot earns the CDI − US rate differential on the dollar notional: **2.4%** for coffee (its notional is 1.23 times the position, since CEPEA trades ~19% below ICE) and **1.8%** for soy. Net of carry the hedged position averages −0.4% (coffee) and −0.6% (soy), and the variance cut barely moves (coffee 69%, soy 50% instead of 47%, because CDI swung from 2% to 15% a year over the sample). Cash is the catch: the short futures and dollar settle daily, the physical gain only turns into cash at the sale. The typical coffee window needed **13%** of the position in margin before the sale, 1 in 20 needed more than **50%**, the 2021 frost **56%** (R$6.0 mn on 10,000 sacas) and the 2024–25 rally **82%** (R$13.4 mn). Soy: median 7%, worst 37% (R$55 mn on a cargo, start December 2020). Details: `src/carry.py`, `outputs/<commodity>_carry_summary.csv`, `_carry_by_year.csv`.
+
 ### Summary table (90 days, start dates January 2015 → September 2026, risk in % of position value)
 
 | | Coffee | Soy |
@@ -107,14 +110,13 @@ For each start date *t*, buy Q sacas at CEPEA spot (Q = 10,000 coffee, 1,000,000
 ## Limitations
 
 1. **Futures data (see the box at the top).** Without expired-contract data the hedge is simulated in whatever contract Yahoo holds, rolled on its last trading day; a real hedger would roll earlier, before first notice, and for soy would not use the July–September old-crop contract. Each roll gap estimate carries one day's real move (1.4 pp off on the one coffee roll that can be checked). Dropping windows that start or end in an illiquid expiring contract moves the answer by 1–2 pp. The robot now archives every listed contract daily (`data/raw/listed_<commodity>.csv`, kept in the private Actions cache); a paid source (exchange end-of-day files, Barchart, Databento) would fix it today.
-2. **No carry.** The simulation ignores the cost of holding the stock for 90 days (financing at CDI, storage) and, on the other side, the interest differential earned by selling dollars forward (DOL/NDF forward points, CDI − SOFR). The FX leg is a proxy at spot PTAX; transaction costs and margin calls are also left out.
+2. **Carry and costs.** Carry (CDI financing, forward points at rates fixed on the start date; US rate = 3-month T-bill, since SOFR only starts in 2018) and margin calls (daily settlement, dollar leg as a B3 dollar future) are estimated in `src/carry.py` and reported next to the risk numbers, which keep the spot-PTAX dollar leg. Initial margin, brokerage, exchange fees, storage and bid-ask are not included: there is no free history for them.
 3. **Overlapping windows.** ~2,850 start dates, but each 90-day window overlaps the next ~62, so there are roughly 45 independent observations per commodity. Treat the percentages as point estimates.
 4. **Timing mismatch.** CEPEA is a closing physical indicator, ICE/CBOT settle later, PTAX is fixed around 13h Brasília. This adds noise and lowers R².
 
 ## Next steps
 
 - With contract-level data, simulate the hedge in the contract actually held, rolled a fixed number of days before first notice.
-- Add carry: financing the stock at CDI against the forward points earned on the short dollar (cash and carry).
 - Rerun the hedge on the archived listed contracts once a year of them is saved.
 - Add a new commodity (e.g. corn, B3 or CBOT) by adding one entry to `src/config.py`.
 
@@ -157,6 +159,7 @@ commodity-hedge-brazil/
 │   ├── forward.py    futures curve, forward 90-day risk, 24-month band
 │   ├── listed_store.py  daily archive of every listed futures contract
 │   ├── cepea_live.py CEPEA D-1 from the official widget + history store
+│   ├── carry.py      CDI financing, forward points, margin-call cash path
 │   ├── integrity.py  data checks (gaps, duplicates, scale, jumps, rolls)
 │   └── persist.py    backup of data/raw/ to a private repository
 ├── tests/            unit tests (pytest): units, contracts, notional, P&L by leg, data checks
@@ -213,4 +216,4 @@ Physical price data: **Source: CEPEA/ESALQ-USP** (Centro de Estudos Avançados e
 
 ## Disclaimer
 
-This is a historical simulation built for study. It is not investment advice or a ready-to-use hedging strategy: it leaves out carry, transaction costs, margin and execution, and the futures series is an approximation (see Limitations).
+This is a historical simulation built for study. It is not investment advice or a ready-to-use hedging strategy: carry and margin calls are estimated, but transaction costs, initial margin and execution are left out, and the futures series is an approximation (see Limitations).
