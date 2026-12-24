@@ -2,4 +2,5 @@ pandas>=2.0
 numpy
 requests
 matplotlib
+reportlab>=4.0  # one-page PDF note (onepager.py)
 xlrd>=2.0  # CEPEA .xls (basis.py)

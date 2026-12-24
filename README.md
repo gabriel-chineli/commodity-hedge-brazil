@@ -213,9 +213,10 @@ commodity-hedge-brazil/
 │   ├── listed_store.py  daily archive of every listed futures contract
 │   ├── cepea_live.py CEPEA D-1 from the official widget + history store
 │   ├── carry.py      CDI financing, forward points, margin-call cash path
-│   ├── onepager.py   one-page PDF summary (EN, PT) from latest.json
+│   ├── onepager.py   one-page research note in PDF (EN, PT) from latest.json
 │   ├── integrity.py  data checks (gaps, duplicates, scale, jumps, rolls)
 │   └── persist.py    backup of data/raw/ to a private repository
+├── assets/fonts/     Liberation Serif and Sans, used by the PDF note
 ├── tests/            unit tests (pytest): units, contracts, notional, P&L by leg, data checks
 ├── notebooks/
 │   └── analysis.ipynb
