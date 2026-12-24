@@ -36,12 +36,12 @@ import pandas as pd
 import requests
 
 from .config import COMMODITIES
+from .i18n import LANGS, SUFFIX, TITLES, num, number_axis, picker
 from .pricing import contracts_for, roll_jump_candidates
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
 BLUE, RED, GREY = "#257de0", "#d62728", "#8a8a8a"
-TITLES = {"coffee": "Arabica coffee", "soy": "Soybeans"}
 HEADERS = {"User-Agent": "Mozilla/5.0 (commodity-hedge-brazil research script)"}
 
 # Yahoo per-contract tickers: <root><month code><yy>.<exchange suffix>
@@ -229,39 +229,49 @@ def _style(ax):
     ax.grid(True, color="#e6e6e6", lw=0.6); ax.set_axisbelow(True)
 
 
-def plot_outlook(commodity: str, prices: pd.DataFrame, curve: pd.DataFrame, fan: pd.DataFrame) -> Path:
+def plot_outlook(commodity: str, prices: pd.DataFrame, curve: pd.DataFrame, fan: pd.DataFrame, lang: str) -> Path:
+    L = picker(lang)
     fig, ax = plt.subplots(figsize=(10, 4.6))
     hist = prices["brl_bag"].loc[prices.index[-1] - pd.DateOffset(years=3):]
-    ax.plot(hist.index, hist, color=GREY, lw=1.1, label="ICE/CBOT front month in BRL (history)")
-    ax.fill_between(fan.index, fan["p5"], fan["p95"], color=BLUE, alpha=0.12, lw=0, label="90% range (simulated)")
-    ax.fill_between(fan.index, fan["p25"], fan["p75"], color=BLUE, alpha=0.22, lw=0, label="50% range")
+    ax.plot(hist.index, hist, color=GREY, lw=1.1, label=L("ICE/CBOT front month in BRL (history)", "Primeiro vencimento ICE/CBOT em reais (histórico)"))
+    ax.fill_between(fan.index, fan["p5"], fan["p95"], color=BLUE, alpha=0.12, lw=0, label=L("90% range (simulated)", "Faixa de 90% (simulada)"))
+    ax.fill_between(fan.index, fan["p25"], fan["p75"], color=BLUE, alpha=0.22, lw=0, label=L("50% range", "Faixa de 50%"))
     if not curve.empty:
         x = curve["delivery"] + pd.Timedelta(days=14)
         ax.plot(x, curve["brl_bag"], color=RED, marker="o", ms=4, lw=1.4,
-                label="Futures curve today (BRL at spot PTAX)")
-    ax.set_title(f"{TITLES[commodity]}: price today, futures curve and 24-month risk band (BRL per saca)",
+                label=L("Futures curve today (BRL at spot PTAX)", "Curva de futuros hoje (em reais, PTAX à vista)"))
+    number_axis(ax.yaxis, ",.0f", lang)
+    ax.set_title(TITLES[lang][commodity] + L(": price today, futures curve and 24-month risk band (BRL per saca)",
+                                             ": preço hoje, curva de futuros e faixa de risco de 24 meses (R$ por saca)"),
                  loc="left", fontsize=11)
     ax.legend(frameon=False, fontsize=9, loc="upper left"); _style(ax)
-    p = OUT / f"forward_{commodity}_outlook.png"
+    p = OUT / f"forward_{commodity}_outlook{SUFFIX[lang]}.png"
     fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig)
     return p
 
 
-def plot_pnl(commodity: str, sims: pd.DataFrame, meta: dict) -> Path:
+def plot_pnl(commodity: str, sims: pd.DataFrame, meta: dict, lang: str) -> Path:
+    L = picker(lang)
     fig, ax = plt.subplots(figsize=(10, 4.2))
     lo, hi = np.percentile(sims["unhedged"], [0.5, 99.5]) / 1e6
     bins = np.linspace(lo, hi, 80)
-    ax.hist(sims["unhedged"] / 1e6, bins=bins, color=BLUE, alpha=0.55, label="Unhedged")
-    ax.hist(sims["hedge_fut_fx"] / 1e6, bins=bins, color=RED, alpha=0.55, label=f"Futures + dollar hedge, {meta['contracts']} contracts")
+    ax.hist(sims["unhedged"] / 1e6, bins=bins, color=BLUE, alpha=0.55, label=L("Unhedged", "Sem hedge"))
+    ax.hist(sims["hedge_fut_fx"] / 1e6, bins=bins, color=RED, alpha=0.55, 
+            label=L("Futures + dollar hedge, ", "Hedge de futuros + dólar, ") + f"{meta['contracts']} " + L("contracts", "contratos"))
     for col, colr in (("unhedged", BLUE), ("hedge_fut_fx", RED)):
         ax.axvline(meta["stats"][col]["p5_brl"] / 1e6, color=colr, lw=1, ls="--")
-    ax.set_xlabel(f"90-day result for {meta['sacas']:,.0f} sacas bought today, BRL million (dashed: 5% worst case)")
+    size = num(meta["sacas"], ",.0f", lang)
+    number_axis(ax.xaxis, "g", lang)
+    ax.set_xlabel(L(f"90-day result for {size} sacas bought today, BRL million (dashed: 5% worst case)",
+                    f"Resultado em 90 dias de {size} sacas compradas hoje, R$ milhões (tracejado: 5% piores casos)"))
     ax.set_yticks([])
-    ax.set_title(f"{TITLES[commodity]}: what the next 90 days could look like "
-                 f"({meta['n_scenarios']:,} vol-scaled historical scenarios)",
+    n = num(meta["n_scenarios"], ",", lang)
+    ax.set_title(TITLES[lang][commodity] + L(
+                     f": what the next 90 days could look like ({n} vol-scaled historical scenarios)",
+                     f": como podem ser os próximos 90 dias ({n} cenários históricos ajustados à volatilidade)"),
                  loc="left", fontsize=11)
     ax.legend(frameon=False, fontsize=9); _style(ax)
-    p = OUT / f"forward_{commodity}_pnl.png"
+    p = OUT / f"forward_{commodity}_pnl{SUFFIX[lang]}.png"
     fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig)
     return p
 
@@ -279,9 +289,11 @@ def run(commodity: str, prices: pd.DataFrame, cepea: pd.Series | None, plot: boo
         OUT.mkdir(exist_ok=True)
         curve.to_csv(OUT / f"forward_{commodity}_curve.csv", index=False)
         fan.iloc[::21].to_csv(OUT / f"forward_{commodity}_fan.csv")
-        plot_outlook(commodity, prices, curve, fan)
+        for lang in LANGS:
+            plot_outlook(commodity, prices, curve, fan, lang)
         if "sims" in out:
-            plot_pnl(commodity, out["sims"], out["meta"])
+            for lang in LANGS:
+                plot_pnl(commodity, out["sims"], out["meta"], lang)
             pd.DataFrame(out["meta"]["stats"]).T.to_csv(OUT / f"forward_{commodity}_risk.csv")
     return out
 

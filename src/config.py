@@ -30,6 +30,7 @@ COMMODITIES = {
         "cftc_code": "083731",                              # CFTC COT market code
         "ticker": "KC=F",  # alias used by other modules
         "quote_unit": "USc/lb",
+        "quote_unit_pt": "centavos de US$/lb",
         "to_usd_per_bag": BAG_KG * LB_PER_KG / 100,          # 1.32277
         "contract_size": 37_500,                            # lb per contract
         "contract_unit": "lb",
@@ -42,6 +43,7 @@ COMMODITIES = {
         "cftc_code": "005602",                              # CFTC COT market code
         "ticker": "ZS=F",  # alias used by other modules
         "quote_unit": "USc/bu",
+        "quote_unit_pt": "centavos de US$/bushel",
         "to_usd_per_bag": BAG_KG / SOY_BUSHEL_KG / 100,     # 0.0220462
         "contract_size": 5_000,                             # bu per contract
         "contract_unit": "bu",

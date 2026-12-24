@@ -24,6 +24,7 @@ import requests
 
 from .config import COMMODITIES, START_DATE
 from .fetch import HEADERS, RAW, fetch_futures_v2
+from .i18n import LANGS, SUFFIX, TITLES, num, number_axis, picker
 from .pricing import contracts_for
 
 ROOT = RAW.parents[1]
@@ -134,36 +135,47 @@ def contemporaneous_corr(pos: pd.DataFrame, fut: pd.DataFrame) -> float:
 
 
 def plot(commodity: str, fut: pd.DataFrame, pos: pd.DataFrame, liq: dict):
+    for lang in LANGS:
+        _plot(commodity, fut, pos, liq, lang)
+
+
+def _plot(commodity: str, fut: pd.DataFrame, pos: pd.DataFrame, liq: dict, lang: str):
     import matplotlib.pyplot as plt
     import matplotlib.ticker as mtick
-    from .plots import C_CMD, C_FX, C_TEXT2, TITLES
+    from .plots import C_CMD, C_FX, C_TEXT2
+
+    L, name = picker(lang), TITLES[lang][commodity]
 
     C_GREY = "#8c8c8c"
     fut = fut.loc[START_DATE:]
     pos = pos.loc[START_DATE:]
     fig, ax = plt.subplots(2, 1, figsize=(10, 7.4), sharex=True)
     vol = fut.loc[~fut["illiquid"], "volume"].rolling(20, min_periods=10).median()
-    ax[0].plot(vol.index, vol / 1e3, color=C_CMD, lw=1.4, label="Front-month daily volume (20-day median)")
-    ax[0].plot(pos.index, pos["oi"] / 1e3, color=C_GREY, lw=1.4, label="Open interest, all months (CFTC)")
-    ax[0].set_ylabel("Contracts, thousands")
-    ax[0].yaxis.set_major_formatter(mtick.StrMethodFormatter("{x:,.0f}"))
-    ax[0].set_title(f"{TITLES.get(commodity, commodity)}: market size. A {liq['sacas']:,.0f}-saca hedge = "
-                    f"{liq['hedge_contracts']} contracts = {liq["hedge_pct_of_daily_volume"]:.2g}% "
-                    f"of a normal day's front-month volume", loc="left", fontsize=11)
+    ax[0].plot(vol.index, vol / 1e3, color=C_CMD, lw=1.4, label=L("Front-month daily volume (20-day median)", "Volume diário do primeiro vencimento (mediana de 20 dias)"))
+    ax[0].plot(pos.index, pos["oi"] / 1e3, color=C_GREY, lw=1.4, label=L("Open interest, all months (CFTC)", "Contratos em aberto, todos os vencimentos (CFTC)"))
+    ax[0].set_ylabel(L("Contracts, thousands", "Contratos, milhares"))
+    number_axis(ax[0].yaxis, ",.0f", lang)
+    sacas, n = num(liq["sacas"], ",.0f", lang), liq["hedge_contracts"]
+    share = num(liq["hedge_pct_of_daily_volume"], ".2g", lang)
+    ax[0].set_title(name + L(
+        f": market size. A {sacas}-saca hedge = {n} contracts = {share}% of a normal day's front-month volume",
+        f": tamanho do mercado. Hedge de {sacas} sacas = {n} contratos = {share}% do volume de um dia normal"),
+        loc="left", fontsize=11)
     ax[0].legend(frameon=False, loc="upper right")
     ax[0].set_ylim(0, max(pos["oi"].max(), 1) / 1e3 * 1.25)
 
-    ax[1].plot(pos.index, pos["mm_net_pct_oi"], color=C_FX, lw=1.4, label="Managed money (funds)")
-    ax[1].plot(pos.index, pos["pm_net_pct_oi"], color=C_CMD, lw=1.4, label="Producers, merchants, processors")
+    ax[1].plot(pos.index, pos["mm_net_pct_oi"], color=C_FX, lw=1.4, label=L("Managed money (funds)", "Fundos (managed money)"))
+    ax[1].plot(pos.index, pos["pm_net_pct_oi"], color=C_CMD, lw=1.4, label=L("Producers, merchants, processors", "Produtores, tradings e indústria"))
     ax[1].axhline(0, color=C_TEXT2, lw=0.6)
-    ax[1].set_ylabel("Net long, % of open interest")
+    ax[1].set_ylabel(L("Net long, % of open interest", "Posição líquida, % do total em aberto"))
     ax[1].yaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax[1].set_title("Who holds the other side: commercials are structurally short (hedging), "
-                    "funds swing", loc="left", fontsize=11)
+    ax[1].set_title(L("Who holds the other side: commercials are structurally short (hedging), funds swing",
+                      "Quem está do outro lado: comerciais ficam vendidos (hedge), fundos oscilam"),
+                    loc="left", fontsize=11)
     lo, hi = ax[1].get_ylim()
     ax[1].set_ylim(lo, hi + (hi - lo) * 0.18)
     ax[1].legend(frameon=False, loc="upper center", ncol=2)
-    p = OUT / f"volume_{commodity}.png"
+    p = OUT / f"volume_{commodity}{SUFFIX[lang]}.png"
     fig.tight_layout(); fig.savefig(p); plt.close(fig)
     return p
 

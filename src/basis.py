@@ -18,6 +18,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+try:                      # package import, or notebooks with src/ on path
+    from .i18n import LANGS, MONTHS as MONTH_LABELS, SUFFIX, TITLES, number_axis, picker
+except ImportError:
+    from i18n import LANGS, MONTHS as MONTH_LABELS, SUFFIX, TITLES, number_axis, picker
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "outputs"
@@ -25,9 +30,12 @@ BLUE, RED = "#257de0", "#d62728"  # project palette (same as plots.py)
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 CEPEA = {
-    "coffee": {"file": "cepea_cafe_arabica", "label": "CEPEA arabica (São Paulo)"},
-    "soy":    {"file": "cepea_soja_paranagua", "label": "CEPEA soy (Paranaguá)"},
+    "coffee": {"file": "cepea_cafe_arabica", "label": "CEPEA arabica (São Paulo)",
+               "label_pt": "CEPEA arábica (São Paulo)"},
+    "soy":    {"file": "cepea_soja_paranagua", "label": "CEPEA soy (Paranaguá)",
+               "label_pt": "CEPEA soja (Paranaguá)"},
 }
+SHOCK_PT = {"2021 frost": "geada de 2021", "2022 crop failure": "quebra de safra de 2022"}
 # Shock windows. GUESS on exact dates, tune after seeing the data:
 #  coffee: frosts hit 20-30 Jul 2021; window covers the spike and the following months.
 #  soy: Brazil/Argentina 2021/22 drought, harvest Jan-May 2022 + Ukraine war spike (Mar 2022).
@@ -147,29 +155,42 @@ def physical_vs_futures_beta(df: pd.DataFrame, freq: str = "W-FRI") -> pd.Series
 
 # ---------- charts ----------
 def plot(commodity: str, df: pd.DataFrame, seas: pd.DataFrame):
+    for lang in LANGS:
+        _plot(commodity, df, seas, lang)
+
+
+def _plot(commodity: str, df: pd.DataFrame, seas: pd.DataFrame, lang: str):
     s0, s1, label = SHOCKS[commodity]
+    L, sfx, name = picker(lang), SUFFIX[lang], TITLES[lang][commodity]
     OUT.mkdir(exist_ok=True)
     fig, ax = plt.subplots(2, 1, figsize=(11, 7), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
-    ax[0].plot(df.index, df["cepea"], lw=1, color=BLUE, label=CEPEA[commodity]["label"])
-    ax[0].plot(df.index, df["brl_bag"], lw=1, color=RED, label="Exchange futures in BRL")
-    ax[0].set_ylabel("BRL per 60 kg bag"); ax[0].legend(frameon=False)
+    ax[0].plot(df.index, df["cepea"], lw=1, color=BLUE, label=CEPEA[commodity][L("label", "label_pt")])
+    ax[0].plot(df.index, df["brl_bag"], lw=1, color=RED, label=L("Exchange futures in BRL", "Futuro da bolsa em reais"))
+    ax[0].set_ylabel(L("BRL per 60 kg bag", "R$ por saca de 60 kg")); ax[0].legend(frameon=False)
     ax[1].plot(df.index, df["basis"], lw=.6, color="#999")
-    ax[1].plot(df.index, df["basis"].rolling(21).mean(), lw=1.5, color=RED, label="1-month avg")
-    ax[1].axhline(0, color="k", lw=.5); ax[1].set_ylabel("Basis (BRL/bag)"); ax[1].legend(frameon=False)
+    ax[1].plot(df.index, df["basis"].rolling(21).mean(), lw=1.5, color=RED, label=L("1-month avg", "Média de 1 mês"))
+    ax[1].axhline(0, color="k", lw=.5); ax[1].legend(frameon=False)
+    ax[1].set_ylabel(L("Basis (BRL/bag)", "Diferencial (R$/saca)"))
     for a in ax:
         a.axvspan(pd.Timestamp(s0), pd.Timestamp(s1), color="#999999", alpha=.15)
         a.spines[["top", "right"]].set_visible(False)
-    ax[0].set_title(f"{commodity.title()}: physical vs exchange and basis (shaded: {label})")
-    fig.tight_layout(); fig.savefig(OUT / f"basis_{commodity}_timeseries.png", dpi=150); plt.close(fig)
+        number_axis(a.yaxis, ",.0f", lang)
+    ax[0].set_title(name + L(f": physical vs exchange and basis (shaded: {label})",
+                             f": físico, bolsa e diferencial (área sombreada: {SHOCK_PT[label]})"))
+    fig.tight_layout(); fig.savefig(OUT / f"basis_{commodity}_timeseries{sfx}.png", dpi=150); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(9, 4)); x = range(12)
-    ax.fill_between(x, seas["p10"], seas["p90"], color=BLUE, alpha=.2, label="p10–p90")
-    ax.plot(x, seas["mean"], marker="o", color=BLUE, label="mean")
-    ax.axhline(0, color="k", lw=.5); ax.set_xticks(list(x)); ax.set_xticklabels(seas.index)
-    ax.set_ylabel("Basis (% of futures in BRL)"); ax.legend(frameon=False)
-    ax.set_title(f"{commodity.title()}: basis by calendar month")
+    ax.fill_between(x, seas["p10"], seas["p90"], color=BLUE, alpha=.2,
+                    label=L("p10–p90", "Faixa entre os percentis 10 e 90"))
+    ax.plot(x, seas["mean"], marker="o", color=BLUE, label=L("mean", "Média"))
+    ax.axhline(0, color="k", lw=.5); ax.set_xticks(list(x)); ax.set_xticklabels(MONTH_LABELS[lang])
+    ax.set_ylabel(L("Basis (% of futures in BRL)", "Diferencial (% do futuro em reais)")); ax.legend(frameon=False, loc="upper left", ncol=2)
+    number_axis(ax.yaxis, "g", lang)
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(lo, hi + (hi - lo) * 0.14)              # room for the legend above the band
+    ax.set_title(name + L(": basis by calendar month", ": diferencial por mês do ano"))
     ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout(); fig.savefig(OUT / f"basis_{commodity}_seasonality.png", dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(OUT / f"basis_{commodity}_seasonality{sfx}.png", dpi=150); plt.close(fig)
 
 
 def run(commodity: str, cepea: pd.Series, prices: pd.DataFrame, start: str = "2015-01-01") -> dict:
