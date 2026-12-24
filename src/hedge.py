@@ -215,6 +215,40 @@ def by_period(res: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def tail_risk(res: pd.DataFrame, level: float = 0.95) -> pd.DataFrame:
+    """Historical VaR and Expected Shortfall of the 90-day result, % of position value.
+
+    Sign convention: both are reported as positive LOSSES.
+        VaR 95%  = loss at the 5th percentile of results: 1 window in 20 lost more than this
+        ES 95%   = average loss in those worst 5% of windows (always >= VaR)
+    Same windows, same horizon, before and after the hedge. Windows overlap, so the 5% tail
+    of ~2,850 windows is really ~140 windows from a handful of independent episodes.
+    """
+    q = 1 - level
+    rows = {}
+    for col in ("unhedged", "hedge_futures", "hedge_fut_fx"):
+        x = res[col + "_pct"]
+        cut = x.quantile(q)
+        rows[col] = {"var95_pct": -cut, "es95_pct": -x[x <= cut].mean(), "windows_in_tail": int((x <= cut).sum())}
+    return pd.DataFrame(rows).T
+
+
+def by_year(res: pd.DataFrame) -> pd.DataFrame:
+    """Variance reduction computed separately for windows starting in each calendar year.
+    About 4 independent 90-day periods per year, so each value is noisy: the spread across years
+    is the honest measure of how uncertain the full-sample number is."""
+    rows = {}
+    for y, r in res.groupby(res.index.year):
+        rows[y] = {"windows": len(r),
+                   "vr_fut_fx": variance_reduction(r, "hedge_fut_fx"),
+                   "vr_futures_only": variance_reduction(r, "hedge_futures"),
+                   "std_unhedged_pct": r["unhedged_pct"].std(),
+                   "std_hedged_pct": r["hedge_fut_fx_pct"].std()}
+    out = pd.DataFrame(rows).T
+    out.index.name = "start_year"
+    return out
+
+
 def brl_weight_recent(res: pd.DataFrame, col: str = "unhedged") -> float:
     """Share of the BRL variance (sum of squared deviations) that comes from windows starting in
     2021 or later. Shows why a BRL-based variance cut is really a 2021-2026 number."""
@@ -385,6 +419,23 @@ def plot_all(res: pd.DataFrame, curves: dict[str, pd.Series], opt: dict, tag: st
     ax.set_xlabel("Hedge ratio"); ax.set_ylabel("Variance reduction")
     ax.set_title(f"{tag}: variance reduction by hedge ratio"); ax.legend(frameon=False)
     p = OUT / f"{tag}_ratio_curve.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
+
+    yr = by_year(res)
+    full = variance_reduction(res, "hedge_fut_fx")
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(yr.index.astype(str), yr["vr_fut_fx"], width=0.65,
+           color=[C_UN if v >= 0 else C_HG for v in yr["vr_fut_fx"]])   # red = hedge added risk
+    ax.axhline(full, color="black", lw=1, ls="--", label=f"2015–2026: {full:.0%}")
+    ax.axhline(0, color="grey", lw=0.6)
+    for x, v in zip(yr.index.astype(str), yr["vr_fut_fx"]):
+        ax.text(x, v + (0.02 if v >= 0 else -0.06), f"{v:.0%}".replace("-0%", "0%"), ha="center", fontsize=8)
+    ax.yaxis.set_major_formatter(pct)
+    ax.set_ylim(min(-0.1, yr["vr_fut_fx"].min() - 0.1), 1.2)
+    ax.set_ylabel("Variance reduction, futures + FX")
+    last = yr.index[-1]
+    ax.set_title(f"{tag.capitalize()}: hedge effectiveness by start year ({last}: windows to September)")
+    ax.legend(frameon=False, loc="upper right")
+    p = OUT / f"{tag}_vr_by_year.png"; fig.tight_layout(); fig.savefig(p, dpi=150); plt.close(fig); paths.append(p)
     return paths
 
 
@@ -423,10 +474,12 @@ def run(commodity: str, panel: pd.DataFrame | None = None, sacas: float | None =
         res.to_csv(OUT / f"{commodity}_hedge_windows.csv")
         summ.to_csv(OUT / f"{commodity}_hedge_summary.csv")
         periods.to_csv(OUT / f"{commodity}_hedge_periods.csv")
+        by_year(res).to_csv(OUT / f"{commodity}_hedge_by_year.csv")
+        tail_risk(res).to_csv(OUT / f"{commodity}_tail_risk.csv")
         rounding.to_csv(OUT / f"{commodity}_hedge_rounding.csv")
         if versions is not None:
             versions.to_csv(OUT / f"{commodity}_hedge_v1_vs_v2.csv")
-    return {"results": res, "summary": summ, "periods": periods, "optimal": opt, "curve": curves["2015-2026"],
+    return {"results": res, "summary": summ, "by_year": by_year(res), "tail_risk": tail_risk(res), "periods": periods, "optimal": opt, "curve": curves["2015-2026"],
             "curves": curves, "out_of_sample": oos, "rounding": rounding, "roll_check": roll,
             "liquidity_check": liq, "versions": versions, "basis_var_share": basis_share,
             "brl_variance_share_2021plus": weight, "headline": headline}

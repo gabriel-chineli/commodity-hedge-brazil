@@ -208,7 +208,7 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
     img = DOCS / "img"
     img.mkdir(parents=True, exist_ok=True)
     keep = {p.name for p in img.glob("*.png")} | {f"forward_{c}_{k}.png" for c in COMMODITIES
-                                                  for k in ("outlook", "pnl")} | {f"{c}_margin.png" for c in COMMODITIES}
+                                                  for k in ("outlook", "pnl")} | {f"{c}_{k}.png" for c in COMMODITIES for k in ("margin", "vr_by_year")}
     for name in keep:
         if (OUT / name).exists():
             shutil.copy2(OUT / name, img / name)
@@ -226,6 +226,19 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
                                                                    "h_star_futures_only", "vr_futures_only_at_h_star",
                                                                    "vr_futures_only_at_own_h_star") if k in pr.index}
                           for p in pr.columns}
+    tails, years = {}, {}
+    for c in COMMODITIES:
+        t = _csv(f"{c}_tail_risk.csv")
+        if t is not None:
+            tails[c] = {k: {m: round(float(t.loc[k, m]), 4) for m in ("var95_pct", "es95_pct")} for k in t.index}
+        y = _csv(f"{c}_hedge_by_year.csv")
+        if y is not None:
+            full = y[y["windows"] >= 200]["vr_fut_fx"]          # complete years only
+            years[c] = {"min": round(float(full.min()), 4), "max": round(float(full.max()), 4),
+                        "median": round(float(full.median()), 4), "min_year": int(full.idxmin()),
+                        "max_year": int(full.idxmax()), "years": int(len(full)),
+                        "negative_years": int((full < 0).sum()),
+                        "by_year": {int(k): round(float(v), 4) for k, v in y["vr_fut_fx"].items()}}
     carry_out = {}
     for c in COMMODITIES:
         cs = _csv(f"{c}_carry_summary.csv")
@@ -252,7 +265,7 @@ def build_docs(data, fwd, cepea_full, widget, status=None, integrity=None):
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "as_of": as_of,
         "steps": LOG,
-        "historical": {"variance_reduction": hist, "by_period": periods,
+        "historical": {"variance_reduction": hist, "by_period": periods, "tail_risk": tails, "by_year": years,
                        "fx_share_of_brl_rise": {c: round(float(p1.loc["fx_share_of_total", c]), 4)
                                                 for c in COMMODITIES} if p1 is not None else {}},
         "carry": carry_out,
@@ -306,7 +319,7 @@ def _fmt(v, f: str, lang: str) -> str | None:
     if f == "pct2":
         return num(v, 3 if v < 0.01 else 2) + "%"
     if f == "int":
-        return num(v, 0)
+        return str(int(v)) if 1900 <= v < 2100 else num(v, 0)     # years without a thousands separator
     if f == "signed":
         word = ("vendida em " if lang == "pt" else "short ") if v < 0 else ("comprada em " if lang == "pt" else "long ")
         return word + num(v, 0) + "%"

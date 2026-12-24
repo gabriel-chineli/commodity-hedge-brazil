@@ -122,3 +122,24 @@ def test_variance_reduction_at_h_star_equals_r2():
 def test_variance_reduction_definition():
     r = pd.DataFrame({"unhedged_pct": [1.0, -1.0, 2.0, -2.0], "h_pct": [0.5, -0.5, 1.0, -1.0]})
     assert variance_reduction(r, "h") == pytest.approx(0.75)
+
+
+def test_var_es_sign_and_order():
+    from src.hedge import tail_risk
+    x = pd.Series(np.linspace(-0.30, 0.30, 201))          # results from -30% to +30%
+    res = pd.DataFrame({f"{c}_pct": x for c in ("unhedged", "hedge_futures", "hedge_fut_fx")})
+    t = tail_risk(res)
+    assert t.loc["unhedged", "var95_pct"] == pytest.approx(-x.quantile(0.05))   # positive loss
+    assert t.loc["unhedged", "var95_pct"] == pytest.approx(0.27)
+    assert t.loc["unhedged", "es95_pct"] >= t.loc["unhedged", "var95_pct"]
+    assert t.loc["unhedged", "es95_pct"] == pytest.approx(-x[x <= x.quantile(0.05)].mean())
+
+
+def test_by_year_groups_by_start_year():
+    from src.hedge import by_year
+    p = panel(seed=5, basis=-0.1)
+    r = simulate(p, "coffee")
+    y = by_year(r)
+    assert y["windows"].sum() == len(r)
+    first = r[r.index.year == y.index[0]]
+    assert y.iloc[0]["vr_fut_fx"] == pytest.approx(variance_reduction(first, "hedge_fut_fx"))
