@@ -215,6 +215,7 @@ commodity-hedge-brazil/
 │   ├── carry.py      CDI financing, forward points, margin-call cash path
 │   ├── onepager.py   one-page research note in PDF (EN, PT) from latest.json
 │   ├── integrity.py  data checks (gaps, duplicates, scale, jumps, rolls)
+│   ├── calendars.py  US and Brazilian market holidays (is a source late?)
 │   └── persist.py    backup of data/raw/ to a private repository
 ├── assets/fonts/     Liberation Serif and Sans, used by the PDF note
 ├── tests/            unit tests (pytest): units, contracts, notional, P&L by leg, data checks

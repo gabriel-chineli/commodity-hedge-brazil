@@ -97,3 +97,24 @@ def test_live_and_weekend_bars_are_dropped():
 def test_stale_thresholds(lag, kind, state):
     import update
     assert ("stale" if lag > update.STALE_AFTER[kind] else "ok") == state
+
+
+@pytest.mark.parametrize("source,last,run_day,lag", [
+    ("futures_coffee", "2026-12-23", "2026-12-26", 2),   # Christmas is not a late day
+    ("cepea_soy", "2026-12-23", "2026-12-26", 1),        # no indicator on 24 and 25 December
+    ("cepea_coffee", "2026-12-30", "2027-01-05", 2),     # New Year week
+    ("futures_soy", "2026-12-31", "2027-01-05", 2),
+    ("ptax", "2027-02-05", "2027-02-10", 1),             # Carnival
+    ("futures_coffee", "2026-11-25", "2026-11-28", 2),   # Thanksgiving
+    ("ptax", "2026-12-14", "2026-12-18", 4),             # an ordinary week still counts every day
+])
+def test_holidays_do_not_make_a_source_late(source, last, run_day, lag):
+    from src.calendars import business_days_behind
+    assert business_days_behind(source, last, run_day) == lag
+
+
+def test_us_holidays_2026():
+    from src.calendars import us_holidays
+    assert {str(d.date()) for d in us_holidays(2026)} == {
+        "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19",
+        "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25"}
