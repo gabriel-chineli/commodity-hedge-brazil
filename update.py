@@ -34,7 +34,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from src import cepea_live, forward
+from src import calendars, cepea_live, forward
 from src.config import COMMODITIES, STUDY_END
 from src.fetch import ROOT, load_all
 from src.rounding import half_up
@@ -143,7 +143,7 @@ def _csv(name):
 
 
 # max business days between a source's latest date and the run date before it counts as stale
-# (D-1 data = 1; one holiday = 2). CFTC publishes Friday for the Tuesday before.
+# (D-1 data = 1; holidays are not counted, see src/calendars.py). CFTC publishes Friday for the Tuesday before.
 STALE_AFTER = {"futures": 2, "ptax": 2, "cepea": 2, "listed": 2, "cftc": 10}
 # a source this many business days past its limit has stopped, not just hit a holiday: the run fails
 OVERDUE_EXTRA = 3
@@ -176,7 +176,7 @@ def source_status(run_day: str | None = None) -> dict:
             src[f"{kind}_{c}"] = (kind, last, step_name)
     out = {}
     for name, (kind, last, step_name) in src.items():
-        lag = None if last is None else int(np.busday_count(last, run_day))
+        lag = None if last is None else calendars.business_days_behind(name, last, run_day)
         failed = str(LOG.get(step_name, "")).startswith("FAILED")
         state = "failed" if failed or last is None else ("stale" if lag > STALE_AFTER[kind] else "ok")
         out[name] = {"latest": last, "lag_business_days": lag, "state": state}
